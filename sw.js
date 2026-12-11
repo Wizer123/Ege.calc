@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ege-calc-v2';
+const CACHE_NAME = 'ege-calc-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
