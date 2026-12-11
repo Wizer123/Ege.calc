@@ -302,7 +302,7 @@
       cursor: pointer;
     }
     .pb-label {
-      min-width: 46px;
+      min-width: 52px;
       text-align: center;
       font-size: 0.8rem;
       font-weight: 700;
@@ -325,7 +325,7 @@
     .section-body { margin-top: 11px; }
 
     /* ИД */
-    .id-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .id-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
     .id-btn {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -561,13 +561,19 @@
     </div>
   </div>
 
-  <!-- 3. Индивидуальные достижения -->
+  <!-- 3. Индивидуальные достижения (шкала + быстрые кнопки) -->
   <div class="card collapsed">
     <div class="section-head" onclick="toggleCard(this)">
       <span class="section-title">Индивидуальные достижения <span class="muted" id="idHeadVal">(+0 / 10)</span></span>
       <span class="chev">▼</span>
     </div>
     <div class="section-body">
+      <div class="slider-row">
+        <button class="step-btn" onclick="stepId(-1)">−</button>
+        <input type="range" id="idRange" min="0" max="10" value="0" oninput="setIdPts(this.value)" />
+        <button class="step-btn" onclick="stepId(1)">+</button>
+        <span class="pb-label" id="idScaleLabel">+0 / 10</span>
+      </div>
       <div class="id-grid" id="idGrid"></div>
     </div>
   </div>
@@ -699,6 +705,7 @@
       selected: ['rus', 'math', 'inf'],
       primary: { rus: 43, math: 17, inf: 29 },
       ids: [],
+      idPts: 0,
       city: 'kzn',
       favs: [],
       customUnis: [],
@@ -707,6 +714,11 @@
     };
     if (!Array.isArray(state.fullMocks)) state.fullMocks = [];
     if (!Array.isArray(state.singleMocks)) state.singleMocks = [];
+    if (typeof state.idPts !== 'number') {
+      let s = 0;
+      (state.ids || []).forEach(id => { const it = ID_ITEMS.find(x => x.id === id); if (it) s += it.pts; });
+      state.idPts = Math.min(10, s);
+    }
 
     let activeSubj = state.selected[0] || 'rus';
     let scaleSubjKey = activeSubj;
@@ -723,9 +735,7 @@
       return SUBJECTS[k].scale[p] ?? 0;
     }
     function getIdPts() {
-      let s = 0;
-      state.ids.forEach(id => { const it = ID_ITEMS.find(x => x.id === id); if (it) s += it.pts; });
-      return Math.min(10, s);
+      return Math.min(10, Math.max(0, Number(state.idPts || 0)));
     }
     function cleanTitle(str) {
       return String(str || '').replace(/[⭐★☆]/g, '').replace(/\s+/g, ' ').trim();
@@ -870,12 +880,28 @@
       onSliderInput(next);
     }
 
+    // --- Индивидуальные достижения (шкала + быстрые кнопки) ---
     function renderIds() {
-      document.getElementById('idHeadVal').textContent = `(+${getIdPts()} / 10)`;
+      const pts = getIdPts();
+      document.getElementById('idHeadVal').textContent = `(+${pts} / 10)`;
+      document.getElementById('idRange').value = pts;
+      document.getElementById('idScaleLabel').textContent = `+${pts} / 10`;
       document.getElementById('idGrid').innerHTML = ID_ITEMS.map(item => {
         const act = state.ids.includes(item.id) ? 'active' : '';
         return `<button class="id-btn ${act}" onclick="toggleId('${item.id}')">${item.label} (+${item.pts})</button>`;
       }).join('');
+    }
+
+    function setIdPts(val) {
+      state.idPts = Math.min(10, Math.max(0, parseInt(val, 10) || 0));
+      saveState();
+      renderIds();
+      renderTopCard();
+      renderUnis();
+    }
+
+    function stepId(delta) {
+      setIdPts(getIdPts() + delta);
     }
 
     function toggleId(id) {
@@ -885,6 +911,9 @@
         if (id === 'silver') state.ids = state.ids.filter(x => x !== 'gold');
         state.ids.push(id);
       }
+      let s = 0;
+      state.ids.forEach(x => { const it = ID_ITEMS.find(i => i.id === x); if (it) s += it.pts; });
+      state.idPts = Math.min(10, s);
       saveState();
       renderIds();
       renderTopCard();
