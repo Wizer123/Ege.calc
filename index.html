@@ -115,7 +115,7 @@
     .mini-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
     .mini-pill .val { color: var(--text); margin-left: 2px; }
 
-    /* Сетка выбора предметов (жёстко в рамках экрана) */
+    /* Сетка выбора предметов */
     .picker-wrap {
       margin-top: 14px;
       padding-top: 12px;
@@ -440,7 +440,7 @@
     }
     .fav-btn.active { color: #facc15; }
 
-    /* Трекер пробников (полный по всем выбранным предметам) */
+    /* Трекер пробников */
     .mock-inputs-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -477,6 +477,8 @@
     }
     .mock-item:last-child { border-bottom: none; }
     .mock-breakdown { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .mock-delta-up { color: #86efac; font-size: 0.76rem; font-weight: 700; margin-left: 5px; }
+    .mock-delta-dn { color: #fca5a5; font-size: 0.76rem; font-weight: 700; margin-left: 5px; }
     .del-x { background: none; border: none; color: #f87171; cursor: pointer; font-weight: 700; padding: 4px 6px; }
 
     /* Шкала */
@@ -498,7 +500,7 @@
     .scale-cell.hi { border-color: var(--purple); background: var(--purple-soft); }
     .muted { color: var(--muted); font-size: 0.8rem; }
     .status-msg { text-align: center; padding: 16px; color: var(--muted); font-size: 0.83rem; }
-    svg.chart { width: 100%; height: 110px; background: #0e0d16; border-radius: 14px; border: 1px solid var(--border); margin-top: 8px; }
+    svg.chart { width: 100%; height: 145px; background: #0e0d16; border-radius: 14px; border: 1px solid var(--border); margin-top: 10px; }
   </style>
 </head>
 <body>
@@ -606,17 +608,17 @@
     </div>
   </div>
 
-  <!-- 5. Трекер пробников (по всем выбранным предметам) -->
+  <!-- 5. Трекер пробников -->
   <div class="card collapsed">
     <div class="section-head" onclick="toggleCard(this)">
       <span class="section-title">Трекер пробников</span>
       <span class="chev">▼</span>
     </div>
     <div class="section-body">
-      <div class="muted" style="margin-bottom:8px;">Подставлены твои текущие баллы. Можешь поправить и записать пробник:</div>
+      <div class="muted" style="margin-bottom:8px;">Баллы подтянуты сверху (макс. 100 за предмет). Можно поправить и записать:</div>
       <div class="mock-inputs-grid" id="mockInputsGrid"></div>
       <button class="btn" style="width:100%;" onclick="addFullMock()">Записать пробник (сумма: <span id="mockPreviewSum">0</span>)</button>
-      <svg class="chart" id="mockChart" viewBox="0 0 320 110"></svg>
+      <svg class="chart" id="mockChart" viewBox="0 0 320 145"></svg>
       <div id="mockList" style="margin-top:8px;"></div>
     </div>
   </div>
@@ -779,7 +781,6 @@
       fg.style.stroke = s.color;
       fg.style.strokeDashoffset = CIRC * (1 - sec / 100);
 
-      // Статус балла
       const badge = document.getElementById('statusBadge');
       if (sec === 100) { badge.textContent = 'Максимум!'; badge.className = 'status-badge st-max'; }
       else if (sec >= 85) { badge.textContent = 'Отличный балл'; badge.className = 'status-badge st-great'; }
@@ -1002,7 +1003,7 @@
       renderUnis();
     }
 
-    // --- Полноценный трекер пробников (все выбранные предметы сразу) ---
+    // --- Трекер пробников с осью Y слева и жёстким лимитом 0..100 ---
     function renderMockInputs() {
       const grid = document.getElementById('mockInputsGrid');
       grid.style.gridTemplateColumns = `repeat(${Math.min(3, state.selected.length)}, minmax(0, 1fr))`;
@@ -1010,9 +1011,19 @@
         const s = SUBJECTS[k];
         return `<div class="mock-inp-card">
           <label style="color:${s.color}">${s.short}</label>
-          <input type="number" class="mock-subj-inp" data-subj="${k}" min="0" max="100" value="${getSec(k)}" oninput="updateMockPreview()" />
+          <input type="number" class="mock-subj-inp" data-subj="${k}" min="0" max="100" value="${getSec(k)}" oninput="onMockInput(this)" />
         </div>`;
       }).join('');
+      updateMockPreview();
+    }
+
+    function onMockInput(el) {
+      if (el.value !== '') {
+        let v = parseInt(el.value, 10);
+        if (isNaN(v) || v < 0) v = 0;
+        if (v > 100) v = 100;
+        el.value = v;
+      }
       updateMockPreview();
     }
 
@@ -1052,19 +1063,51 @@
     function renderFullMocks() {
       const list = state.fullMocks;
       const svg = document.getElementById('mockChart');
-      const maxSum = Math.max(300, ...list.map(m => m.sum));
+      const maxSum = Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300);
+      const padL = 34, padR = 14, padT = 18, padB = 22;
+      const w = 320 - padL - padR;
+      const h = 145 - padT - padB;
+
+      // Сетка и шкала суммы слева (ось Y)
+      const ticks = [0, Math.round(maxSum / 3), Math.round((maxSum * 2) / 3), maxSum];
+      let html = ticks.map(val => {
+        const y = padT + h - (val / maxSum) * h;
+        return `<line x1="${padL}" y1="${y}" x2="${320 - padR}" y2="${y}" stroke="#262338" stroke-width="1" stroke-dasharray="3,3" />
+                <text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#8e8aa8" font-size="9">${val}</text>`;
+      }).join('');
+
       if (list.length >= 2) {
-        const pts = list.map((m, i) => `${16 + (i / (list.length - 1)) * 288},${96 - (m.sum / maxSum) * 80}`).join(' ');
-        svg.innerHTML = `<polyline fill="none" stroke="#a855f7" stroke-width="2.5" points="${pts}" />` +
-          list.map((m, i) => `<circle cx="${16 + (i / (list.length - 1)) * 288}" cy="${96 - (m.sum / maxSum) * 80}" r="3.5" fill="#c084fc" />`).join('');
+        const coords = list.map((m, i) => ({
+          x: padL + (i / (list.length - 1)) * w,
+          y: padT + h - (m.sum / maxSum) * h,
+          sum: m.sum,
+          d: m.d
+        }));
+        const pts = coords.map(c => `${c.x},${c.y}`).join(' ');
+        html += `<polyline fill="none" stroke="#a855f7" stroke-width="2.5" points="${pts}" />`;
+        html += coords.map((c, i) => {
+          const showLbl = list.length <= 6 || i === 0 || i === list.length - 1;
+          return `<circle cx="${c.x}" cy="${c.y}" r="3.5" fill="#c084fc" stroke="#0e0d16" stroke-width="1.5" />` +
+            (showLbl ? `<text x="${c.x}" y="${c.y - 7}" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="700">${c.sum}</text>
+                        <text x="${c.x}" y="${145 - 6}" text-anchor="middle" fill="#8e8aa8" font-size="8.5">${c.d}</text>` : '');
+        }).join('');
       } else {
-        svg.innerHTML = `<text x="160" y="60" text-anchor="middle" fill="#8e8aa8" font-size="12">Запиши от 2 пробников для графика суммы</text>`;
+        html += `<text x="${padL + w / 2}" y="${padT + h / 2}" text-anchor="middle" fill="#8e8aa8" font-size="11">Запиши от 2 пробников для графика</text>`;
       }
-      document.getElementById('mockList').innerHTML = list.slice().reverse().map(m => {
+      svg.innerHTML = html;
+
+      document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, revIdx) => {
+        const origIdx = list.length - 1 - revIdx;
+        let deltaHtml = '';
+        if (origIdx > 0) {
+          const diff = m.sum - list[origIdx - 1].sum;
+          if (diff > 0) deltaHtml = `<span class="mock-delta-up">+${diff}</span>`;
+          else if (diff < 0) deltaHtml = `<span class="mock-delta-dn">${diff}</span>`;
+        }
         const parts = Object.entries(m.scores).map(([k, v]) => `${SUBJECTS[k]?.short || k}: ${v}`).join(' • ');
         return `<div class="mock-item">
           <div>
-            <div><b>${m.sum} б.</b> <span class="muted">(${m.d})</span></div>
+            <div><b>${m.sum} б.</b>${deltaHtml} <span class="muted">(${m.d})</span></div>
             <div class="mock-breakdown">${parts}</div>
           </div>
           <button class="del-x" onclick="delFullMock(${m.id})">✕</button>
