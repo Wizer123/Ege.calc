@@ -33,18 +33,20 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.4;
-      padding: 10px 6px 56px;
-      max-width: 640px;
+      padding: 8px 4px 56px;
+      max-width: 680px;
       margin: 0 auto;
       min-height: 100vh;
     }
 
     .card {
+      width: 100%;
+      overflow: hidden;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 14px;
-      margin-bottom: 12px;
+      padding: 16px 12px;
+      margin-bottom: 10px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
@@ -53,20 +55,20 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
     }
-    .sum-label { font-size: 0.9rem; color: var(--muted); line-height: 1.3; }
+    .sum-label { font-size: 0.88rem; color: var(--muted); line-height: 1.3; }
     .sum-big {
       display: flex;
       align-items: baseline;
       gap: 6px;
-      margin: 6px 0 14px;
+      margin: 6px 0 12px;
       white-space: nowrap;
     }
-    .sum-num { font-size: 3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-    .sum-max { font-size: 1.1rem; color: var(--muted); font-weight: 600; }
+    .sum-num { font-size: 2.9rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .sum-max { font-size: 1.05rem; color: var(--muted); font-weight: 600; }
     .sum-id-tag {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #c084fc;
       background: var(--purple-soft);
       padding: 3px 8px;
@@ -79,14 +81,14 @@
       background: rgba(168, 85, 247, 0.14);
       border: 1px solid rgba(168, 85, 247, 0.45);
       color: #e9d5ff;
-      padding: 9px 14px;
+      padding: 8px 12px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -95,17 +97,17 @@
     .mini-pills {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
     .mini-pill {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       background: var(--card-2);
       border: 1px solid var(--border);
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.15s;
@@ -113,35 +115,39 @@
     .mini-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
     .mini-pill .val { color: var(--text); margin-left: 2px; }
 
-    /* Сетка выбора предметов */
+    /* Сетка выбора предметов (жёстко в рамках экрана) */
     .picker-wrap {
-      margin-top: 16px;
-      padding-top: 14px;
+      margin-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
+      width: 100%;
     }
     .picker-wrap.hidden { display: none; }
     .picker-head {
       display: flex;
       justify-content: space-between;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       margin-bottom: 10px;
     }
     .subj-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
     }
     .subj-tile {
+      width: 100%;
+      min-width: 0;
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      min-width: 0;
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 10px;
+      border-radius: 13px;
+      padding: 10px 9px;
       cursor: pointer;
       transition: 0.15s;
       color: var(--muted);
@@ -149,26 +155,29 @@
     .subj-tile-left {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       min-width: 0;
-      font-size: 0.84rem;
+      flex: 1;
+      overflow: hidden;
+      font-size: 0.8rem;
       font-weight: 600;
     }
-    .subj-tile-left span:last-child {
+    .subj-name {
+      display: block;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .subj-tile .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     .subj-check {
-      width: 20px;
-      height: 20px;
+      width: 19px;
+      height: 19px;
       border-radius: 6px;
       border: 1.5px solid #3c3754;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: #fff;
       flex-shrink: 0;
@@ -180,7 +189,7 @@
       display: flex;
       background: #0e0d16;
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 15px;
       padding: 4px;
       gap: 4px;
       overflow-x: auto;
@@ -189,11 +198,11 @@
     .seg-tabs::-webkit-scrollbar { display: none; }
     .seg-tab {
       flex: 1;
-      min-width: 84px;
+      min-width: 78px;
       text-align: center;
-      padding: 9px 10px;
-      border-radius: 12px;
-      font-size: 0.85rem;
+      padding: 8px 8px;
+      border-radius: 11px;
+      font-size: 0.83rem;
       font-weight: 700;
       color: var(--muted);
       background: transparent;
@@ -213,13 +222,13 @@
       text-align: center;
       font-size: 0.82rem;
       color: var(--muted);
-      margin: 14px 0 8px;
+      margin: 12px 0 6px;
     }
     .ring-box {
       position: relative;
       width: 196px;
       height: 196px;
-      margin: 6px auto 14px;
+      margin: 4px auto 10px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -233,19 +242,30 @@
       stroke-linecap: round;
       transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease;
     }
-    .ring-center {
-      position: absolute;
-      text-align: center;
-    }
+    .ring-center { text-align: center; position: absolute; }
     .ring-val { font-size: 3.1rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
-    .ring-sub { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.08em; margin-top: 6px; font-weight: 700; }
+    .ring-sub { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.08em; margin-top: 5px; font-weight: 700; }
+
+    .status-badge {
+      display: table;
+      margin: 0 auto 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .st-bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .st-min { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .st-good { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+    .st-great { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .st-max { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
 
     .next-pill {
       display: table;
-      margin: 0 auto 16px;
-      padding: 8px 16px;
+      margin: 0 auto 14px;
+      padding: 7px 14px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
       background: rgba(168, 85, 247, 0.14);
       color: #e9d5ff;
@@ -255,11 +275,11 @@
     .slider-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       background: var(--card-2);
       border: 1px solid var(--border);
-      padding: 10px 12px;
-      border-radius: 16px;
+      padding: 9px 10px;
+      border-radius: 15px;
     }
     .step-btn {
       width: 34px;
@@ -276,16 +296,18 @@
     .step-btn:active { transform: scale(0.94); }
     input[type="range"] {
       flex: 1;
+      min-width: 0;
       height: 6px;
       accent-color: var(--purple);
       cursor: pointer;
     }
     .pb-label {
-      min-width: 54px;
+      min-width: 50px;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       color: var(--text);
+      flex-shrink: 0;
     }
 
     /* Сворачиваемые секции */
@@ -296,21 +318,21 @@
       cursor: pointer;
       user-select: none;
     }
-    .section-title { font-size: 0.96rem; font-weight: 700; }
+    .section-title { font-size: 0.95rem; font-weight: 700; }
     .chev { color: var(--muted); font-size: 0.85rem; transition: transform 0.2s; }
     .collapsed .chev { transform: rotate(-90deg); }
     .collapsed .section-body { display: none; }
-    .section-body { margin-top: 14px; }
+    .section-body { margin-top: 12px; }
 
     /* ИД */
-    .id-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .id-grid { display: flex; flex-wrap: wrap; gap: 7px; }
     .id-btn {
       background: var(--card-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 12px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -329,18 +351,18 @@
       padding: 9px 11px;
       font-size: 0.86rem;
       outline: none;
-      max-width: 100%;
+      width: 100%;
     }
     input:focus, select:focus { border-color: var(--purple); }
-    .row-flex { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .row-flex > * { flex: 1; min-width: 120px; }
+    .row-flex { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 9px; }
+    .row-flex > * { flex: 1; min-width: 110px; }
 
     .btn {
       background: var(--purple);
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 9px 13px;
+      padding: 9px 12px;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
@@ -351,28 +373,58 @@
       border: 1px solid var(--border);
     }
 
+    /* Поиск города текстом */
+    .city-search-box {
+      position: relative;
+      margin-bottom: 9px;
+    }
+    .city-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #1a1826;
+      border: 1px solid var(--purple);
+      border-radius: 14px;
+      max-height: 210px;
+      overflow-y: auto;
+      z-index: 30;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+    }
+    .city-dropdown.hidden { display: none; }
+    .city-opt {
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .city-opt:last-child { border-bottom: none; }
+    .city-opt:hover, .city-opt.active { background: var(--purple-soft); color: #fff; }
+
     /* Карточки вузов */
     .uni-card {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 13px;
+      border-radius: 15px;
+      padding: 11px 12px;
       margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
     }
-    .uni-title { font-weight: 700; font-size: 0.9rem; }
-    .uni-prog { font-size: 0.82rem; color: #cbd5e1; margin: 2px 0 6px; }
-    .uni-tags { font-size: 0.74rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; }
+    .uni-title { font-weight: 700; font-size: 0.88rem; }
+    .uni-prog { font-size: 0.8rem; color: #cbd5e1; margin: 2px 0 6px; }
+    .uni-tags { font-size: 0.73rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; }
     .uni-right { text-align: right; flex-shrink: 0; }
     .score-pill {
       display: inline-block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 10px;
+      padding: 4px 8px;
+      border-radius: 9px;
       margin-bottom: 4px;
     }
     .pill-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
@@ -388,7 +440,46 @@
     }
     .fav-btn.active { color: #facc15; }
 
-    /* Пробники и шкала */
+    /* Трекер пробников (полный по всем выбранным предметам) */
+    .mock-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+    .mock-inp-card {
+      background: #0e0d16;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 8px;
+      text-align: center;
+    }
+    .mock-inp-card label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .mock-inp-card input {
+      text-align: center;
+      padding: 6px 4px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .mock-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      gap: 8px;
+    }
+    .mock-item:last-child { border-bottom: none; }
+    .mock-breakdown { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .del-x { background: none; border: none; color: #f87171; cursor: pointer; font-weight: 700; padding: 4px 6px; }
+
+    /* Шкала */
     .scale-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -405,18 +496,8 @@
       justify-content: space-between;
     }
     .scale-cell.hi { border-color: var(--purple); background: var(--purple-soft); }
-    .mock-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.84rem;
-    }
-    .mock-item:last-child { border-bottom: none; }
-    .del-x { background: none; border: none; color: #f87171; cursor: pointer; font-weight: 700; padding: 2px 6px; }
     .muted { color: var(--muted); font-size: 0.8rem; }
-    .status-msg { text-align: center; padding: 18px; color: var(--muted); font-size: 0.84rem; }
+    .status-msg { text-align: center; padding: 16px; color: var(--muted); font-size: 0.83rem; }
     svg.chart { width: 100%; height: 110px; background: #0e0d16; border-radius: 14px; border: 1px solid var(--border); margin-top: 8px; }
   </style>
 </head>
@@ -466,6 +547,7 @@
       </div>
     </div>
 
+    <div class="status-badge st-good" id="statusBadge">Хороший балл</div>
     <div class="next-pill" id="nextPill">До порога: ещё 0 ПБ</div>
 
     <div class="slider-row">
@@ -488,14 +570,17 @@
   </div>
 
   <!-- 4. Вузы и проходные -->
-  <div class="card">
+  <div class="card" style="overflow: visible;">
     <div class="section-head" onclick="toggleCard(this)">
       <span class="section-title">Вузы и проходные 2026</span>
       <span class="chev">▼</span>
     </div>
     <div class="section-body">
+      <div class="city-search-box">
+        <input type="text" id="cityInput" placeholder="Введи город (напр. Казань, Москва)..." autocomplete="off" />
+        <div class="city-dropdown hidden" id="cityDropdown"></div>
+      </div>
       <div class="row-flex">
-        <select id="citySelect"></select>
         <input type="text" id="uniSearch" placeholder="Поиск вуза или направления..." />
       </div>
       <div class="row-flex">
@@ -521,18 +606,16 @@
     </div>
   </div>
 
-  <!-- 5. Трекер пробников -->
+  <!-- 5. Трекер пробников (по всем выбранным предметам) -->
   <div class="card collapsed">
     <div class="section-head" onclick="toggleCard(this)">
       <span class="section-title">Трекер пробников</span>
       <span class="chev">▼</span>
     </div>
     <div class="section-body">
-      <div class="row-flex">
-        <select id="mockSubj"></select>
-        <input type="number" id="mockScore" min="0" max="100" placeholder="Балл (0–100)" />
-        <button class="btn" onclick="addMock()">Добавить</button>
-      </div>
+      <div class="muted" style="margin-bottom:8px;">Подставлены твои текущие баллы. Можешь поправить и записать пробник:</div>
+      <div class="mock-inputs-grid" id="mockInputsGrid"></div>
+      <button class="btn" style="width:100%;" onclick="addFullMock()">Записать пробник (сумма: <span id="mockPreviewSum">0</span>)</button>
       <svg class="chart" id="mockChart" viewBox="0 0 320 110"></svg>
       <div id="mockList" style="margin-top:8px;"></div>
     </div>
@@ -545,7 +628,7 @@
       <span class="chev">▼</span>
     </div>
     <div class="section-body">
-      <select id="scaleSubj" style="width:100%; margin-bottom:8px;"></select>
+      <select id="scaleSubj" style="margin-bottom:8px;"></select>
       <div class="scale-grid" id="scaleGrid"></div>
     </div>
   </div>
@@ -591,8 +674,9 @@
       city: 'kzn',
       favs: [],
       customUnis: [],
-      mocks: []
+      fullMocks: []
     };
+    if (!Array.isArray(state.fullMocks)) state.fullMocks = [];
 
     let activeSubj = state.selected[0] || 'rus';
     let onlyMatch = true;
@@ -650,7 +734,7 @@
         return `<div class="subj-tile ${act ? 'active' : ''}" style="${st}" onclick="toggleSubj('${k}')">
           <div class="subj-tile-left">
             <span class="dot" style="background:${s.color}"></span>
-            <span>${s.name}</span>
+            <span class="subj-name">${s.name}</span>
           </div>
           <div class="subj-check" style="${chkSt}">${act ? '✓' : ''}</div>
         </div>`;
@@ -695,6 +779,14 @@
       fg.style.stroke = s.color;
       fg.style.strokeDashoffset = CIRC * (1 - sec / 100);
 
+      // Статус балла
+      const badge = document.getElementById('statusBadge');
+      if (sec === 100) { badge.textContent = 'Максимум!'; badge.className = 'status-badge st-max'; }
+      else if (sec >= 85) { badge.textContent = 'Отличный балл'; badge.className = 'status-badge st-great'; }
+      else if (sec >= 70) { badge.textContent = 'Хороший балл'; badge.className = 'status-badge st-good'; }
+      else if (sec >= s.min) { badge.textContent = 'Порог пройден'; badge.className = 'status-badge st-min'; }
+      else { badge.textContent = `Ниже порога (${s.min})`; badge.className = 'status-badge st-bad'; }
+
       const range = document.getElementById('activeRange');
       range.max = s.max;
       range.value = p;
@@ -706,7 +798,7 @@
       pill.style.borderColor = s.color + '55';
       pill.style.color = '#f8fafc';
       if (sec >= 100) {
-        pill.textContent = 'Максимальный балл (100)!';
+        pill.textContent = 'Высший результат (100 из 100)';
       } else if (sec < s.min) {
         const idx = s.scale.findIndex(v => v >= s.min);
         pill.textContent = `До порога (${s.min}): ещё ${Math.max(1, idx - p)} ПБ`;
@@ -724,6 +816,7 @@
       renderTopCard();
       renderRingCard();
       renderUnis();
+      renderMockInputs();
       renderScale();
     }
 
@@ -755,20 +848,55 @@
       renderUnis();
     }
 
+    // --- Поиск города текстом ---
     async function loadCities() {
-      const sel = document.getElementById('citySelect');
       try {
         const res = await fetch('./data/cities.json');
         if (!res.ok) throw new Error();
         citiesList = await res.json();
-        sel.innerHTML = citiesList.map(c => `<option value="${c.id}">${c.name} (${c.count})</option>`).join('');
         if (!citiesList.some(c => c.id === state.city) && citiesList.length) state.city = citiesList[0].id;
-        sel.value = state.city;
+        const curCity = citiesList.find(c => c.id === state.city);
+        if (curCity) document.getElementById('cityInput').value = curCity.name;
         await loadCityData(state.city);
       } catch {
         document.getElementById('uniCountInfo').textContent = 'Не удалось загрузить cities.json';
       }
     }
+
+    function renderCityDropdown(query = '') {
+      const dd = document.getElementById('cityDropdown');
+      const q = query.trim().toLowerCase();
+      const matches = citiesList.filter(c => c.name.toLowerCase().includes(q));
+      if (!matches.length) {
+        dd.innerHTML = '<div class="city-opt" style="color:var(--muted);">Город не найден</div>';
+      } else {
+        dd.innerHTML = matches.map(c =>
+          `<div class="city-opt ${c.id === state.city ? 'active' : ''}" onclick="selectCity('${c.id}')">
+            <span>${c.name}</span>
+            <span class="muted">${c.count} прогр.</span>
+          </div>`
+        ).join('');
+      }
+      dd.classList.remove('hidden');
+    }
+
+    function selectCity(cityId) {
+      state.city = cityId;
+      saveState();
+      const c = citiesList.find(x => x.id === cityId);
+      if (c) document.getElementById('cityInput').value = c.name;
+      document.getElementById('cityDropdown').classList.add('hidden');
+      loadCityData(cityId);
+    }
+
+    const cityInp = document.getElementById('cityInput');
+    cityInp.addEventListener('focus', () => renderCityDropdown(''));
+    cityInp.addEventListener('input', e => renderCityDropdown(e.target.value));
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.city-search-box')) {
+        document.getElementById('cityDropdown').classList.add('hidden');
+      }
+    });
 
     async function loadCityData(cityId) {
       const listEl = document.getElementById('uniList');
@@ -874,39 +1002,74 @@
       renderUnis();
     }
 
-    function renderMocks() {
-      const sel = document.getElementById('mockSubj');
-      const cur = sel.value || state.selected[0] || 'rus';
-      sel.innerHTML = Object.entries(SUBJECTS).map(([k, s]) => `<option value="${k}">${s.short}</option>`).join('');
-      sel.value = cur;
-      const list = state.mocks.filter(m => m.s === cur);
+    // --- Полноценный трекер пробников (все выбранные предметы сразу) ---
+    function renderMockInputs() {
+      const grid = document.getElementById('mockInputsGrid');
+      grid.style.gridTemplateColumns = `repeat(${Math.min(3, state.selected.length)}, minmax(0, 1fr))`;
+      grid.innerHTML = state.selected.map(k => {
+        const s = SUBJECTS[k];
+        return `<div class="mock-inp-card">
+          <label style="color:${s.color}">${s.short}</label>
+          <input type="number" class="mock-subj-inp" data-subj="${k}" min="0" max="100" value="${getSec(k)}" oninput="updateMockPreview()" />
+        </div>`;
+      }).join('');
+      updateMockPreview();
+    }
+
+    function updateMockPreview() {
+      let sum = 0;
+      document.querySelectorAll('.mock-subj-inp').forEach(inp => {
+        sum += Math.min(100, Math.max(0, parseInt(inp.value, 10) || 0));
+      });
+      document.getElementById('mockPreviewSum').textContent = sum;
+    }
+
+    function addFullMock() {
+      const scores = {};
+      let sum = 0;
+      document.querySelectorAll('.mock-subj-inp').forEach(inp => {
+        const k = inp.dataset.subj;
+        const v = Math.min(100, Math.max(0, parseInt(inp.value, 10) || 0));
+        scores[k] = v;
+        sum += v;
+      });
+      state.fullMocks.push({
+        id: Date.now(),
+        d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }),
+        scores,
+        sum
+      });
+      saveState();
+      renderFullMocks();
+    }
+
+    function delFullMock(id) {
+      state.fullMocks = state.fullMocks.filter(m => m.id !== id);
+      saveState();
+      renderFullMocks();
+    }
+
+    function renderFullMocks() {
+      const list = state.fullMocks;
       const svg = document.getElementById('mockChart');
+      const maxSum = Math.max(300, ...list.map(m => m.sum));
       if (list.length >= 2) {
-        const pts = list.map((m, i) => `${16 + (i / (list.length - 1)) * 288},${96 - (m.v / 100) * 82}`).join(' ');
-        svg.innerHTML = `<polyline fill="none" stroke="${SUBJECTS[cur].color}" stroke-width="2.5" points="${pts}" />` +
-          list.map((m, i) => `<circle cx="${16 + (i / (list.length - 1)) * 288}" cy="${96 - (m.v / 100) * 82}" r="3.5" fill="${SUBJECTS[cur].color}" />`).join('');
+        const pts = list.map((m, i) => `${16 + (i / (list.length - 1)) * 288},${96 - (m.sum / maxSum) * 80}`).join(' ');
+        svg.innerHTML = `<polyline fill="none" stroke="#a855f7" stroke-width="2.5" points="${pts}" />` +
+          list.map((m, i) => `<circle cx="${16 + (i / (list.length - 1)) * 288}" cy="${96 - (m.sum / maxSum) * 80}" r="3.5" fill="#c084fc" />`).join('');
       } else {
-        svg.innerHTML = `<text x="160" y="60" text-anchor="middle" fill="#8e8aa8" font-size="12">Добавь от 2 пробников для графика</text>`;
+        svg.innerHTML = `<text x="160" y="60" text-anchor="middle" fill="#8e8aa8" font-size="12">Запиши от 2 пробников для графика суммы</text>`;
       }
-      document.getElementById('mockList').innerHTML = list.slice().reverse().map(m =>
-        `<div class="mock-item"><span>${m.d} • <b>${m.v} б.</b></span><button class="del-x" onclick="delMock(${m.id})">✕</button></div>`
-      ).join('') || '<div class="muted">Пока нет записей</div>';
-    }
-
-    function addMock() {
-      const s = document.getElementById('mockSubj').value;
-      const v = Math.min(100, Math.max(0, parseInt(document.getElementById('mockScore').value, 10)));
-      if (isNaN(v)) return;
-      state.mocks.push({ id: Date.now(), s, v, d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) });
-      document.getElementById('mockScore').value = '';
-      saveState();
-      renderMocks();
-    }
-
-    function delMock(id) {
-      state.mocks = state.mocks.filter(m => m.id !== id);
-      saveState();
-      renderMocks();
+      document.getElementById('mockList').innerHTML = list.slice().reverse().map(m => {
+        const parts = Object.entries(m.scores).map(([k, v]) => `${SUBJECTS[k]?.short || k}: ${v}`).join(' • ');
+        return `<div class="mock-item">
+          <div>
+            <div><b>${m.sum} б.</b> <span class="muted">(${m.d})</span></div>
+            <div class="mock-breakdown">${parts}</div>
+          </div>
+          <button class="del-x" onclick="delFullMock(${m.id})">✕</button>
+        </div>`;
+      }).join('') || '<div class="muted">Пока нет записей</div>';
     }
 
     function renderScale() {
@@ -925,16 +1088,15 @@
       renderRingCard();
       renderIds();
       renderUnis();
-      renderMocks();
+      renderMockInputs();
+      renderFullMocks();
       renderScale();
     }
 
-    document.getElementById('citySelect').addEventListener('change', e => { state.city = e.target.value; saveState(); loadCityData(state.city); });
     document.getElementById('uniSearch').addEventListener('input', renderUnis);
     document.getElementById('btnOnlyMatch').addEventListener('click', e => { onlyMatch = !onlyMatch; e.target.textContent = `Мои предметы: ${onlyMatch ? 'ВКЛ' : 'ВЫКЛ'}`; renderUnis(); });
     document.getElementById('btnOnlyFav').addEventListener('click', e => { onlyFav = !onlyFav; e.target.style.borderColor = onlyFav ? '#facc15' : ''; renderUnis(); });
     document.getElementById('btnToggleAdd').addEventListener('click', () => { const f = document.getElementById('addUniForm'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; });
-    document.getElementById('mockSubj').addEventListener('change', renderMocks);
     document.getElementById('scaleSubj').addEventListener('change', renderScale);
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
