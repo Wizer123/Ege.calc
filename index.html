@@ -20,17 +20,21 @@
       --ok: #22c55e;
       --warn: #f59e0b;
       --bad: #ef4444;
-      --radius: 22px;
+      --radius: 20px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+    }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at 50% -10%, #24153d 0%, var(--bg) 45%);
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.4;
-      padding: 14px 12px 56px;
-      max-width: 560px;
+      padding: 10px 6px 56px;
+      max-width: 640px;
       margin: 0 auto;
       min-height: 100vh;
     }
@@ -39,8 +43,8 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 16px;
-      margin-bottom: 14px;
+      padding: 18px 14px;
+      margin-bottom: 12px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
@@ -51,15 +55,16 @@
       align-items: flex-start;
       gap: 10px;
     }
-    .sum-label { font-size: 0.88rem; color: var(--muted); line-height: 1.3; }
+    .sum-label { font-size: 0.9rem; color: var(--muted); line-height: 1.3; }
     .sum-big {
       display: flex;
       align-items: baseline;
       gap: 6px;
       margin: 6px 0 14px;
+      white-space: nowrap;
     }
-    .sum-num { font-size: 2.85rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-    .sum-max { font-size: 1.05rem; color: var(--muted); font-weight: 600; }
+    .sum-num { font-size: 3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .sum-max { font-size: 1.1rem; color: var(--muted); font-weight: 600; }
     .sum-id-tag {
       font-size: 0.78rem;
       color: #c084fc;
@@ -83,6 +88,7 @@
       align-items: center;
       gap: 6px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Пилюли выбранных предметов */
@@ -123,22 +129,36 @@
     }
     .subj-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 8px;
     }
     .subj-tile {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 11px 12px;
+      padding: 11px 10px;
       cursor: pointer;
       transition: 0.15s;
       color: var(--muted);
     }
-    .subj-tile-left { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 600; }
+    .subj-tile-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .subj-tile-left span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .subj-tile .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
     .subj-check {
       width: 20px;
@@ -309,6 +329,7 @@
       padding: 9px 11px;
       font-size: 0.86rem;
       outline: none;
+      max-width: 100%;
     }
     input:focus, select:focus { border-color: var(--purple); }
     .row-flex { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -680,7 +701,6 @@
       range.style.accentColor = s.color;
       document.getElementById('pbLabel').textContent = `${p} ПБ`;
 
-      // Подсказка до следующей цели
       const pill = document.getElementById('nextPill');
       pill.style.background = s.color + '22';
       pill.style.borderColor = s.color + '55';
@@ -735,7 +755,6 @@
       renderUnis();
     }
 
-    // --- Города и вузы ---
     async function loadCities() {
       const sel = document.getElementById('citySelect');
       try {
@@ -855,7 +874,6 @@
       renderUnis();
     }
 
-    // --- Пробники и шкала ---
     function renderMocks() {
       const sel = document.getElementById('mockSubj');
       const cur = sel.value || state.selected[0] || 'rus';
