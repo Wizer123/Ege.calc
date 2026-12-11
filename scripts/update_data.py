@@ -5,9 +5,35 @@ import time
 import requests
 from bs4 import BeautifulSoup
 
-# Конфиг городов и вузов (slug с postupashkin.ru)
-# Чтобы добавить новый город или вуз — просто допиши строчку сюда
 CONFIG = {
+    "msk": {
+        "name": "Москва",
+        "unis": [
+            ("НИУ ВШЭ", "niu-vshe"),
+            ("МГТУ им. Баумана", "mgtu-im-n-e-baumana"),
+            ("НИЯУ МИФИ", "niyau-mifi"),
+            ("РТУ МИРЭА", "rtu-mirea"),
+            ("НИТУ МИСИС", "nitu-misis"),
+            ("МАИ", "mai"),
+            ("НИУ МЭИ", "niu-mei"),
+            ("Финансовый университет", "finansovyy-universitet-pri-pravitelstve-rf"),
+            ("РЭУ им. Плеханова", "reu-im-g-v-plehanova"),
+            ("Сеченовский университет", "pervyy-mgmu-im-i-m-sechenova"),
+        ]
+    },
+    "spb": {
+        "name": "Санкт-Петербург",
+        "unis": [
+            ("ИТМО", "itmo"),
+            ("СПбГУ", "spbgu"),
+            ("СПбПУ (Политех)", "spbpu"),
+            ("ЛЭТИ", "spbgetu-leti"),
+            ("НИУ ВШЭ (СПб)", "niu-vshe-spb"),
+            ("ГУАП", "guap"),
+            ("СПбГЭУ", "spbgeu"),
+            ("Горный университет", "spgu"),
+        ]
+    },
     "kzn": {
         "name": "Казань",
         "unis": [
@@ -16,14 +42,7 @@ CONFIG = {
             ("КНИТУ (КХТИ)", "knitu"),
             ("КГЭУ", "kgeu"),
             ("Иннополис", "universitet-innopolis"),
-        ]
-    },
-    "ufa": {
-        "name": "Уфа",
-        "unis": [
-            ("УУНиТ", "fgbou-vo-ufimskiy-universitet-nauki-i-tehnologiy"),
-            ("УГНТУ", "ugntu"),
-            ("БГМУ", "bashkirskiy-gosudarstvennyy-meditsinskiy-universitet"),
+            ("КГМУ", "kgmu-kazan"),
         ]
     },
     "ekb": {
@@ -35,28 +54,13 @@ CONFIG = {
             ("УрГЮУ", "urgyuu"),
         ]
     },
-    "spb": {
-        "name": "Санкт-Петербург",
-        "unis": [
-            ("ИТМО", "itmo"),
-            ("СПбГУ", "spbgu"),
-            ("СПбПУ (Политех)", "spbpu"),
-            ("ЛЭТИ", "spbgetu-leti"),
-        ]
-    },
-    "msk": {
-        "name": "Москва",
-        "unis": [
-            ("МГТУ им. Баумана", "mgtu-im-n-e-baumana"),
-            ("НИЯУ МИФИ", "niyau-mifi"),
-            ("РТУ МИРЭА", "rtu-mirea"),
-        ]
-    },
     "nsk": {
         "name": "Новосибирск",
         "unis": [
             ("НГУ", "ngu"),
             ("НГТУ", "ngtu"),
+            ("НГУЭУ", "ngueu"),
+            ("НГМУ", "ngmu"),
         ]
     },
     "nn": {
@@ -64,6 +68,113 @@ CONFIG = {
         "unis": [
             ("ННГУ им. Лобачевского", "nngu"),
             ("НГТУ им. Алексеева", "ngtu-im-r-e-alekseeva"),
+            ("НИУ ВШЭ (НН)", "niu-vshe-nn"),
+            ("ПИМУ", "pimu"),
+        ]
+    },
+    "ufa": {
+        "name": "Уфа",
+        "unis": [
+            ("УУНиТ", "fgbou-vo-ufimskiy-universitet-nauki-i-tehnologiy"),
+            ("УГНТУ", "ugntu"),
+            ("БГМУ", "bashkirskiy-gosudarstvennyy-meditsinskiy-universitet"),
+        ]
+    },
+    "tsk": {
+        "name": "Томск",
+        "unis": [
+            ("ТГУ", "tgu-tomsk"),
+            ("ТПУ", "tpu"),
+            ("ТУСУР", "tusur"),
+            ("СибГМУ", "sibgmu"),
+        ]
+    },
+    "smr": {
+        "name": "Самара",
+        "unis": [
+            ("Самарский университет", "ssau"),
+            ("СамГТУ", "samgtu"),
+            ("СамГМУ", "samgmu"),
+        ]
+    },
+    "rnd": {
+        "name": "Ростов-на-Дону",
+        "unis": [
+            ("ЮФУ", "yufu"),
+            ("ДГТУ", "dgtu"),
+            ("РостГМУ", "rostgmu"),
+        ]
+    },
+    "krd": {
+        "name": "Краснодар",
+        "unis": [
+            ("КубГУ", "kubgu"),
+            ("КубГТУ", "kubgtu"),
+            ("КубГМУ", "kubgmu"),
+        ]
+    },
+    "vrn": {
+        "name": "Воронеж",
+        "unis": [
+            ("ВГУ", "vgu"),
+            ("ВГТУ", "vgtu"),
+            ("ВГМУ им. Бурденко", "vgmu-im-n-n-burdenko"),
+        ]
+    },
+    "prm": {
+        "name": "Пермь",
+        "unis": [
+            ("ПГНИУ", "pgniu"),
+            ("ПНИПУ", "pnipu"),
+            ("НИУ ВШЭ (Пермь)", "niu-vshe-perm"),
+        ]
+    },
+    "krs": {
+        "name": "Красноярск",
+        "unis": [
+            ("СФУ", "sfu"),
+            ("СибГУ им. Решетнева", "sibgu-im-m-f-reshetneva"),
+        ]
+    },
+    "chl": {
+        "name": "Челябинск",
+        "unis": [
+            ("ЮУрГУ", "yuurgu"),
+            ("ЧелГУ", "chelgu"),
+        ]
+    },
+    "srt": {
+        "name": "Саратов",
+        "unis": [
+            ("СГУ им. Чернышевского", "sgu"),
+            ("СГТУ им. Гагарина", "sgtu"),
+        ]
+    },
+    "tmn": {
+        "name": "Тюмень",
+        "unis": [
+            ("ТюмГУ", "tyumgu"),
+            ("ТИУ", "tiu"),
+        ]
+    },
+    "vdk": {
+        "name": "Владивосток",
+        "unis": [
+            ("ДВФУ", "dvfu"),
+            ("ВВГУ", "vvgu"),
+        ]
+    },
+    "kgd": {
+        "name": "Калининград",
+        "unis": [
+            ("БФУ им. Канта", "bfu-im-i-kanta"),
+        ]
+    },
+    "vlg": {
+        "name": "Волгоград",
+        "unis": [
+            ("ВолГУ", "volgu"),
+            ("ВолгГТУ", "volggtu"),
         ]
     }
 }
@@ -71,7 +182,6 @@ CONFIG = {
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/1.0)"}
 
 def guess_subjects(code: str):
-    """Определяет типовой набор ЕГЭ по коду направления (XX.XX.XX)."""
     prefix = code[:2]
     if prefix in ("01", "02", "09", "10"):
         return ["rus", "math", ["inf", "phys"]]
@@ -101,19 +211,18 @@ def parse_uni(uni_name: str, slug: str):
     try:
         r = requests.get(url, headers=HEADERS, timeout=20)
         if r.status_code != 200:
-            print(f"[SKIP] {uni_name}: HTTP {r.status_code}")
+            print(f"[SKIP] {uni_name} ({slug}): HTTP {r.status_code}")
             return items
         soup = BeautifulSoup(r.text, "html.parser")
-        # Берём первую таблицу (основной этап — общий конкурс)
         table = soup.find("table")
         if not table:
+            print(f"[EMPTY] {uni_name} ({slug}): нет таблицы")
             return items
         seen = set()
         for tr in table.find_all("tr")[1:]:
             tds = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
             if len(tds) < 6:
                 continue
-            # Только очная форма
             if "Очная" not in tds[1]:
                 continue
             score_str = tds[-1].strip()
@@ -153,9 +262,8 @@ def main():
         programs = []
         for uni_name, slug in info["unis"]:
             programs.extend(parse_uni(uni_name, slug))
-            time.sleep(1.5) # Вежливая пауза
+            time.sleep(0.8)
 
-        # Если парсер собрал данные — обновляем файл; если нет — оставляем старый
         if programs:
             programs.sort(key=lambda x: x["b"], reverse=True)
             with open(city_path, "w", encoding="utf-8") as f:
@@ -172,6 +280,7 @@ def main():
             })
 
     if cities_index:
+        cities_index.sort(key=lambda x: x["count"], reverse=True)
         with open("data/cities.json", "w", encoding="utf-8") as f:
             json.dump(cities_index, f, ensure_ascii=False, indent=2)
         print(f"Готово! Обновлено городов: {len(cities_index)}")
