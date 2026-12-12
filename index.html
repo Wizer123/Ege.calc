@@ -349,7 +349,7 @@
       </div>
       <div style="margin-bottom:9px;">
         <label class="field-lbl">Поиск</label>
-        <input type="text" id="uniSearch" placeholder="Название вуза или специальности..." />
+        <input type="text" id="uniSearch" placeholder="Вуз, аббревиатура (ПГУПС, КФУ) или специальность..." />
       </div>
       <div class="row-flex">
         <button class="chip-btn on" id="btnOnlyMatch">✓ Мои предметы</button>
@@ -457,6 +457,47 @@
       { id: 'essay', label: 'Сочинение', pts: 2 },
       { id: 'vol', label: 'Волонтёрство', pts: 2 }
     ];
+
+    const RU_LAT = {
+      а:'a', б:'b', в:'v', г:'g', д:'d', е:'e', ё:'e', ж:'zh', з:'z', и:'i', й:'y',
+      к:'k', л:'l', м:'m', н:'n', о:'o', п:'p', р:'r', с:'s', т:'t', у:'u', ф:'f',
+      х:'h', ц:'c', ч:'ch', ш:'sh', щ:'sch', ъ:'', ы:'y', ь:'', э:'e', ю:'yu', я:'ya'
+    };
+    const STOP_WORDS = new Set(['и', 'в', 'на', 'по', 'при', 'им', 'имени', 'фгбоу', 'фгаоу', 'во', 'впо']);
+
+    function ruToLat(str) {
+      return str.replace(/[а-яё]/g, ch => RU_LAT[ch] ?? ch);
+    }
+
+    function getAbbr(str) {
+      const pre = str
+        .replace(/санкт[\s-]+петербург\S*/g, 'с п б')
+        .replace(/уральск\S*/g, 'у р');
+      return (pre.match(/[а-яa-z0-9]+/g) || [])
+        .filter(w => !STOP_WORDS.has(w))
+        .map(w => w[0])
+        .join('');
+    }
+
+    function matchesUniQuery(item, rawQuery) {
+      const tokens = rawQuery.trim().toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean);
+      if (!tokens.length) return true;
+      const uNorm = String(item.u || '').toLowerCase().replace(/ё/g, 'е');
+      const pNorm = String(item.p || '').toLowerCase().replace(/ё/g, 'е');
+      const full = `${uNorm} ${pNorm}`;
+      const abbr1 = getAbbr(uNorm);
+      const abbr2 = getAbbr(uNorm.replace(/\([^)]*\)/g, ' '));
+      const slugClean = String(item.l || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+      return tokens.every(t => {
+        if (full.includes(t)) return true;
+        const tClean = t.replace(/[^а-яa-z0-9]/g, '');
+        if (!tClean) return true;
+        if (abbr1.includes(tClean) || abbr2.includes(tClean)) return true;
+        if (slugClean && slugClean.includes(ruToLat(tClean))) return true;
+        return false;
+      });
+    }
 
     function loadSavedState() {
       const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, ids: [], idPts: 0, city: 'kzn', screen: 'Calc', favs: [], customUnis: [], fullMocks: [], singleMocks: [] };
@@ -746,7 +787,7 @@
       const base = cityCache[state.city] || [];
       const custom = state.customUnis.filter(x => x.city === state.city);
       const all = [...custom, ...base];
-      const q = document.getElementById('uniSearch').value.trim().toLowerCase();
+      const q = document.getElementById('uniSearch').value;
       const cnt = state.selected.length;
       const myScore = getTotalUserScore();
 
@@ -762,7 +803,7 @@
           if (cnt >= 5 && refVal <= 410) return false;
         }
         if (onlyFav && !state.favs.includes(key)) return false;
-        if (q && !(uStr.toLowerCase().includes(q) || pStr.toLowerCase().includes(q))) return false;
+        if (q.trim() && !matchesUniQuery(item, q)) return false;
         if (onlyMatch && !isCustom && !hasRequiredSubjects(item.s)) return false;
         return true;
       });
