@@ -75,10 +75,16 @@
       font-size: 0.72rem; color: #c084fc; background: var(--purple-soft);
       padding: 2px 7px; border-radius: 999px; font-weight: 600;
     }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .pick-btn {
       background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.45);
-      color: #f3e8ff; padding: 8px 12px; border-radius: 12px; font-size: 0.78rem;
+      color: #f3e8ff; padding: 8px 11px; border-radius: 12px; font-size: 0.78rem;
       font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .share-ico-btn {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--text);
+      width: 36px; height: 36px; border-radius: 12px; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
 
     /* Выбор предметов */
@@ -234,6 +240,33 @@
       background: var(--purple); color: #fff; border: none; border-radius: 11px;
       padding: 9px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
+    .btn-sec {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* Модалка «Поделиться» */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 100; background: rgba(5, 4, 10, 0.82);
+      backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center;
+      padding: 14px;
+    }
+    .modal-bg.hidden { display: none; }
+    .modal-card {
+      width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-close {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+      width: 30px; height: 30px; border-radius: 9px; font-weight: 700; cursor: pointer;
+    }
+    .share-preview-img {
+      width: 100%; border-radius: 14px; border: 1px solid var(--border);
+      display: block; margin-bottom: 10px; background: #0b0a12;
+    }
+    .share-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .share-note { text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
 
     /* Мини-панель «Правило 5 вузов» */
     .plan-panel {
@@ -361,7 +394,10 @@
             <span class="sum-id-tag" id="idTag" style="display:none;">+0 доп.</span>
           </div>
         </div>
-        <button class="pick-btn" onclick="togglePicker()" id="pickBtnText">Предметы (3) ⌄</button>
+        <div class="top-actions">
+          <button class="share-ico-btn" onclick="openShareModal()" title="Поделиться результатом">📤</button>
+          <button class="pick-btn" onclick="togglePicker()" id="pickBtnText">Предметы (3) ⌄</button>
+        </div>
       </div>
       <div class="picker-wrap hidden" id="pickerWrap">
         <div class="picker-head">
@@ -495,7 +531,10 @@
     </div>
 
     <div class="card" style="overflow: visible;">
-      <div class="section-title" style="margin-bottom:10px;">Трекер пробников</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="section-title">Трекер пробников</span>
+        <button class="tasks-mini-btn" onclick="openShareModal()" style="color:#f3e8ff; border-color:rgba(168,85,247,0.45);">📤 Поделиться</button>
+      </div>
       <div class="seg-tabs">
         <button class="seg-tab active" id="tabMockFull" onclick="setMockMode('full')">Все предметы</button>
         <button class="seg-tab" id="tabMockSingle" onclick="setMockMode('single')">Один предмет</button>
@@ -518,6 +557,22 @@
         <svg class="chart" id="singleMockChart" viewBox="0 0 320 140"></svg>
         <div id="singleMockList" style="margin-top:8px;"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА «ПОДЕЛИТЬСЯ РЕЗУЛЬТАТОМ» -->
+  <div class="modal-bg hidden" id="shareModal" onclick="if(event.target===this) closeShareModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="section-title">Карточка результата</span>
+        <button class="modal-close" onclick="closeShareModal()">✕</button>
+      </div>
+      <img id="sharePreviewImg" class="share-preview-img" alt="Карточка результата ЕГЭ" />
+      <div class="share-actions">
+        <button class="btn" onclick="shareCardImage()">📤 Отправить PNG</button>
+        <button class="btn-sec" id="btnCopyShareText" onclick="copyShareText()">📋 Копировать текст</button>
+      </div>
+      <div class="share-note" id="shareNote">Отправь картинку или текст другу или репетитору в Telegram</div>
     </div>
   </div>
 
@@ -660,6 +715,7 @@
     let allRussiaLoading = false;
     let uniLimit = 60;
     let citiesList = [];
+    let lastShareBlob = null;
     const cityCache = {};
     const CIRC = 2 * Math.PI * 76;
 
@@ -700,6 +756,266 @@
       w.classList.toggle('hidden');
       const cnt = state.selected.length;
       document.getElementById('pickBtnText').textContent = `Предметы (${cnt}) ${w.classList.contains('hidden') ? '⌄' : '⌃'}`;
+    }
+
+    /* Карточка «Поделиться результатом» */
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function generateShareCanvas() {
+      const W = 1080;
+      const subjs = state.selected.filter(k => SUBJECTS[k]);
+      const mocks = state.fullMocks || [];
+      const hasMocks = mocks.length > 0;
+      const H = 450 + subjs.length * 108 + (hasMocks ? 290 : 50);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Фон
+      const bgGrad = ctx.createRadialGradient(W * 0.5, 0, 40, W * 0.5, H * 0.35, W);
+      bgGrad.addColorStop(0, '#2a1647');
+      bgGrad.addColorStop(0.55, '#110f1a');
+      bgGrad.addColorStop(1, '#0b0a12');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Шапка
+      ctx.fillStyle = '#c084fc';
+      ctx.font = '700 30px system-ui, -apple-system, sans-serif';
+      ctx.fillText('ЕГЭ КАЛЬКУЛЯТОР 2026–2027', 72, 92);
+
+      const todayStr = new Date().toLocaleDateString('ru-RU');
+      ctx.fillStyle = '#8e8aa8';
+      ctx.font = '600 28px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(todayStr, W - 72, 92);
+      ctx.textAlign = 'left';
+
+      // Главный блок суммы
+      const total = getTotalUserScore();
+      const maxTotal = subjs.length * 100;
+      const idPts = getIdPts();
+
+      drawRoundRect(ctx, 60, 132, W - 120, 220, 36);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#a19db8';
+      ctx.font = '600 30px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`Сумма баллов (${subjs.length} предм.)`, 104, 192);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 116px system-ui, -apple-system, sans-serif';
+      ctx.fillText(String(total), 100, 314);
+      const numW = ctx.measureText(String(total)).width;
+
+      ctx.fillStyle = '#8e8aa8';
+      ctx.font = '700 44px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`/ ${maxTotal}`, 118 + numW, 310);
+
+      if (idPts > 0) {
+        const tagTxt = `+${idPts} доп.`;
+        ctx.font = '700 30px system-ui, -apple-system, sans-serif';
+        const tw = ctx.measureText(tagTxt).width + 38;
+        drawRoundRect(ctx, W - 104 - tw, 256, tw, 54, 27);
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
+        ctx.fill();
+        ctx.fillStyle = '#e9d5ff';
+        ctx.fillText(tagTxt, W - 104 - tw + 19, 293);
+      }
+
+      // Предметы
+      let y = 398;
+      subjs.forEach(k => {
+        const s = SUBJECTS[k];
+        const sec = getSec(k);
+
+        drawRoundRect(ctx, 60, y, W - 120, 88, 24);
+        ctx.fillStyle = '#171524';
+        ctx.fill();
+        ctx.strokeStyle = '#28243b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Цветная точка
+        ctx.beginPath();
+        ctx.arc(102, y + 44, 10, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.fill();
+
+        // Название
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 32px system-ui, -apple-system, sans-serif';
+        ctx.fillText(s.name, 130, y + 54);
+
+        // Прогресс-бар
+        const barX = 480, barW = 360, barY = y + 36, barH = 16;
+        drawRoundRect(ctx, barX, barY, barW, barH, 8);
+        ctx.fillStyle = '#252236';
+        ctx.fill();
+        if (sec > 0) {
+          drawRoundRect(ctx, barX, barY, Math.max(16, (sec / 100) * barW), barH, 8);
+          ctx.fillStyle = s.color;
+          ctx.fill();
+        }
+
+        // Балл
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 36px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${sec}`, W - 96, y + 56);
+        ctx.textAlign = 'left';
+
+        y += 108;
+      });
+
+      // Блок пробников
+      if (hasMocks) {
+        y += 16;
+        drawRoundRect(ctx, 60, y, W - 120, 210, 28);
+        ctx.fillStyle = '#151322';
+        ctx.fill();
+        ctx.strokeStyle = '#28243b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        const firstM = mocks[0], lastM = mocks[mocks.length - 1];
+        const diff = mocks.length >= 2 ? lastM.sum - firstM.sum : 0;
+        const diffStr = diff > 0 ? `+${diff}` : String(diff);
+
+        ctx.fillStyle = '#a19db8';
+        ctx.font = '600 28px system-ui, -apple-system, sans-serif';
+        ctx.fillText(`Прогресс по пробникам (${mocks.length} шт.)`, 96, y + 52);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '800 42px system-ui, -apple-system, sans-serif';
+        if (mocks.length >= 2) {
+          ctx.fillText(`${firstM.sum} → ${lastM.sum} б.`, 96, y + 112);
+          ctx.fillStyle = diff >= 0 ? '#86efac' : '#fca5a5';
+          ctx.font = '700 32px system-ui, -apple-system, sans-serif';
+          ctx.fillText(`${diffStr} б. с первого пробника`, 96, y + 162);
+
+          // Мини-график справа
+          const gx = 590, gy = y + 44, gw = 380, gh = 122;
+          const maxV = Math.max(maxTotal, ...mocks.map(m => m.sum), 300);
+          ctx.strokeStyle = '#a855f7';
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          mocks.forEach((m, i) => {
+            const px = gx + (i / (mocks.length - 1)) * gw;
+            const py = gy + gh - (m.sum / maxV) * gh;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+
+          mocks.forEach((m, i) => {
+            const px = gx + (i / (mocks.length - 1)) * gw;
+            const py = gy + gh - (m.sum / maxV) * gh;
+            ctx.beginPath();
+            ctx.arc(px, py, 8, 0, Math.PI * 2);
+            ctx.fillStyle = '#c084fc';
+            ctx.fill();
+          });
+        } else {
+          ctx.fillText(`Последний пробник: ${lastM.sum} б. (${lastM.d})`, 96, y + 124);
+        }
+      }
+
+      // Футер
+      ctx.fillStyle = '#6b6785';
+      ctx.font = '600 24px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Сгенерировано в ЕГЭ Калькуляторе', W / 2, H - 30);
+      ctx.textAlign = 'left';
+
+      return canvas;
+    }
+
+    function buildShareText() {
+      const subjs = state.selected.filter(k => SUBJECTS[k]);
+      const total = getTotalUserScore();
+      const maxTotal = subjs.length * 100;
+      const idPts = getIdPts();
+      let lines = [
+        `📊 Мои баллы ЕГЭ: ${total} / ${maxTotal}${idPts ? ` (+${idPts} доп.)` : ''}`,
+        ''
+      ];
+      subjs.forEach(k => {
+        lines.push(`• ${SUBJECTS[k].name}: ${getSec(k)} б.`);
+      });
+      if (state.fullMocks.length >= 2) {
+        const firstM = state.fullMocks[0], lastM = state.fullMocks[state.fullMocks.length - 1];
+        const diff = lastM.sum - firstM.sum;
+        lines.push('', `📈 Пробники (${state.fullMocks.length} шт.): ${firstM.sum} → ${lastM.sum} б. (${diff >= 0 ? '+' : ''}${diff})`);
+      } else if (state.fullMocks.length === 1) {
+        lines.push('', `📈 Последний пробник: ${state.fullMocks[0].sum} б.`);
+      }
+      return lines.join('\n');
+    }
+
+    function openShareModal() {
+      const canvas = generateShareCanvas();
+      document.getElementById('sharePreviewImg').src = canvas.toDataURL('image/png');
+      canvas.toBlob(blob => { lastShareBlob = blob; }, 'image/png');
+      document.getElementById('btnCopyShareText').textContent = '📋 Копировать текст';
+      document.getElementById('shareNote').textContent = 'Отправь картинку или текст другу или репетитору в Telegram';
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.add('hidden');
+    }
+
+    async function shareCardImage() {
+      if (!lastShareBlob) return;
+      const file = new File([lastShareBlob], 'ege-result.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'Мои баллы ЕГЭ' });
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+      const url = URL.createObjectURL(lastShareBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ege-result.png';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      document.getElementById('shareNote').textContent = 'Картинка сохранена — можно отправить в Telegram!';
+    }
+
+    async function copyShareText() {
+      const txt = buildShareText();
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      const btn = document.getElementById('btnCopyShareText');
+      btn.textContent = '✓ Скопировано!';
+      setTimeout(() => { btn.textContent = '📋 Копировать текст'; }, 1800);
     }
 
     /* Разбалловка по заданиям */
