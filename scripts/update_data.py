@@ -2,184 +2,21 @@ import json
 import os
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from bs4 import BeautifulSoup
 
-CONFIG = {
-    "msk": {
-        "name": "Москва",
-        "unis": [
-            ("НИУ ВШЭ", "niu-vshe"),
-            ("МГТУ им. Баумана", "mgtu-im-n-e-baumana"),
-            ("НИЯУ МИФИ", "niyau-mifi"),
-            ("РТУ МИРЭА", "rtu-mirea"),
-            ("НИТУ МИСИС", "nitu-misis"),
-            ("МАИ", "mai"),
-            ("НИУ МЭИ", "niu-mei"),
-            ("Финансовый университет", "finansovyy-universitet-pri-pravitelstve-rf"),
-            ("РЭУ им. Плеханова", "reu-im-g-v-plehanova"),
-            ("Сеченовский университет", "pervyy-mgmu-im-i-m-sechenova"),
-        ]
-    },
-    "spb": {
-        "name": "Санкт-Петербург",
-        "unis": [
-            ("ИТМО", "itmo"),
-            ("СПбГУ", "spbgu"),
-            ("СПбПУ (Политех)", "spbpu"),
-            ("ЛЭТИ", "spbgetu-leti"),
-            ("НИУ ВШЭ (СПб)", "niu-vshe-spb"),
-            ("ГУАП", "guap"),
-            ("СПбГЭУ", "spbgeu"),
-            ("Горный университет", "spgu"),
-        ]
-    },
-    "kzn": {
-        "name": "Казань",
-        "unis": [
-            ("КФУ", "kfu"),
-            ("КНИТУ-КАИ", "knitu-kai"),
-            ("КНИТУ (КХТИ)", "knitu"),
-            ("КГЭУ", "kgeu"),
-            ("Иннополис", "universitet-innopolis"),
-            ("КГМУ", "kgmu-kazan"),
-        ]
-    },
-    "ekb": {
-        "name": "Екатеринбург",
-        "unis": [
-            ("УрФУ", "urfu"),
-            ("УГМУ", "ugmu"),
-            ("УрГЭУ", "urgeu"),
-            ("УрГЮУ", "urgyuu"),
-        ]
-    },
-    "nsk": {
-        "name": "Новосибирск",
-        "unis": [
-            ("НГУ", "ngu"),
-            ("НГТУ", "ngtu"),
-            ("НГУЭУ", "ngueu"),
-            ("НГМУ", "ngmu"),
-        ]
-    },
-    "nn": {
-        "name": "Нижний Новгород",
-        "unis": [
-            ("ННГУ им. Лобачевского", "nngu"),
-            ("НГТУ им. Алексеева", "ngtu-im-r-e-alekseeva"),
-            ("НИУ ВШЭ (НН)", "niu-vshe-nn"),
-            ("ПИМУ", "pimu"),
-        ]
-    },
-    "ufa": {
-        "name": "Уфа",
-        "unis": [
-            ("УУНиТ", "fgbou-vo-ufimskiy-universitet-nauki-i-tehnologiy"),
-            ("УГНТУ", "ugntu"),
-            ("БГМУ", "bashkirskiy-gosudarstvennyy-meditsinskiy-universitet"),
-        ]
-    },
-    "tsk": {
-        "name": "Томск",
-        "unis": [
-            ("ТГУ", "tgu-tomsk"),
-            ("ТПУ", "tpu"),
-            ("ТУСУР", "tusur"),
-            ("СибГМУ", "sibgmu"),
-        ]
-    },
-    "smr": {
-        "name": "Самара",
-        "unis": [
-            ("Самарский университет", "ssau"),
-            ("СамГТУ", "samgtu"),
-            ("СамГМУ", "samgmu"),
-        ]
-    },
-    "rnd": {
-        "name": "Ростов-на-Дону",
-        "unis": [
-            ("ЮФУ", "yufu"),
-            ("ДГТУ", "dgtu"),
-            ("РостГМУ", "rostgmu"),
-        ]
-    },
-    "krd": {
-        "name": "Краснодар",
-        "unis": [
-            ("КубГУ", "kubgu"),
-            ("КубГТУ", "kubgtu"),
-            ("КубГМУ", "kubgmu"),
-        ]
-    },
-    "vrn": {
-        "name": "Воронеж",
-        "unis": [
-            ("ВГУ", "vgu"),
-            ("ВГТУ", "vgtu"),
-            ("ВГМУ им. Бурденко", "vgmu-im-n-n-burdenko"),
-        ]
-    },
-    "prm": {
-        "name": "Пермь",
-        "unis": [
-            ("ПГНИУ", "pgniu"),
-            ("ПНИПУ", "pnipu"),
-            ("НИУ ВШЭ (Пермь)", "niu-vshe-perm"),
-        ]
-    },
-    "krs": {
-        "name": "Красноярск",
-        "unis": [
-            ("СФУ", "sfu"),
-            ("СибГУ им. Решетнева", "sibgu-im-m-f-reshetneva"),
-        ]
-    },
-    "chl": {
-        "name": "Челябинск",
-        "unis": [
-            ("ЮУрГУ", "yuurgu"),
-            ("ЧелГУ", "chelgu"),
-        ]
-    },
-    "srt": {
-        "name": "Саратов",
-        "unis": [
-            ("СГУ им. Чернышевского", "sgu"),
-            ("СГТУ им. Гагарина", "sgtu"),
-        ]
-    },
-    "tmn": {
-        "name": "Тюмень",
-        "unis": [
-            ("ТюмГУ", "tyumgu"),
-            ("ТИУ", "tiu"),
-        ]
-    },
-    "vdk": {
-        "name": "Владивосток",
-        "unis": [
-            ("ДВФУ", "dvfu"),
-            ("ВВГУ", "vvgu"),
-        ]
-    },
-    "kgd": {
-        "name": "Калининград",
-        "unis": [
-            ("БФУ им. Канта", "bfu-im-i-kanta"),
-        ]
-    },
-    "vlg": {
-        "name": "Волгоград",
-        "unis": [
-            ("ВолГУ", "volgu"),
-            ("ВолгГТУ", "volggtu"),
-        ]
-    }
+BASE_URL = "https://www.postupashkin.ru"
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.0)"}
+
+# Исключаем служебные разделы каталога, чтобы не перепутать их с вузами
+IGNORE_SLUGS = {
+    "city", "spec", "specialties", "professions", "colleges",
+    "regions", "top", "rating", "search", "compare", "priem-2026"
 }
 
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/1.0)"}
+def clean_text(s: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[⭐★☆]", "", s or "")).strip()
 
 def guess_subjects(code: str):
     prefix = code[:2]
@@ -199,24 +36,63 @@ def guess_subjects(code: str):
         return ["rus", "bio", ["soc", "math"]]
     if prefix in ("38",):
         return ["rus", "math", ["soc", "inf", "eng"]]
-    if prefix in ("39", "40", "41", "42", "43"):
+    if prefix in ("39", "40", "41", "42", "43", "44"):
         return ["rus", "soc", ["hist", "eng"]]
     if prefix in ("45",):
         return ["rus", "eng", ["hist", "soc", "lit"]]
     return ["rus", "math", ["inf", "phys", "soc"]]
 
-def parse_uni(uni_name: str, slug: str):
-    url = f"https://www.postupashkin.ru/catalog/{slug}/priem-2026/prikazy"
+def fetch_cities():
+    url = f"{BASE_URL}/catalog/city"
+    r = requests.get(url, headers=HEADERS, timeout=25)
+    r.raise_for_status()
+    soup = BeautifulSoup(r.text, "html.parser")
+    cities = {}
+    for a in soup.find_all("a", href=True):
+        m = re.match(r"^/catalog/city/([a-z0-9\-]+)/?$", a["href"].strip())
+        if not m:
+            continue
+        slug = m.group(1)
+        # Убираем цифры с количеством вузов, если они попали в текст ссылки
+        name = clean_text(re.sub(r"\d+.*$", "", a.get_text(" ", strip=True)))
+        if name and slug not in cities:
+            cities[slug] = name
+    print(f"Найдено городов в каталоге: {len(cities)}")
+    return list(cities.items())
+
+def fetch_city_unis(city_slug: str):
+    url = f"{BASE_URL}/catalog/city/{city_slug}"
+    unis = {}
+    try:
+        r = requests.get(url, headers=HEADERS, timeout=20)
+        if r.status_code != 200:
+            return []
+        soup = BeautifulSoup(r.text, "html.parser")
+        for a in soup.find_all("a", href=True):
+            m = re.match(r"^/catalog/([a-z0-9\-]+)/?$", a["href"].strip())
+            if not m:
+                continue
+            slug = m.group(1)
+            if slug in IGNORE_SLUGS:
+                continue
+            name = clean_text(a.get_text(" ", strip=True))
+            if name and len(name) >= 2 and slug not in unis:
+                # Берём короткое название, если текст ссылки слишком длинный
+                unis[slug] = name[:80]
+    except Exception as e:
+        print(f"[ERR CITY] {city_slug}: {e}")
+    return list(unis.items())
+
+def parse_uni(uni_slug: str, uni_name: str):
+    url = f"{BASE_URL}/catalog/{uni_slug}/priem-2026/prikazy"
     items = []
     try:
         r = requests.get(url, headers=HEADERS, timeout=20)
         if r.status_code != 200:
-            print(f"[SKIP] {uni_name} ({slug}): HTTP {r.status_code}")
             return items
         soup = BeautifulSoup(r.text, "html.parser")
         table = soup.find("table")
         if not table:
-            print(f"[EMPTY] {uni_name} ({slug}): нет таблицы")
             return items
         seen = set()
         for tr in table.find_all("tr")[1:]:
@@ -235,7 +111,7 @@ def parse_uni(uni_name: str, slug: str):
             if not m:
                 continue
             code = m.group(1)
-            title = re.sub(r"В план поступления.*", "", m.group(2)).strip()
+            title = clean_text(re.sub(r"В план поступления.*", "", m.group(2)))
             prog = f"{title} ({code})"
             key = (uni_name, prog)
             if key in seen:
@@ -248,42 +124,54 @@ def parse_uni(uni_name: str, slug: str):
                 "b": score,
                 "c": None
             })
-        print(f"[OK] {uni_name}: {len(items)} программ")
-    except Exception as e:
-        print(f"[ERR] {uni_name}: {e}")
+    except Exception:
+        pass
     return items
+
+def process_city(city_slug: str, city_name: str):
+    unis = fetch_city_unis(city_slug)
+    if not unis:
+        return city_slug, city_name, []
+    programs = []
+    for uni_slug, uni_name in unis:
+        programs.extend(parse_uni(uni_slug, uni_name))
+        time.sleep(0.15)
+    return city_slug, city_name, programs
 
 def main():
     os.makedirs("data", exist_ok=True)
+    cities = fetch_cities()
+    if not cities:
+        print("Не удалось получить список городов.")
+        return
+
     cities_index = []
-
-    for city_id, info in CONFIG.items():
-        city_path = f"data/{city_id}.json"
-        programs = []
-        for uni_name, slug in info["unis"]:
-            programs.extend(parse_uni(uni_name, slug))
-            time.sleep(0.8)
-
-        if programs:
-            programs.sort(key=lambda x: x["b"], reverse=True)
-            with open(city_path, "w", encoding="utf-8") as f:
-                json.dump(programs, f, ensure_ascii=False, separators=(",", ":"))
-        elif os.path.exists(city_path):
-            with open(city_path, "r", encoding="utf-8") as f:
-                programs = json.load(f)
-
-        if programs:
-            cities_index.append({
-                "id": city_id,
-                "name": info["name"],
-                "count": len(programs)
-            })
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        futures = {
+            executor.submit(process_city, slug, name): (slug, name)
+            for slug, name in cities
+        }
+        for future in as_completed(futures):
+            city_slug, city_name, programs = future.result()
+            city_path = f"data/{city_slug}.json"
+            if programs:
+                programs.sort(key=lambda x: x["b"], reverse=True)
+                with open(city_path, "w", encoding="utf-8") as f:
+                    json.dump(programs, f, ensure_ascii=False, separators=(",", ":"))
+                cities_index.append({
+                    "id": city_slug,
+                    "name": city_name,
+                    "count": len(programs)
+                })
+                print(f"[OK] {city_name}: {len(programs)} программ")
 
     if cities_index:
         cities_index.sort(key=lambda x: x["count"], reverse=True)
         with open("data/cities.json", "w", encoding="utf-8") as f:
             json.dump(cities_index, f, ensure_ascii=False, indent=2)
-        print(f"Готово! Обновлено городов: {len(cities_index)}")
+        print(f"Готово! Собрано городов: {len(cities_index)}")
+    else:
+        print("Программы не найдены, cities.json не перезаписан.")
 
 if __name__ == "__main__":
     main()
