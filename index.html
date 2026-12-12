@@ -429,6 +429,7 @@
       <div id="favPlanPanel" class="plan-panel hidden"></div>
       <div class="muted" id="uniCountInfo" style="margin-bottom:8px;">Загрузка городов...</div>
       <div id="uniList"></div>
+      <div class="muted" id="dbUpdatedInfo" style="text-align:center; margin-top:12px; display:none;"></div>
     </div>
   </div>
 
@@ -790,7 +791,13 @@
       try {
         const res = await fetch('./data/cities.json', { cache: 'no-store' });
         if (!res.ok) throw new Error();
-        citiesList = await res.json();
+        const data = await res.json();
+        citiesList = Array.isArray(data) ? data : (data.cities || []);
+        const updEl = document.getElementById('dbUpdatedInfo');
+        if (!Array.isArray(data) && data.updated && updEl) {
+          updEl.textContent = `База обновлена: ${data.updated}`;
+          updEl.style.display = 'block';
+        }
         document.getElementById('cityLabel').textContent = `Города (в базе: ${citiesList.length})`;
         state.cities = state.cities.filter(id => citiesList.some(c => c.id === id));
         if (!state.cities.length && citiesList.length) state.cities = [citiesList[0].id];
