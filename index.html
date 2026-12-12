@@ -334,7 +334,7 @@
   <div class="screen" id="screenUnis">
     <div class="card" style="overflow: visible;">
       <div class="search-box" id="citySearchBox">
-        <label class="field-lbl">Город</label>
+        <label class="field-lbl" id="cityLabel">Город</label>
         <input type="text" id="cityInput" placeholder="Введи город (Казань, Москва...)" autocomplete="off" />
         <div class="search-dropdown hidden" id="cityDropdown"></div>
       </div>
@@ -667,6 +667,7 @@
         const res = await fetch('./data/cities.json');
         if (!res.ok) throw new Error();
         citiesList = await res.json();
+        document.getElementById('cityLabel').textContent = `Город (в базе: ${citiesList.length})`;
         if (!citiesList.some(c => c.id === state.city) && citiesList.length) state.city = citiesList[0].id;
         const curCity = citiesList.find(c => c.id === state.city);
         if (curCity) document.getElementById('cityInput').value = cleanTitle(curCity.name);
