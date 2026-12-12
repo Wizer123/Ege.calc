@@ -30,373 +30,413 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.4;
-      padding: 8px 4px 56px;
-      max-width: 680px;
+      padding: 10px 8px 84px;
+      max-width: 640px;
       margin: 0 auto;
       min-height: 100vh;
     }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
     .card {
       width: 100%;
-      overflow: hidden;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 15px 12px;
+      padding: 15px 13px;
       margin-bottom: 10px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-    .timer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
-    .timer-title { font-size: 0.85rem; font-weight: 700; color: var(--text); }
-    .timer-sub { font-size: 0.72rem; color: var(--muted); }
-    .timer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
-    .timer-item {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 8px 7px; text-align: center; cursor: pointer; transition: 0.15s;
-    }
-    .timer-item:active { transform: scale(0.97); }
-    .timer-subj { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 0.75rem; font-weight: 700; color: #cbd5e1; }
-    .timer-subj .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .timer-days { font-size: 1.25rem; font-weight: 800; line-height: 1.15; margin: 3px 0 1px; color: var(--text); }
-    .timer-date { font-size: 0.68rem; color: var(--muted); }
 
-    .sum-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .sum-label { font-size: 0.85rem; color: var(--muted); line-height: 1.3; }
-    .sum-big { display: flex; align-items: baseline; gap: 6px; margin: 5px 0 11px; white-space: nowrap; }
-    .sum-num { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
-    .sum-max { font-size: 1rem; color: var(--muted); font-weight: 600; }
+    /* Нижняя навигация */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(19, 18, 29, 0.94); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner { display: flex; width: 100%; max-width: 640px; gap: 6px; }
+    .nav-btn {
+      flex: 1; background: transparent; border: none; color: var(--muted);
+      padding: 6px 4px; border-radius: 12px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 0.72rem; font-weight: 700; transition: 0.15s;
+    }
+    .nav-btn .ico { font-size: 1.15rem; line-height: 1.1; }
+    .nav-btn.active { background: var(--purple-soft); color: #f3e8ff; }
+
+    /* Шапка суммы */
+    .sum-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sum-label { font-size: 0.82rem; color: var(--muted); }
+    .sum-big { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; white-space: nowrap; }
+    .sum-num { font-size: 2.7rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .sum-max { font-size: 0.95rem; color: var(--muted); font-weight: 600; }
     .sum-id-tag {
       font-size: 0.72rem; color: #c084fc; background: var(--purple-soft);
-      padding: 2px 7px; border-radius: 999px; font-weight: 600; margin-left: 3px;
+      padding: 2px 7px; border-radius: 999px; font-weight: 600;
     }
     .pick-btn {
-      background: rgba(168, 85, 247, 0.14); border: 1px solid rgba(168, 85, 247, 0.45);
-      color: #e9d5ff; padding: 6px 10px; border-radius: 999px; font-size: 0.76rem;
-      font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px;
-      white-space: nowrap; flex-shrink: 0;
+      background: rgba(168, 85, 247, 0.16); border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #f3e8ff; padding: 8px 12px; border-radius: 12px; font-size: 0.78rem;
+      font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
-    .mini-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .mini-pill {
-      display: flex; align-items: center; gap: 5px; background: var(--card-2);
-      border: 1px solid var(--border); padding: 5px 9px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: 0.15s;
-    }
-    .mini-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
-    .mini-pill .val { color: var(--text); margin-left: 2px; }
-    .picker-wrap { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border); width: 100%; }
+
+    /* Выбор предметов */
+    .picker-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
     .picker-wrap.hidden { display: none; }
     .picker-head { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 8px; }
-    .subj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
+    .subj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .subj-tile {
-      width: 100%; min-width: 0; overflow: hidden; display: flex; align-items: center;
-      justify-content: space-between; gap: 5px; background: var(--card-2);
-      border: 1px solid var(--border); border-radius: 11px; padding: 8px;
-      cursor: pointer; transition: 0.15s; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 8px 9px; cursor: pointer; color: var(--muted);
     }
-    .subj-tile-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; overflow: hidden; font-size: 0.78rem; font-weight: 600; }
-    .subj-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .subj-tile-left { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.78rem; font-weight: 600; }
+    .subj-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .subj-tile .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .subj-check {
-      width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid #3c3754;
-      display: flex; align-items: center; justify-content: center; font-size: 0.68rem;
+      width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid #3c3754;
+      display: flex; align-items: center; justify-content: center; font-size: 0.7rem;
       font-weight: 800; color: #fff; flex-shrink: 0;
     }
     .subj-tile.active { color: var(--text); }
-    .seg-tabs {
-      display: flex; background: #0e0d16; border: 1px solid var(--border);
-      border-radius: 13px; padding: 3px; gap: 3px; overflow-x: auto; scrollbar-width: none;
+
+    /* Единый ряд вкладок-предметов */
+    .subj-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .subj-tabs::-webkit-scrollbar { display: none; }
+    .subj-tab {
+      flex: 1; min-width: 78px; display: flex; align-items: center; justify-content: center; gap: 5px;
+      background: var(--card-2); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 8px 9px; font-size: 0.8rem; font-weight: 700; color: var(--muted);
+      cursor: pointer; white-space: nowrap; transition: 0.15s;
     }
-    .seg-tabs::-webkit-scrollbar { display: none; }
-    .seg-tab {
-      flex: 1; min-width: 72px; text-align: center; padding: 6px 7px; border-radius: 10px;
-      font-size: 0.79rem; font-weight: 700; color: var(--muted); background: transparent;
-      border: none; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .seg-tab.active { background: #232033; color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
-    .ring-meta { text-align: center; font-size: 0.8rem; color: var(--muted); margin: 11px 0 6px; }
-    .ring-box { position: relative; width: 190px; height: 190px; margin: 4px auto 9px; display: flex; align-items: center; justify-content: center; }
+    .subj-tab .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .subj-tab .val { color: var(--text); background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 6px; font-size: 0.76rem; }
+    .subj-tab.active { color: #fff; }
+
+    /* Кольцо */
+    .ring-box { position: relative; width: 182px; height: 182px; margin: 10px auto 8px; display: flex; align-items: center; justify-content: center; }
     .ring-box svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .ring-bg { fill: none; stroke: #232033; stroke-width: 13; }
-    .ring-fg { fill: none; stroke: var(--purple); stroke-width: 13; stroke-linecap: round; transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease; }
+    .ring-fg { fill: none; stroke: var(--purple); stroke-width: 13; stroke-linecap: round; transition: stroke-dashoffset 0.22s ease, stroke 0.22s ease; }
     .ring-center { text-align: center; position: absolute; }
-    .ring-val { font-size: 3rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
-    .ring-sub { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.08em; margin-top: 5px; font-weight: 700; }
-    .status-badge { display: table; margin: 0 auto 7px; padding: 3px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+    .ring-val { font-size: 2.9rem; font-weight: 800; line-height: 1; }
+    .ring-sub { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.06em; margin-top: 4px; font-weight: 700; }
+    .status-badge { display: table; margin: 0 auto 6px; padding: 3px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .st-bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
     .st-min { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
     .st-good { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
     .st-great { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .st-max { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
     .next-pill {
-      display: table; margin: 0 auto 12px; padding: 5px 12px; border-radius: 999px;
-      font-size: 0.76rem; font-weight: 600; background: rgba(168, 85, 247, 0.14);
-      color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.3);
+      display: table; margin: 0 auto 12px; padding: 4px 12px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600; background: var(--purple-soft); color: #e9d5ff;
     }
+
+    /* Ползунок */
+    .slider-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; padding: 0 2px; }
+    .slider-head b { color: var(--text); }
     .slider-row {
-      display: flex; align-items: center; gap: 7px; background: var(--card-2);
+      display: flex; align-items: center; gap: 8px; background: var(--card-2);
       border: 1px solid var(--border); padding: 7px 9px; border-radius: 14px;
     }
     .step-btn {
-      width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
-      background: #232033; color: var(--text); font-size: 1.05rem; font-weight: 700;
+      width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border);
+      background: #232033; color: var(--text); font-size: 1.15rem; font-weight: 700;
       cursor: pointer; flex-shrink: 0;
     }
     .step-btn:active { transform: scale(0.94); }
     input[type="range"] { flex: 1; min-width: 0; height: 6px; accent-color: var(--purple); cursor: pointer; }
-    .pb-label { min-width: 52px; text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--text); flex-shrink: 0; }
+
+    /* Сворачиваемые секции */
     .section-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
     .section-title { font-size: 0.92rem; font-weight: 700; }
     .chev { color: var(--muted); font-size: 0.8rem; transition: transform 0.2s; }
     .collapsed .chev { transform: rotate(-90deg); }
     .collapsed .section-body { display: none; }
-    .section-body { margin-top: 11px; }
-    .id-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .section-body { margin-top: 12px; }
+
+    /* Доп. баллы */
+    .id-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .id-btn {
       background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
-      padding: 6px 9px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+      padding: 7px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
     }
-    .id-btn.active { background: rgba(168, 85, 247, 0.18); border-color: var(--purple); color: #f3e8ff; }
-    input[type="number"], input[type="text"], select {
+    .id-btn.active { background: rgba(168, 85, 247, 0.2); border-color: var(--purple); color: #f3e8ff; }
+
+    /* Поля и кнопки */
+    .field-lbl { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input[type="number"], input[type="text"] {
       background: #0e0d16; color: var(--text); border: 1px solid var(--border);
-      border-radius: 10px; padding: 7px 10px; font-size: 0.82rem; outline: none; width: 100%;
+      border-radius: 11px; padding: 9px 11px; font-size: 0.85rem; outline: none; width: 100%;
     }
-    input:focus, select:focus { border-color: var(--purple); }
+    input:focus { border-color: var(--purple); }
     .row-flex { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .row-flex > * { flex: 1; min-width: 90px; }
-    .btn {
-      background: var(--purple); color: #fff; border: none; border-radius: 10px;
-      padding: 7px 10px; font-size: 0.77rem; font-weight: 700; cursor: pointer;
+    .chip-btn {
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 11px; padding: 8px 10px; font-size: 0.77rem; font-weight: 700; cursor: pointer;
     }
-    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .search-box { position: relative; margin-bottom: 8px; }
+    .chip-btn.on { background: var(--purple-soft); border-color: var(--purple); color: #f3e8ff; }
+    .chip-btn.fav-on { background: rgba(250, 204, 21, 0.14); border-color: #facc15; color: #fef08a; }
+    .btn {
+      background: var(--purple); color: #fff; border: none; border-radius: 11px;
+      padding: 9px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* Выпадающие списки */
+    .search-box { position: relative; margin-bottom: 9px; }
     .search-dropdown {
       position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #1a1826;
-      border: 1px solid var(--purple); border-radius: 12px; max-height: 200px;
-      overflow-y: auto; z-index: 30; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      border: 1px solid var(--purple); border-radius: 12px; max-height: 210px;
+      overflow-y: auto; z-index: 30; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
     }
     .search-dropdown.hidden { display: none; }
     .search-opt {
-      padding: 8px 11px; font-size: 0.82rem; cursor: pointer; display: flex;
+      padding: 9px 12px; font-size: 0.84rem; cursor: pointer; display: flex;
       justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);
     }
     .search-opt:last-child { border-bottom: none; }
-    .search-opt:hover, .search-opt.active { background: var(--purple-soft); color: #fff; }
+    .search-opt.active { background: var(--purple-soft); color: #fff; }
+
+    /* Вузы */
     .uni-card {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 10px 11px; margin-bottom: 7px; display: flex;
+      padding: 11px; margin-bottom: 8px; display: flex;
       justify-content: space-between; align-items: flex-start; gap: 8px;
     }
-    .uni-title { font-weight: 700; font-size: 0.86rem; }
-    .uni-prog { font-size: 0.78rem; color: #cbd5e1; margin: 2px 0 5px; }
-    .uni-tags { font-size: 0.71rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px; }
+    .uni-title { font-weight: 700; font-size: 0.88rem; }
+    .uni-prog { font-size: 0.79rem; color: #cbd5e1; margin: 2px 0 5px; }
+    .uni-tags { font-size: 0.72rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px; }
     .uni-right { text-align: right; flex-shrink: 0; }
-    .score-pill { display: inline-block; font-size: 0.73rem; font-weight: 700; padding: 3px 7px; border-radius: 8px; margin-bottom: 3px; }
+    .score-pill { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 4px 8px; border-radius: 8px; margin-bottom: 3px; }
     .pill-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .pill-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
     .pill-bad { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-    .fav-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; color: #4b4668; padding: 1px 3px; }
+    .fav-btn { background: none; border: none; font-size: 1.15rem; cursor: pointer; color: #4b4668; padding: 2px 4px; }
     .fav-btn.active { color: #facc15; }
-    .mock-inputs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
-    .mock-inp-card { background: #0e0d16; border: 1px solid var(--border); border-radius: 11px; padding: 6px 7px; text-align: center; }
-    .mock-inp-card label { display: block; font-size: 0.72rem; font-weight: 700; margin-bottom: 3px; }
-    .mock-inp-card input { text-align: center; padding: 5px 4px; font-weight: 700; font-size: 0.86rem; }
-    .mock-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; gap: 8px; }
+
+    /* Таймеры и пробники */
+    .timer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; margin-top: 8px; }
+    .timer-item { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 6px; text-align: center; }
+    .timer-subj { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 0.75rem; font-weight: 700; color: #cbd5e1; }
+    .timer-subj .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .timer-days { font-size: 1.2rem; font-weight: 800; margin: 2px 0; }
+    .timer-date { font-size: 0.68rem; color: var(--muted); }
+
+    .seg-tabs { display: flex; background: #0e0d16; border: 1px solid var(--border); border-radius: 12px; padding: 3px; gap: 3px; margin-bottom: 10px; }
+    .seg-tab { flex: 1; text-align: center; padding: 7px; border-radius: 9px; font-size: 0.78rem; font-weight: 700; color: var(--muted); background: transparent; border: none; cursor: pointer; }
+    .seg-tab.active { background: #232033; color: var(--text); }
+
+    .mock-inputs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 9px; }
+    .mock-inp-card { background: #0e0d16; border: 1px solid var(--border); border-radius: 11px; padding: 6px; text-align: center; }
+    .mock-inp-card label { display: block; font-size: 0.73rem; font-weight: 700; margin-bottom: 3px; }
+    .mock-inp-card input { text-align: center; padding: 6px 4px; font-weight: 700; }
+    .mock-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; gap: 8px; }
     .mock-item:last-child { border-bottom: none; }
-    .mock-breakdown { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-    .mock-delta-up { color: #86efac; font-size: 0.74rem; font-weight: 700; margin-left: 5px; }
-    .mock-delta-dn { color: #fca5a5; font-size: 0.74rem; font-weight: 700; margin-left: 5px; }
-    .del-x { background: none; border: none; color: #f87171; cursor: pointer; font-weight: 700; padding: 3px 5px; font-size: 0.82rem; }
+    .mock-breakdown { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    .mock-delta-up { color: #86efac; font-size: 0.75rem; font-weight: 700; margin-left: 5px; }
+    .mock-delta-dn { color: #fca5a5; font-size: 0.75rem; font-weight: 700; margin-left: 5px; }
+    .del-x { background: none; border: none; color: #f87171; cursor: pointer; font-weight: 700; padding: 4px 6px; }
     .scale-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; font-size: 0.76rem; margin-top: 6px; }
-    .scale-cell { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px 6px; display: flex; justify-content: space-between; }
+    .scale-cell { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 5px 6px; display: flex; justify-content: space-between; }
     .scale-cell.hi { border-color: var(--purple); background: var(--purple-soft); }
     .muted { color: var(--muted); font-size: 0.77rem; }
-    .status-msg { text-align: center; padding: 14px; color: var(--muted); font-size: 0.8rem; }
+    .status-msg { text-align: center; padding: 16px; color: var(--muted); font-size: 0.82rem; }
     svg.chart { width: 100%; height: 140px; background: #0e0d16; border-radius: 12px; border: 1px solid var(--border); margin-top: 8px; }
   </style>
 </head>
 <body>
 
-  <!-- Таймер по предметам -->
-  <div class="card">
-    <div class="timer-head">
-      <span class="timer-title">До ЕГЭ 2027</span>
-      <span class="timer-sub">Основная волна</span>
+  <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
+  <div class="screen active" id="screenCalc">
+    <div class="card">
+      <div class="sum-top">
+        <div>
+          <div class="sum-label" id="sumLabel">Сумма баллов (3 предмета)</div>
+          <div class="sum-big">
+            <span class="sum-num" id="totalScore">0</span>
+            <span class="sum-max" id="totalMax">/ 300</span>
+            <span class="sum-id-tag" id="idTag" style="display:none;">+0 доп.</span>
+          </div>
+        </div>
+        <button class="pick-btn" onclick="togglePicker()" id="pickBtnText">Предметы (3) ⌄</button>
+      </div>
+      <div class="picker-wrap hidden" id="pickerWrap">
+        <div class="picker-head">
+          <span>Отметь, какие предметы сдаёшь</span>
+          <span id="pickerCount">3 выбрано</span>
+        </div>
+        <div class="subj-grid" id="subjGrid"></div>
+      </div>
     </div>
-    <div class="timer-grid" id="timerGrid"></div>
-  </div>
 
-  <!-- Сумма для вуза -->
-  <div class="card">
-    <div class="sum-top">
-      <div>
-        <div class="sum-label" id="sumLabel">Сумма для вуза<br>(3 предмета)</div>
-        <div class="sum-big">
-          <span class="sum-num" id="totalScore">0</span>
-          <span class="sum-max" id="totalMax">/ 300</span>
-          <span class="sum-id-tag" id="idTag" style="display:none;">+0 ИД</span>
+    <div class="card">
+      <div class="subj-tabs" id="subjTabs"></div>
+      <div class="ring-box">
+        <svg viewBox="0 0 180 180">
+          <circle class="ring-bg" cx="90" cy="90" r="76" />
+          <circle class="ring-fg" id="ringFg" cx="90" cy="90" r="76" stroke-dasharray="477.52" stroke-dashoffset="477.52" />
+        </svg>
+        <div class="ring-center">
+          <div class="ring-val" id="ringVal">0</div>
+          <div class="ring-sub">ТЕСТОВЫЙ БАЛЛ</div>
         </div>
       </div>
-      <button class="pick-btn" id="btnTogglePicker" onclick="togglePicker()">
-        <span id="pickBtnText">Предметы (3)</span>
-        <span id="pickChev">⌄</span>
-      </button>
-    </div>
-    <div class="mini-pills" id="miniPills"></div>
-    <div class="picker-wrap hidden" id="pickerWrap">
-      <div class="picker-head">
-        <span>Выберите предметы ЕГЭ</span>
-        <span id="pickerCount">3 выбрано</span>
+      <div class="status-badge st-good" id="statusBadge">Хороший балл</div>
+      <div class="next-pill" id="nextPill">До порога: ещё 0</div>
+      <div class="slider-head">
+        <span>Первичные баллы</span>
+        <b id="pbLabel">0 из 50</b>
       </div>
-      <div class="subj-grid" id="subjGrid"></div>
-    </div>
-  </div>
-
-  <!-- Кольцевой калькулятор -->
-  <div class="card">
-    <div class="seg-tabs" id="segTabs"></div>
-    <div class="ring-meta" id="ringMeta">Обязательный • макс. 50 ПБ</div>
-    <div class="ring-box">
-      <svg viewBox="0 0 180 180">
-        <circle class="ring-bg" cx="90" cy="90" r="76" />
-        <circle class="ring-fg" id="ringFg" cx="90" cy="90" r="76" stroke-dasharray="477.52" stroke-dashoffset="477.52" />
-      </svg>
-      <div class="ring-center">
-        <div class="ring-val" id="ringVal">0</div>
-        <div class="ring-sub">ВТОРИЧНЫЙ БАЛЛ</div>
-      </div>
-    </div>
-    <div class="status-badge st-good" id="statusBadge">Хороший балл</div>
-    <div class="next-pill" id="nextPill">До порога: ещё 0 ПБ</div>
-    <div class="slider-row">
-      <button class="step-btn" onclick="stepPrimary(-1)">−</button>
-      <input type="range" id="activeRange" min="0" max="50" value="0" oninput="onSliderInput(this.value)" />
-      <button class="step-btn" onclick="stepPrimary(1)">+</button>
-      <span class="pb-label" id="pbLabel">0 ПБ</span>
-    </div>
-  </div>
-
-  <!-- Индивидуальные достижения -->
-  <div class="card collapsed">
-    <div class="section-head" onclick="toggleCard(this)">
-      <span class="section-title">Индивидуальные достижения <span class="muted" id="idHeadVal">(+0 / 10)</span></span>
-      <span class="chev">▼</span>
-    </div>
-    <div class="section-body">
       <div class="slider-row">
-        <button class="step-btn" onclick="stepId(-1)">−</button>
-        <input type="range" id="idRange" min="0" max="10" value="0" oninput="setIdPts(this.value)" />
-        <button class="step-btn" onclick="stepId(1)">+</button>
-        <span class="pb-label" id="idScaleLabel">+0 / 10</span>
+        <button class="step-btn" onclick="stepPrimary(-1)">−</button>
+        <input type="range" id="activeRange" min="0" max="50" value="0" oninput="onSliderInput(this.value)" />
+        <button class="step-btn" onclick="stepPrimary(1)">+</button>
       </div>
-      <div class="id-grid" id="idGrid"></div>
+    </div>
+
+    <div class="card collapsed">
+      <div class="section-head" onclick="toggleCard(this)">
+        <span class="section-title">Доп. баллы (медаль, ГТО) <span class="muted" id="idHeadVal">+0</span></span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="slider-head">
+          <span>Сумма доп. баллов</span>
+          <b id="idScaleLabel">+0 из 10</b>
+        </div>
+        <div class="slider-row">
+          <button class="step-btn" onclick="stepId(-1)">−</button>
+          <input type="range" id="idRange" min="0" max="10" value="0" oninput="setIdPts(this.value)" />
+          <button class="step-btn" onclick="stepId(1)">+</button>
+        </div>
+        <div class="id-grid" id="idGrid"></div>
+      </div>
+    </div>
+
+    <div class="card collapsed">
+      <div class="section-head" onclick="toggleCard(this)">
+        <span class="section-title">Таблица перевода баллов</span>
+        <span class="chev">▼</span>
+      </div>
+      <div class="section-body">
+        <div class="search-box" id="scaleSearchBox">
+          <input type="text" id="scaleSubjInput" placeholder="Выбери предмет..." autocomplete="off" />
+          <div class="search-dropdown hidden" id="scaleSubjDropdown"></div>
+        </div>
+        <div class="scale-grid" id="scaleGrid"></div>
+      </div>
     </div>
   </div>
 
-  <!-- Вузы и проходные -->
-  <div class="card" style="overflow: visible;">
-    <div class="section-head" onclick="toggleCard(this)">
-      <span class="section-title">Вузы и проходные 2026</span>
-      <span class="chev">▼</span>
-    </div>
-    <div class="section-body">
+  <!-- ЭКРАН 2: ВУЗЫ -->
+  <div class="screen" id="screenUnis">
+    <div class="card" style="overflow: visible;">
       <div class="search-box" id="citySearchBox">
-        <input type="text" id="cityInput" placeholder="Введи город (напр. Казань, Москва)..." autocomplete="off" />
+        <label class="field-lbl">Город</label>
+        <input type="text" id="cityInput" placeholder="Введи город (Казань, Москва...)" autocomplete="off" />
         <div class="search-dropdown hidden" id="cityDropdown"></div>
       </div>
-      <div class="row-flex">
-        <input type="text" id="uniSearch" placeholder="Поиск вуза или направления..." />
+      <div style="margin-bottom:9px;">
+        <label class="field-lbl">Поиск</label>
+        <input type="text" id="uniSearch" placeholder="Название вуза или специальности..." />
       </div>
       <div class="row-flex">
-        <button class="btn btn-ghost" id="btnOnlyMatch">Мои предметы: ВКЛ</button>
-        <button class="btn btn-ghost" id="btnOnlyFav">★ Избранное</button>
-        <button class="btn" id="btnToggleAdd">+ Свой вуз</button>
+        <button class="chip-btn on" id="btnOnlyMatch">✓ Мои предметы</button>
+        <button class="chip-btn" id="btnOnlyFav">★ Избранное</button>
+        <button class="btn" id="btnToggleAdd" style="flex:0 0 auto; min-width:auto;">+ Свой</button>
       </div>
-      <div id="addUniForm" style="display:none; background:#0e0d16; padding:9px; border-radius:12px; border:1px solid var(--border); margin-bottom:8px;">
+      <div id="addUniForm" style="display:none; background:#0e0d16; padding:10px; border-radius:12px; border:1px solid var(--border); margin-bottom:9px;">
         <div class="row-flex">
           <input type="text" id="customUniName" placeholder="Вуз (напр. КФУ)" />
           <input type="text" id="customProgName" placeholder="Направление" />
         </div>
-        <div class="row-flex">
-          <input type="number" id="customBudget" placeholder="Бюджет (балл)" />
-          <input type="number" id="customPaid" placeholder="Платно (необяз.)" />
+        <div class="row-flex" style="margin-bottom:0;">
+          <input type="number" id="customBudget" placeholder="Проходной балл" />
           <button class="btn" onclick="saveCustomUni()">Сохранить</button>
         </div>
       </div>
-      <div class="muted" id="uniCountInfo" style="margin-bottom:7px;">Загрузка городов...</div>
+      <div class="muted" id="uniCountInfo" style="margin-bottom:8px;">Загрузка городов...</div>
       <div id="uniList"></div>
     </div>
   </div>
 
-  <!-- Трекер пробников -->
-  <div class="card collapsed" style="overflow: visible;">
-    <div class="section-head" onclick="toggleCard(this)">
-      <span class="section-title">Трекер пробников</span>
-      <span class="chev">▼</span>
+  <!-- ЭКРАН 3: ПРОБНИКИ И ТАЙМЕР -->
+  <div class="screen" id="screenMocks">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="section-title">До ЕГЭ 2027</span>
+        <span class="muted">Основная волна</span>
+      </div>
+      <div class="timer-grid" id="timerGrid"></div>
     </div>
-    <div class="section-body">
-      <div class="seg-tabs" style="margin-bottom:10px;">
-        <button class="seg-tab active" id="tabMockFull" onclick="setMockMode('full')">Сумма (все)</button>
+
+    <div class="card" style="overflow: visible;">
+      <div class="section-title" style="margin-bottom:10px;">Трекер пробников</div>
+      <div class="seg-tabs">
+        <button class="seg-tab active" id="tabMockFull" onclick="setMockMode('full')">Все предметы</button>
         <button class="seg-tab" id="tabMockSingle" onclick="setMockMode('single')">Один предмет</button>
       </div>
       <div id="mockModeFull">
-        <div class="muted" style="margin-bottom:7px;">Баллы подтянуты сверху (макс. 100 за предмет):</div>
         <div class="mock-inputs-grid" id="mockInputsGrid"></div>
-        <button class="btn" style="width:100%;" onclick="addFullMock()">Записать пробник (сумма: <span id="mockPreviewSum">0</span>)</button>
+        <button class="btn" style="width:100%;" onclick="addFullMock()">Сохранить пробник (<span id="mockPreviewSum">0</span> б.)</button>
         <svg class="chart" id="mockChart" viewBox="0 0 320 140"></svg>
-        <div id="mockList" style="margin-top:7px;"></div>
+        <div id="mockList" style="margin-top:8px;"></div>
       </div>
       <div id="mockModeSingle" style="display:none;">
         <div class="search-box" id="singleMockSearchBox">
-          <input type="text" id="singleMockSubjInput" placeholder="Введи предмет (напр. Физика, Химия)..." autocomplete="off" />
+          <input type="text" id="singleMockSubjInput" placeholder="Выбери предмет..." autocomplete="off" />
           <div class="search-dropdown hidden" id="singleMockSubjDropdown"></div>
         </div>
         <div class="row-flex">
           <input type="number" id="singleMockScore" min="0" max="100" placeholder="Балл (0–100)" oninput="clampInput100(this)" />
-          <button class="btn" style="flex:0 0 auto; min-width:auto; padding:7px 14px;" onclick="addSingleMock()">Записать</button>
+          <button class="btn" style="flex:0 0 auto; min-width:auto; padding:9px 16px;" onclick="addSingleMock()">Сохранить</button>
         </div>
         <svg class="chart" id="singleMockChart" viewBox="0 0 320 140"></svg>
-        <div id="singleMockList" style="margin-top:7px;"></div>
+        <div id="singleMockList" style="margin-top:8px;"></div>
       </div>
     </div>
   </div>
 
-  <!-- Таблица перевода -->
-  <div class="card collapsed" style="overflow: visible;">
-    <div class="section-head" onclick="toggleCard(this)">
-      <span class="section-title">Таблица перевода баллов</span>
-      <span class="chev">▼</span>
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" id="navCalc" onclick="switchScreen('Calc')">
+        <span class="ico">🧮</span><span>Баллы</span>
+      </button>
+      <button class="nav-btn" id="navUnis" onclick="switchScreen('Unis')">
+        <span class="ico">🏛️</span><span>Вузы</span>
+      </button>
+      <button class="nav-btn" id="navMocks" onclick="switchScreen('Mocks')">
+        <span class="ico">📈</span><span>Пробники</span>
+      </button>
     </div>
-    <div class="section-body">
-      <div class="search-box" id="scaleSearchBox">
-        <input type="text" id="scaleSubjInput" placeholder="Введи предмет (напр. Физика, Химия)..." autocomplete="off" />
-        <div class="search-dropdown hidden" id="scaleSubjDropdown"></div>
-      </div>
-      <div class="scale-grid" id="scaleGrid"></div>
-    </div>
-  </div>
+  </nav>
 
   <script>
     const SUBJECTS = {
-      rus:  { name: 'Русский язык', short: 'Рус', tab: 'Русский', req: 'Обязательный', color: '#a855f7', max: 50, min: 40, date: '2027-06-04', dateLbl: '4 июня',
+      rus:  { name: 'Русский язык', short: 'Рус', color: '#a855f7', max: 50, min: 40, date: '2027-06-04', dateLbl: '4 июня',
         scale: [0,3,5,8,10,12,15,17,20,22,24,27,29,32,34,36,37,39,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73,75,78,81,83,86,89,91,94,97,100] },
-      math: { name: 'Математика', short: 'Мат', tab: 'Математика', req: 'Профильная', color: '#3b82f6', max: 32, min: 40, date: '2027-06-07', dateLbl: '7 июня',
+      math: { name: 'Математика', short: 'Мат', color: '#3b82f6', max: 32, min: 40, date: '2027-06-07', dateLbl: '7 июня',
         scale: [0,6,11,17,22,27,34,40,46,52,58,64,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100,100,100] },
-      inf:  { name: 'Информатика', short: 'Инф', tab: 'Информатика', req: 'По выбору', color: '#10b981', max: 29, min: 46, date: '2027-06-18', dateLbl: '18 июня',
+      inf:  { name: 'Информатика', short: 'Инф', color: '#10b981', max: 29, min: 46, date: '2027-06-18', dateLbl: '18 июня',
         scale: [0,7,14,20,27,34,40,43,46,48,51,54,56,59,62,64,67,70,72,75,78,80,83,85,88,90,93,95,98,100] },
-      phys: { name: 'Физика', short: 'Физ', tab: 'Физика', req: 'По выбору', color: '#06b6d4', max: 45, min: 41, date: '2027-06-10', dateLbl: '10 июня',
+      phys: { name: 'Физика', short: 'Физ', color: '#06b6d4', max: 45, min: 41, date: '2027-06-10', dateLbl: '10 июня',
         scale: [0,4,8,12,16,20,24,28,32,36,39,41,42,44,45,47,49,51,53,55,57,59,61,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100] },
-      chem: { name: 'Химия', short: 'Хим', tab: 'Химия', req: 'По выбору', color: '#f43f5e', max: 56, min: 40, date: '2027-06-01', dateLbl: '1 июня',
+      chem: { name: 'Химия', short: 'Хим', color: '#f43f5e', max: 56, min: 40, date: '2027-06-01', dateLbl: '1 июня',
         scale: [0,4,8,11,15,19,23,27,31,34,36,38,39,40,42,43,44,46,47,49,50,51,53,54,56,57,58,60,61,62,64,65,66,68,69,70,71,73,74,75,77,78,79,80,82,84,86,88,90,91,93,95,97,99,100,100,100] },
-      bio:  { name: 'Биология', short: 'Био', tab: 'Биология', req: 'По выбору', color: '#22c55e', max: 57, min: 40, date: '2027-06-15', dateLbl: '15 июня',
+      bio:  { name: 'Биология', short: 'Био', color: '#22c55e', max: 57, min: 40, date: '2027-06-15', dateLbl: '15 июня',
         scale: [0,3,6,9,11,14,17,20,23,26,29,31,33,34,36,38,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73,75,77,79,80,82,84,86,88,90,91,93,95,96,98,99,100,100,100,100] },
-      soc:  { name: 'Обществознание', short: 'Общ', tab: 'Общество', req: 'По выбору', color: '#f59e0b', max: 58, min: 45, date: '2027-06-10', dateLbl: '10 июня',
+      soc:  { name: 'Обществознание', short: 'Общ', color: '#f59e0b', max: 58, min: 45, date: '2027-06-10', dateLbl: '10 июня',
         scale: [0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,45,47,48,49,51,52,53,55,56,57,59,60,61,63,64,66,68,70,72,73,75,77,79,81,82,84,86,88,90,92,94,96,98,99,100,100] },
-      hist: { name: 'История', short: 'Ист', tab: 'История', req: 'По выбору', color: '#fb923c', max: 42, min: 40, date: '2027-06-01', dateLbl: '1 июня',
+      hist: { name: 'История', short: 'Ист', color: '#fb923c', max: 42, min: 40, date: '2027-06-01', dateLbl: '1 июня',
         scale: [0,4,8,12,16,20,24,28,32,34,36,38,40,42,44,46,47,49,51,53,55,57,58,60,62,64,66,68,70,72,74,76,78,80,82,84,87,89,91,93,95,97,100] },
-      eng:  { name: 'Английский', short: 'Англ', tab: 'Английский', req: 'По выбору', color: '#6366f1', max: 82, min: 40, date: '2027-06-15', dateLbl: '15 июня',
+      eng:  { name: 'Английский', short: 'Англ', color: '#6366f1', max: 82, min: 40, date: '2027-06-15', dateLbl: '15 июня',
         scale: Array.from({ length: 83 }, (_, i) => Math.round((i / 82) * 100)) },
-      geo:  { name: 'География', short: 'Гео', tab: 'География', req: 'По выбору', color: '#14b8a6', max: 38, min: 40, date: '2027-06-15', dateLbl: '15 июня',
+      geo:  { name: 'География', short: 'Гео', color: '#14b8a6', max: 38, min: 40, date: '2027-06-15', dateLbl: '15 июня',
         scale: [0,4,7,11,15,19,22,26,30,34,37,39,40,42,43,45,46,48,50,51,53,55,56,58,60,62,64,66,68,70,73,76,79,82,86,90,94,97,100] },
-      lit:  { name: 'Литература', short: 'Лит', tab: 'Литература', req: 'По выбору', color: '#ec4899', max: 48, min: 40, date: '2027-06-01', dateLbl: '1 июня',
+      lit:  { name: 'Литература', short: 'Лит', color: '#ec4899', max: 48, min: 40, date: '2027-06-01', dateLbl: '1 июня',
         scale: [0,3,6,9,11,14,17,20,23,26,29,32,34,36,38,40,42,43,45,47,48,50,52,53,55,57,58,60,62,63,65,67,68,70,72,74,76,78,80,82,84,87,89,91,94,96,98,100] }
     };
 
@@ -404,44 +444,23 @@
       { id: 'gold', label: 'Золотая медаль', pts: 5 },
       { id: 'silver', label: 'Серебряная медаль', pts: 3 },
       { id: 'gto', label: 'Значок ГТО', pts: 2 },
-      { id: 'essay', label: 'Итоговое сочинение', pts: 2 },
+      { id: 'essay', label: 'Сочинение', pts: 2 },
       { id: 'vol', label: 'Волонтёрство', pts: 2 }
     ];
 
     function loadSavedState() {
-      const def = {
-        selected: ['rus', 'math', 'inf'],
-        primary: { rus: 43, math: 17, inf: 29 },
-        ids: [],
-        idPts: 0,
-        city: 'kzn',
-        favs: [],
-        customUnis: [],
-        fullMocks: [],
-        singleMocks: []
-      };
+      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, ids: [], idPts: 0, city: 'kzn', favs: [], customUnis: [], fullMocks: [], singleMocks: [] };
       try {
         const raw = localStorage.getItem('egeStateV2');
         if (!raw) return def;
         const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return def;
-        const st = Object.assign(def, parsed);
+        const st = Object.assign(def, parsed || {});
         if (!Array.isArray(st.selected) || !st.selected.length) st.selected = ['rus', 'math', 'inf'];
         if (!st.primary || typeof st.primary !== 'object') st.primary = { rus: 43, math: 17, inf: 29 };
-        if (!Array.isArray(st.ids)) st.ids = [];
-        if (!Array.isArray(st.favs)) st.favs = [];
-        if (!Array.isArray(st.customUnis)) st.customUnis = [];
-        if (!Array.isArray(st.fullMocks)) st.fullMocks = [];
-        if (!Array.isArray(st.singleMocks)) st.singleMocks = [];
-        if (typeof st.idPts !== 'number') {
-          let s = 0;
-          st.ids.forEach(id => { const it = ID_ITEMS.find(x => x.id === id); if (it) s += it.pts; });
-          st.idPts = Math.min(10, s);
-        }
+        ['ids', 'favs', 'customUnis', 'fullMocks', 'singleMocks'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
+        if (typeof st.idPts !== 'number') st.idPts = 0;
         return st;
-      } catch (e) {
-        return def;
-      }
+      } catch (e) { return def; }
     }
 
     const state = loadSavedState();
@@ -454,96 +473,61 @@
     const cityCache = {};
     const CIRC = 2 * Math.PI * 76;
 
-    function saveState() {
-      try { localStorage.setItem('egeStateV2', JSON.stringify(state)); } catch (e) {}
+    function switchScreen(name) {
+      ['Calc', 'Unis', 'Mocks'].forEach(n => {
+        document.getElementById('screen' + n).classList.toggle('active', n === name);
+        document.getElementById('nav' + n).classList.toggle('active', n === name);
+      });
+      window.scrollTo({ top: 0, behavior: 'instant' });
     }
+
+    function saveState() { try { localStorage.setItem('egeStateV2', JSON.stringify(state)); } catch (e) {} }
     function getSec(k) {
       if (!SUBJECTS[k]) return 0;
       const p = Math.min(SUBJECTS[k].max, Math.max(0, Number(state.primary[k] || 0)));
       return SUBJECTS[k].scale[p] ?? 0;
     }
-    function getIdPts() {
-      return Math.min(10, Math.max(0, Number(state.idPts || 0)));
-    }
-    function getTotalUserScore() {
-      return state.selected.reduce((a, k) => a + getSec(k), 0) + getIdPts();
-    }
+    function getIdPts() { return Math.min(10, Math.max(0, Number(state.idPts || 0))); }
+    function getTotalUserScore() { return state.selected.reduce((a, k) => a + getSec(k), 0) + getIdPts(); }
     function cleanTitle(str) {
       let s = String(str || '').replace(/[⭐★☆]/g, '').replace(/\s+/g, ' ').trim();
       if (s.endsWith('(')) s = s.slice(0, -1).trim();
       return s;
     }
-    function escAttr(str) {
-      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    }
+    function escAttr(str) { return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
     function clampInput100(el) {
       if (el.value !== '') {
         let v = parseInt(el.value, 10);
-        if (isNaN(v) || v < 0) v = 0;
-        if (v > 100) v = 100;
-        el.value = v;
+        el.value = isNaN(v) || v < 0 ? 0 : (v > 100 ? 100 : v);
       }
     }
-
     function toggleCard(el) { el.parentElement.classList.toggle('collapsed'); }
     function togglePicker() {
       const w = document.getElementById('pickerWrap');
       w.classList.toggle('hidden');
-      document.getElementById('pickChev').textContent = w.classList.contains('hidden') ? '⌄' : '⌃';
-    }
-
-    function renderTimers() {
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      document.getElementById('timerGrid').innerHTML = state.selected.map(k => {
-        const s = SUBJECTS[k];
-        if (!s) return '';
-        const target = new Date(s.date + 'T00:00:00');
-        const diff = Math.ceil((target - now) / 86400000);
-        const daysTxt = diff > 0 ? `${diff} дн.` : (diff === 0 ? 'Сегодня!' : 'Прошёл');
-        const isAct = k === activeSubj;
-        const st = isAct ? `border-color:${s.color}; background:${s.color}18;` : '';
-        return `<div class="timer-item" style="${st}" onclick="setActiveSubj('${k}')">
-          <div class="timer-subj"><span class="dot" style="background:${s.color}"></span>${s.short}</div>
-          <div class="timer-days">${daysTxt}</div>
-          <div class="timer-date">${s.dateLbl}</div>
-        </div>`;
-      }).join('');
+      const cnt = state.selected.length;
+      document.getElementById('pickBtnText').textContent = `Предметы (${cnt}) ${w.classList.contains('hidden') ? '⌄' : '⌃'}`;
     }
 
     function renderTopCard() {
       const cnt = state.selected.length;
       const idPts = getIdPts();
-      document.getElementById('sumLabel').innerHTML = `Сумма для вуза<br>(${cnt} ${cnt === 1 ? 'предмет' : cnt < 5 ? 'предмета' : 'предметов'})`;
+      const hidden = document.getElementById('pickerWrap').classList.contains('hidden');
+      document.getElementById('sumLabel').textContent = `Сумма баллов (${cnt} ${cnt === 1 ? 'предмет' : cnt < 5 ? 'предмета' : 'предметов'})`;
       document.getElementById('totalScore').textContent = getTotalUserScore();
       document.getElementById('totalMax').textContent = `/ ${cnt * 100}`;
       const idTag = document.getElementById('idTag');
       idTag.style.display = idPts > 0 ? 'inline-block' : 'none';
-      idTag.textContent = `+${idPts} ИД`;
-      document.getElementById('pickBtnText').textContent = `Предметы (${cnt})`;
+      idTag.textContent = `+${idPts} доп.`;
+      document.getElementById('pickBtnText').textContent = `Предметы (${cnt}) ${hidden ? '⌄' : '⌃'}`;
       document.getElementById('pickerCount').textContent = `${cnt} выбрано`;
-
-      document.getElementById('miniPills').innerHTML = state.selected.map(k => {
-        const s = SUBJECTS[k];
-        if (!s) return '';
-        const isAct = k === activeSubj;
-        const st = isAct ? `border-color:${s.color}; background:${s.color}22;` : '';
-        return `<button class="mini-pill" style="${st}" onclick="setActiveSubj('${k}')">
-          <span class="dot" style="background:${s.color}"></span>
-          <span style="color:${isAct ? '#fff' : '#cbd5e1'}">${s.short}</span>
-          <span class="val">${getSec(k)}</span>
-        </button>`;
-      }).join('');
 
       document.getElementById('subjGrid').innerHTML = Object.entries(SUBJECTS).map(([k, s]) => {
         const act = state.selected.includes(k);
         const st = act ? `border-color:${s.color}; background:${s.color}18;` : '';
         const chkSt = act ? `background:${s.color}; border-color:${s.color};` : '';
         return `<div class="subj-tile ${act ? 'active' : ''}" style="${st}" onclick="toggleSubj('${k}')">
-          <div class="subj-tile-left">
-            <span class="dot" style="background:${s.color}"></span>
-            <span class="subj-name">${s.name}</span>
-          </div>
+          <div class="subj-tile-left"><span class="dot" style="background:${s.color}"></span><span class="subj-name">${s.name}</span></div>
           <div class="subj-check" style="${chkSt}">${act ? '✓' : ''}</div>
         </div>`;
       }).join('');
@@ -566,8 +550,6 @@
 
     function setActiveSubj(k) {
       activeSubj = k;
-      renderTimers();
-      renderTopCard();
       renderRingCard();
     }
 
@@ -577,13 +559,18 @@
       const p = state.primary[activeSubj] ?? 0;
       const sec = getSec(activeSubj);
 
-      document.getElementById('segTabs').innerHTML = state.selected.map(k =>
-        `<button class="seg-tab ${k === activeSubj ? 'active' : ''}" onclick="setActiveSubj('${k}')">${SUBJECTS[k].tab}</button>`
-      ).join('');
+      document.getElementById('subjTabs').innerHTML = state.selected.map(k => {
+        const sub = SUBJECTS[k];
+        const act = k === activeSubj;
+        const st = act ? `border-color:${sub.color}; background:${sub.color}22;` : '';
+        return `<button class="subj-tab ${act ? 'active' : ''}" style="${st}" onclick="setActiveSubj('${k}')">
+          <span class="dot" style="background:${sub.color}"></span>
+          <span>${sub.short}</span>
+          <span class="val">${getSec(k)}</span>
+        </button>`;
+      }).join('');
 
-      document.getElementById('ringMeta').textContent = `${s.req} • макс. ${s.max} ПБ`;
       document.getElementById('ringVal').textContent = sec;
-
       const fg = document.getElementById('ringFg');
       fg.style.stroke = s.color;
       fg.style.strokeDashoffset = CIRC * (1 - sec / 100);
@@ -599,22 +586,18 @@
       range.max = s.max;
       range.value = p;
       range.style.accentColor = s.color;
-      document.getElementById('pbLabel').textContent = `${p} ПБ`;
+      document.getElementById('pbLabel').textContent = `${p} из ${s.max}`;
 
       const pill = document.getElementById('nextPill');
-      pill.style.background = s.color + '22';
-      pill.style.borderColor = s.color + '55';
-      pill.style.color = '#f8fafc';
-      if (sec >= 100) {
-        pill.textContent = 'Высший результат (100 из 100)';
-      } else if (sec < s.min) {
+      if (sec >= 100) pill.textContent = 'Высший результат (100 из 100)';
+      else if (sec < s.min) {
         const idx = s.scale.findIndex(v => v >= s.min);
-        pill.textContent = `До порога (${s.min}): ещё ${Math.max(1, idx - p)} ПБ`;
+        pill.textContent = `До порога (${s.min}): ещё ${Math.max(1, idx - p)} перв.`;
       } else {
         const target = Math.min(100, sec + 5);
         let idx = s.scale.findIndex((v, i) => i > p && v >= target);
         if (idx === -1) idx = s.max;
-        pill.textContent = `До ${s.scale[idx]} баллов: ещё ${idx - p} ПБ`;
+        pill.textContent = `До ${s.scale[idx]} баллов: ещё ${idx - p} перв.`;
       }
     }
 
@@ -627,24 +610,20 @@
       renderMockInputs();
       renderScale();
     }
-
     function stepPrimary(delta) {
       const max = SUBJECTS[activeSubj].max;
-      const cur = state.primary[activeSubj] ?? 0;
-      onSliderInput(Math.min(max, Math.max(0, cur + delta)));
+      onSliderInput(Math.min(max, Math.max(0, (state.primary[activeSubj] ?? 0) + delta)));
     }
 
     function renderIds() {
       const pts = getIdPts();
-      document.getElementById('idHeadVal').textContent = `(+${pts} / 10)`;
+      document.getElementById('idHeadVal').textContent = `+${pts}`;
       document.getElementById('idRange').value = pts;
-      document.getElementById('idScaleLabel').textContent = `+${pts} / 10`;
-      document.getElementById('idGrid').innerHTML = ID_ITEMS.map(item => {
-        const act = state.ids.includes(item.id) ? 'active' : '';
-        return `<button class="id-btn ${act}" onclick="toggleId('${item.id}')">${item.label} (+${item.pts})</button>`;
-      }).join('');
+      document.getElementById('idScaleLabel').textContent = `+${pts} из 10`;
+      document.getElementById('idGrid').innerHTML = ID_ITEMS.map(item =>
+        `<button class="id-btn ${state.ids.includes(item.id) ? 'active' : ''}" onclick="toggleId('${item.id}')">${item.label} (+${item.pts})</button>`
+      ).join('');
     }
-
     function setIdPts(val) {
       state.idPts = Math.min(10, Math.max(0, parseInt(val, 10) || 0));
       saveState();
@@ -652,9 +631,7 @@
       renderTopCard();
       renderUnis();
     }
-
     function stepId(delta) { setIdPts(getIdPts() + delta); }
-
     function toggleId(id) {
       if (state.ids.includes(id)) state.ids = state.ids.filter(x => x !== id);
       else {
@@ -671,6 +648,20 @@
       renderUnis();
     }
 
+    function renderTimers() {
+      const now = new Date(); now.setHours(0, 0, 0, 0);
+      document.getElementById('timerGrid').innerHTML = state.selected.map(k => {
+        const s = SUBJECTS[k]; if (!s) return '';
+        const diff = Math.ceil((new Date(s.date + 'T00:00:00') - now) / 86400000);
+        const daysTxt = diff > 0 ? `${diff} дн.` : (diff === 0 ? 'Сегодня!' : 'Прошёл');
+        return `<div class="timer-item">
+          <div class="timer-subj"><span class="dot" style="background:${s.color}"></span>${s.short}</div>
+          <div class="timer-days">${daysTxt}</div>
+          <div class="timer-date">${s.dateLbl}</div>
+        </div>`;
+      }).join('');
+    }
+
     async function loadCities() {
       try {
         const res = await fetch('./data/cities.json');
@@ -680,31 +671,23 @@
         const curCity = citiesList.find(c => c.id === state.city);
         if (curCity) document.getElementById('cityInput').value = cleanTitle(curCity.name);
         await loadCityData(state.city);
-      } catch (e) {
-        document.getElementById('uniCountInfo').textContent = 'Не удалось загрузить cities.json';
-      }
+      } catch (e) { document.getElementById('uniCountInfo').textContent = 'Не удалось загрузить города'; }
     }
 
     function renderCityDropdown(query = '') {
       const dd = document.getElementById('cityDropdown');
       const q = query.trim().toLowerCase();
       const matches = citiesList.filter(c => cleanTitle(c.name).toLowerCase().includes(q));
-      if (!matches.length) {
-        dd.innerHTML = '<div class="search-opt" style="color:var(--muted);">Город не найден</div>';
-      } else {
-        dd.innerHTML = matches.map(c =>
-          `<div class="search-opt ${c.id === state.city ? 'active' : ''}" onclick="selectCity('${escAttr(c.id)}')">
-            <span>${cleanTitle(c.name)}</span>
-            <span class="muted">${c.count} специал.</span>
-          </div>`
-        ).join('');
-      }
+      dd.innerHTML = matches.length ? matches.map(c =>
+        `<div class="search-opt ${c.id === state.city ? 'active' : ''}" onclick="selectCity('${escAttr(c.id)}')">
+          <span>${cleanTitle(c.name)}</span><span class="muted">${c.count}</span>
+        </div>`
+      ).join('') : '<div class="search-opt" style="color:var(--muted);">Город не найден</div>';
       dd.classList.remove('hidden');
     }
 
     function selectCity(cityId) {
-      state.city = cityId;
-      saveState();
+      state.city = cityId; saveState();
       const c = citiesList.find(x => x.id === cityId);
       if (c) document.getElementById('cityInput').value = cleanTitle(c.name);
       document.getElementById('cityDropdown').classList.add('hidden');
@@ -723,25 +706,14 @@
           const res = await fetch(`./data/${cityId}.json`);
           if (!res.ok) throw new Error();
           cityCache[cityId] = await res.json();
-        } catch (e) {
-          listEl.innerHTML = '<div class="status-msg">Нет данных по этому городу</div>';
-          return;
-        }
+        } catch (e) { listEl.innerHTML = '<div class="status-msg">Нет данных по этому городу</div>'; return; }
       }
       renderUnis();
     }
 
     function hasRequiredSubjects(subjList) {
-      for (const item of subjList) {
-        if (Array.isArray(item)) {
-          if (!item.some(k => state.selected.includes(k))) return false;
-        } else {
-          if (!state.selected.includes(item)) return false;
-        }
-      }
-      return true;
+      return subjList.every(item => Array.isArray(item) ? item.some(k => state.selected.includes(k)) : state.selected.includes(item));
     }
-
     function formatSubjTags(subjList) {
       return subjList.map(it => Array.isArray(it) ? it.map(k => SUBJECTS[k]?.short || k).join('/') : (SUBJECTS[it]?.short || it)).join(' + ');
     }
@@ -755,12 +727,9 @@
       const myScore = getTotalUserScore();
 
       const filtered = all.filter(item => {
-        const uStr = String(item.u || '');
-        const pStr = String(item.p || '');
-        const bVal = Number(item.b || 0);
+        const uStr = String(item.u || ''), pStr = String(item.p || ''), bVal = Number(item.b || 0);
         const isCustom = !item.s || !item.s.length;
         const key = `${state.city}|${uStr}|${pStr}`;
-
         if (!isCustom) {
           if (cnt <= 3 && bVal > 310) return false;
           if (cnt === 4 && (bVal <= 310 || bVal > 410)) return false;
@@ -772,59 +741,45 @@
         return true;
       });
 
-      const rangeHint = cnt <= 3 ? 'до 310 б.' : (cnt === 4 ? '311–410 б.' : '411–510 б.');
-      document.getElementById('uniCountInfo').textContent = `Показано: ${filtered.length} из ${all.length} (${cnt} предм., ${rangeHint})`;
+      document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length} • Твой балл: ${myScore}`;
       const listEl = document.getElementById('uniList');
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="status-msg">В этом городе нет направлений под ${cnt} предм. (${rangeHint}). Попробуй изменить количество предметов сверху или отключить фильтр «Мои предметы».</div>`;
+        listEl.innerHTML = '<div class="status-msg">Ничего не найдено. Попробуй выключить «Мои предметы» или выбрать другой город.</div>';
         return;
       }
 
       listEl.innerHTML = filtered.map(item => {
-        const uStr = String(item.u || '');
-        const pStr = String(item.p || '');
-        const bVal = Number(item.b || 0);
+        const uStr = String(item.u || ''), pStr = String(item.p || ''), bVal = Number(item.b || 0);
         const key = `${state.city}|${uStr}|${pStr}`;
         const isFav = state.favs.includes(key);
         let pillCls = 'pill-bad';
-        if (bVal) {
-          if (myScore >= bVal) pillCls = 'pill-ok';
-          else if (myScore >= bVal - 10) pillCls = 'pill-warn';
-        }
+        if (bVal) pillCls = myScore >= bVal ? 'pill-ok' : (myScore >= bVal - 10 ? 'pill-warn' : 'pill-bad');
         const diffTxt = bVal ? (myScore >= bVal ? ` (+${myScore - bVal})` : ` (${myScore - bVal})`) : '';
-        return `
-          <div class="uni-card">
-            <div>
-              <div class="uni-title">${cleanTitle(uStr)}</div>
-              <div class="uni-prog">${cleanTitle(pStr)}</div>
-              <div class="uni-tags">
-                <span>${item.s && item.s.length ? formatSubjTags(item.s) : 'Свой вуз'}</span>
-                <span>• Твой балл: ${myScore}</span>
-              </div>
-            </div>
-            <div class="uni-right">
-              <div class="score-pill ${pillCls}">Бюджет: ${item.b}${diffTxt}</div>
-              ${item.c ? `<div class="muted">Платно: ${item.c}</div>` : ''}
-              <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${escAttr(key)}')">★</button>
-            </div>
-          </div>`;
+        return `<div class="uni-card">
+          <div>
+            <div class="uni-title">${cleanTitle(uStr)}</div>
+            <div class="uni-prog">${cleanTitle(pStr)}</div>
+            <div class="uni-tags"><span>${item.s && item.s.length ? formatSubjTags(item.s) : 'Свой вуз'}</span></div>
+          </div>
+          <div class="uni-right">
+            <div class="score-pill ${pillCls}">Бюджет: ${item.b}${diffTxt}</div>
+            <div><button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${escAttr(key)}')">★</button></div>
+          </div>
+        </div>`;
       }).join('');
     }
 
     function toggleFav(key) {
-      if (state.favs.includes(key)) state.favs = state.favs.filter(x => x !== key);
-      else state.favs.push(key);
-      saveState();
-      renderUnis();
+      state.favs = state.favs.includes(key) ? state.favs.filter(x => x !== key) : [...state.favs, key];
+      saveState(); renderUnis();
     }
 
     function saveCustomUni() {
       const u = document.getElementById('customUniName').value.trim();
       const p = document.getElementById('customProgName').value.trim();
       const b = parseInt(document.getElementById('customBudget').value, 10);
-      const c = parseInt(document.getElementById('customPaid').value, 10) || null;
       if (!u || !p || !b) return;
-      state.customUnis.unshift({ city: state.city, u, p, s: [], b, c });
+      state.customUnis.unshift({ city: state.city, u, p, s: [], b, c: null });
       saveState();
       document.getElementById('addUniForm').style.display = 'none';
       renderUnis();
@@ -839,233 +794,108 @@
     }
 
     function drawChart(svgEl, items, maxVal, color, emptyText) {
-      const padL = 32, padR = 14, padT = 18, padB = 20;
-      const w = 320 - padL - padR;
-      const h = 140 - padT - padB;
-      const ticks = maxVal === 100 ? [0, 50, 100] : [0, Math.round(maxVal / 3), Math.round((maxVal * 2) / 3), maxVal];
-
+      const padL = 32, padR = 14, padT = 18, padB = 20, w = 320 - padL - padR, h = 140 - padT - padB;
+      const ticks = maxVal === 100 ? [0, 50, 100] : [0, Math.round(maxVal / 2), maxVal];
       let html = ticks.map(val => {
         const y = padT + h - (val / maxVal) * h;
-        return `<line x1="${padL}" y1="${y}" x2="${320 - padR}" y2="${y}" stroke="#262338" stroke-width="1" stroke-dasharray="3,3" />
+        return `<line x1="${padL}" y1="${y}" x2="${320 - padR}" y2="${y}" stroke="#262338" stroke-dasharray="3,3" />
                 <text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#8e8aa8" font-size="9">${val}</text>`;
       }).join('');
-
       if (items.length >= 2) {
-        const coords = items.map((m, i) => ({
-          x: padL + (i / (items.length - 1)) * w,
-          y: padT + h - (m.val / maxVal) * h,
-          val: m.val,
-          d: m.d
-        }));
-        const pts = coords.map(c => `${c.x},${c.y}`).join(' ');
-        html += `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${pts}" />`;
+        const coords = items.map((m, i) => ({ x: padL + (i / (items.length - 1)) * w, y: padT + h - (m.val / maxVal) * h, val: m.val, d: m.d }));
+        html += `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${coords.map(c => `${c.x},${c.y}`).join(' ')}" />`;
         html += coords.map((c, i) => {
-          const showLbl = items.length <= 6 || i === 0 || i === items.length - 1;
+          const show = items.length <= 6 || i === 0 || i === items.length - 1;
           return `<circle cx="${c.x}" cy="${c.y}" r="3.5" fill="${color}" stroke="#0e0d16" stroke-width="1.5" />` +
-            (showLbl ? `<text x="${c.x}" y="${c.y - 7}" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="700">${c.val}</text>
-                        <text x="${c.x}" y="${140 - 5}" text-anchor="middle" fill="#8e8aa8" font-size="8.5">${c.d}</text>` : '');
+            (show ? `<text x="${c.x}" y="${c.y - 7}" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="700">${c.val}</text>
+                     <text x="${c.x}" y="${140 - 5}" text-anchor="middle" fill="#8e8aa8" font-size="8.5">${c.d}</text>` : '');
         }).join('');
-      } else {
-        html += `<text x="${padL + w / 2}" y="${padT + h / 2}" text-anchor="middle" fill="#8e8aa8" font-size="11">${emptyText}</text>`;
-      }
+      } else html += `<text x="${padL + w / 2}" y="${padT + h / 2}" text-anchor="middle" fill="#8e8aa8" font-size="11">${emptyText}</text>`;
       svgEl.innerHTML = html;
     }
 
     function renderMockInputs() {
       const grid = document.getElementById('mockInputsGrid');
       grid.style.gridTemplateColumns = `repeat(${Math.min(3, state.selected.length)}, minmax(0, 1fr))`;
-      grid.innerHTML = state.selected.map(k => {
-        const s = SUBJECTS[k];
-        return `<div class="mock-inp-card">
-          <label style="color:${s.color}">${s.short}</label>
-          <input type="number" class="mock-subj-inp" data-subj="${k}" min="0" max="100" value="${getSec(k)}" oninput="clampInput100(this); updateMockPreview();" />
-        </div>`;
-      }).join('');
+      grid.innerHTML = state.selected.map(k =>
+        `<div class="mock-inp-card"><label style="color:${SUBJECTS[k].color}">${SUBJECTS[k].short}</label>
+         <input type="number" class="mock-subj-inp" data-subj="${k}" min="0" max="100" value="${getSec(k)}" oninput="clampInput100(this); updateMockPreview();" /></div>`
+      ).join('');
       updateMockPreview();
     }
-
     function updateMockPreview() {
       let sum = 0;
-      document.querySelectorAll('.mock-subj-inp').forEach(inp => {
-        sum += Math.min(100, Math.max(0, parseInt(inp.value, 10) || 0));
-      });
+      document.querySelectorAll('.mock-subj-inp').forEach(inp => sum += Math.min(100, Math.max(0, parseInt(inp.value, 10) || 0)));
       document.getElementById('mockPreviewSum').textContent = sum;
     }
-
     function addFullMock() {
-      const scores = {};
-      let sum = 0;
+      const scores = {}; let sum = 0;
       document.querySelectorAll('.mock-subj-inp').forEach(inp => {
-        const k = inp.dataset.subj;
         const v = Math.min(100, Math.max(0, parseInt(inp.value, 10) || 0));
-        scores[k] = v;
-        sum += v;
+        scores[inp.dataset.subj] = v; sum += v;
       });
-      state.fullMocks.push({
-        id: Date.now(),
-        d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }),
-        scores,
-        sum
-      });
-      saveState();
-      renderFullMocks();
+      state.fullMocks.push({ id: Date.now(), d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }), scores, sum });
+      saveState(); renderFullMocks();
     }
-
-    function delFullMock(id) {
-      state.fullMocks = state.fullMocks.filter(m => m.id !== id);
-      saveState();
-      renderFullMocks();
-    }
-
+    function delFullMock(id) { state.fullMocks = state.fullMocks.filter(m => m.id !== id); saveState(); renderFullMocks(); }
     function renderFullMocks() {
       const list = state.fullMocks;
-      const maxSum = Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300);
-      drawChart(
-        document.getElementById('mockChart'),
-        list.map(m => ({ val: m.sum, d: m.d })),
-        maxSum,
-        '#a855f7',
-        'Запиши от 2 пробников для графика'
-      );
-      document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, revIdx) => {
-        const origIdx = list.length - 1 - revIdx;
-        let deltaHtml = '';
-        if (origIdx > 0) {
-          const diff = m.sum - list[origIdx - 1].sum;
-          if (diff > 0) deltaHtml = `<span class="mock-delta-up">+${diff}</span>`;
-          else if (diff < 0) deltaHtml = `<span class="mock-delta-dn">${diff}</span>`;
-        }
+      drawChart(document.getElementById('mockChart'), list.map(m => ({ val: m.sum, d: m.d })), Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300), '#a855f7', 'Запиши от 2 пробников для графика');
+      document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, r) => {
+        const i = list.length - 1 - r;
+        const diff = i > 0 ? m.sum - list[i - 1].sum : 0;
+        const dHtml = diff > 0 ? `<span class="mock-delta-up">+${diff}</span>` : (diff < 0 ? `<span class="mock-delta-dn">${diff}</span>` : '');
         const parts = Object.entries(m.scores || {}).map(([k, v]) => `${SUBJECTS[k]?.short || k}: ${v}`).join(' • ');
-        return `<div class="mock-item">
-          <div>
-            <div><b>${m.sum} б.</b>${deltaHtml} <span class="muted">(${m.d})</span></div>
-            <div class="mock-breakdown">${parts}</div>
-          </div>
-          <button class="del-x" onclick="delFullMock(${m.id})">✕</button>
-        </div>`;
+        return `<div class="mock-item"><div><div><b>${m.sum} б.</b>${dHtml} <span class="muted">(${m.d})</span></div><div class="mock-breakdown">${parts}</div></div><button class="del-x" onclick="delFullMock(${m.id})">✕</button></div>`;
       }).join('') || '<div class="muted">Пока нет записей</div>';
     }
 
-    function renderSingleMockDropdown(query = '') {
-      const dd = document.getElementById('singleMockSubjDropdown');
+    function renderSubjDropdown(ddId, curKey, cbName, query = '') {
+      const dd = document.getElementById(ddId);
       const q = query.trim().toLowerCase();
-      const matches = Object.entries(SUBJECTS).filter(([k, s]) =>
-        s.name.toLowerCase().includes(q) || s.short.toLowerCase().includes(q)
-      );
-      if (!matches.length) {
-        dd.innerHTML = '<div class="search-opt" style="color:var(--muted);">Предмет не найден</div>';
-      } else {
-        dd.innerHTML = matches.map(([k, s]) =>
-          `<div class="search-opt ${k === singleMockSubjKey ? 'active' : ''}" onclick="selectSingleMockSubj('${k}')">
-            <span style="display:flex;align-items:center;gap:7px;">
-              <span style="width:7px;height:7px;border-radius:50%;background:${s.color};display:inline-block;"></span>
-              ${s.name}
-            </span>
-          </div>`
-        ).join('');
-      }
+      const matches = Object.entries(SUBJECTS).filter(([k, s]) => s.name.toLowerCase().includes(q) || s.short.toLowerCase().includes(q));
+      dd.innerHTML = matches.length ? matches.map(([k, s]) =>
+        `<div class="search-opt ${k === curKey ? 'active' : ''}" onclick="${cbName}('${k}')">
+          <span style="display:flex;align-items:center;gap:7px;"><span style="width:7px;height:7px;border-radius:50%;background:${s.color};"></span>${s.name}</span>
+        </div>`
+      ).join('') : '<div class="search-opt" style="color:var(--muted);">Не найдено</div>';
       dd.classList.remove('hidden');
     }
 
-    function selectSingleMockSubj(k) {
-      singleMockSubjKey = k;
-      document.getElementById('singleMockSubjInput').value = SUBJECTS[k].name;
-      document.getElementById('singleMockSubjDropdown').classList.add('hidden');
-      renderSingleMocks();
-    }
-
+    function selectSingleMockSubj(k) { singleMockSubjKey = k; document.getElementById('singleMockSubjInput').value = SUBJECTS[k].name; document.getElementById('singleMockSubjDropdown').classList.add('hidden'); renderSingleMocks(); }
     const singleMockInp = document.getElementById('singleMockSubjInput');
-    singleMockInp.addEventListener('focus', () => renderSingleMockDropdown(''));
-    singleMockInp.addEventListener('input', e => renderSingleMockDropdown(e.target.value));
+    singleMockInp.addEventListener('focus', () => renderSubjDropdown('singleMockSubjDropdown', singleMockSubjKey, 'selectSingleMockSubj'));
+    singleMockInp.addEventListener('input', e => renderSubjDropdown('singleMockSubjDropdown', singleMockSubjKey, 'selectSingleMockSubj', e.target.value));
 
     function addSingleMock() {
-      const inp = document.getElementById('singleMockScore');
-      const v = parseInt(inp.value, 10);
+      const inp = document.getElementById('singleMockScore'); const v = parseInt(inp.value, 10);
       if (isNaN(v)) return;
-      state.singleMocks.push({
-        id: Date.now(),
-        s: singleMockSubjKey,
-        v: Math.min(100, Math.max(0, v)),
-        d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })
-      });
-      inp.value = '';
-      saveState();
-      renderSingleMocks();
+      state.singleMocks.push({ id: Date.now(), s: singleMockSubjKey, v: Math.min(100, Math.max(0, v)), d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) });
+      inp.value = ''; saveState(); renderSingleMocks();
     }
-
-    function delSingleMock(id) {
-      state.singleMocks = state.singleMocks.filter(m => m.id !== id);
-      saveState();
-      renderSingleMocks();
-    }
-
+    function delSingleMock(id) { state.singleMocks = state.singleMocks.filter(m => m.id !== id); saveState(); renderSingleMocks(); }
     function renderSingleMocks() {
       if (!SUBJECTS[singleMockSubjKey]) singleMockSubjKey = activeSubj || 'rus';
-      if (document.activeElement !== singleMockInp) {
-        singleMockInp.value = SUBJECTS[singleMockSubjKey].name;
-      }
+      if (document.activeElement !== singleMockInp) singleMockInp.value = SUBJECTS[singleMockSubjKey].name;
       const sObj = SUBJECTS[singleMockSubjKey];
       const list = state.singleMocks.filter(m => m.s === singleMockSubjKey);
-      drawChart(
-        document.getElementById('singleMockChart'),
-        list.map(m => ({ val: m.v, d: m.d })),
-        100,
-        sObj.color,
-        `Запиши от 2 пробников по предмету «${sObj.short}»`
-      );
-      document.getElementById('singleMockList').innerHTML = list.slice().reverse().map((m, revIdx) => {
-        const origIdx = list.length - 1 - revIdx;
-        let deltaHtml = '';
-        if (origIdx > 0) {
-          const diff = m.v - list[origIdx - 1].v;
-          if (diff > 0) deltaHtml = `<span class="mock-delta-up">+${diff}</span>`;
-          else if (diff < 0) deltaHtml = `<span class="mock-delta-dn">${diff}</span>`;
-        }
-        return `<div class="mock-item">
-          <div><b>${m.v} б.</b>${deltaHtml} <span class="muted">(${m.d})</span></div>
-          <button class="del-x" onclick="delSingleMock(${m.id})">✕</button>
-        </div>`;
-      }).join('') || '<div class="muted">Пока нет записей по этому предмету</div>';
+      drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, sObj.color, `Запиши от 2 пробников (${sObj.short})`);
+      document.getElementById('singleMockList').innerHTML = list.slice().reverse().map((m, r) => {
+        const i = list.length - 1 - r;
+        const diff = i > 0 ? m.v - list[i - 1].v : 0;
+        const dHtml = diff > 0 ? `<span class="mock-delta-up">+${diff}</span>` : (diff < 0 ? `<span class="mock-delta-dn">${diff}</span>` : '');
+        return `<div class="mock-item"><div><b>${m.v} б.</b>${dHtml} <span class="muted">(${m.d})</span></div><button class="del-x" onclick="delSingleMock(${m.id})">✕</button></div>`;
+      }).join('') || '<div class="muted">Пока нет записей</div>';
     }
 
-    function renderScaleDropdown(query = '') {
-      const dd = document.getElementById('scaleSubjDropdown');
-      const q = query.trim().toLowerCase();
-      const matches = Object.entries(SUBJECTS).filter(([k, s]) =>
-        s.name.toLowerCase().includes(q) || s.short.toLowerCase().includes(q)
-      );
-      if (!matches.length) {
-        dd.innerHTML = '<div class="search-opt" style="color:var(--muted);">Предмет не найден</div>';
-      } else {
-        dd.innerHTML = matches.map(([k, s]) =>
-          `<div class="search-opt ${k === scaleSubjKey ? 'active' : ''}" onclick="selectScaleSubj('${k}')">
-            <span style="display:flex;align-items:center;gap:7px;">
-              <span style="width:7px;height:7px;border-radius:50%;background:${s.color};display:inline-block;"></span>
-              ${s.name}
-            </span>
-            <span class="muted">макс. ${s.max} ПБ</span>
-          </div>`
-        ).join('');
-      }
-      dd.classList.remove('hidden');
-    }
-
-    function selectScaleSubj(k) {
-      scaleSubjKey = k;
-      document.getElementById('scaleSubjInput').value = SUBJECTS[k].name;
-      document.getElementById('scaleSubjDropdown').classList.add('hidden');
-      renderScale();
-    }
-
+    function selectScaleSubj(k) { scaleSubjKey = k; document.getElementById('scaleSubjInput').value = SUBJECTS[k].name; document.getElementById('scaleSubjDropdown').classList.add('hidden'); renderScale(); }
     const scaleInp = document.getElementById('scaleSubjInput');
-    scaleInp.addEventListener('focus', () => renderScaleDropdown(''));
-    scaleInp.addEventListener('input', e => renderScaleDropdown(e.target.value));
+    scaleInp.addEventListener('focus', () => renderSubjDropdown('scaleSubjDropdown', scaleSubjKey, 'selectScaleSubj'));
+    scaleInp.addEventListener('input', e => renderSubjDropdown('scaleSubjDropdown', scaleSubjKey, 'selectScaleSubj', e.target.value));
 
     function renderScale() {
       if (!SUBJECTS[scaleSubjKey]) scaleSubjKey = activeSubj || 'rus';
-      if (document.activeElement !== scaleInp) {
-        scaleInp.value = SUBJECTS[scaleSubjKey].name;
-      }
+      if (document.activeElement !== scaleInp) scaleInp.value = SUBJECTS[scaleSubjKey].name;
       const curP = state.primary[scaleSubjKey];
       document.getElementById('scaleGrid').innerHTML = SUBJECTS[scaleSubjKey].scale.map((sec, p) =>
         `<div class="scale-cell ${p === curP ? 'hi' : ''}"><span>${p}</span><b>${sec}</b></div>`
@@ -1079,24 +909,28 @@
     });
 
     function renderAll() {
-      renderTimers();
-      renderTopCard();
-      renderRingCard();
-      renderIds();
-      renderUnis();
-      renderMockInputs();
-      renderFullMocks();
-      renderSingleMocks();
-      renderScale();
+      renderTopCard(); renderRingCard(); renderIds(); renderTimers();
+      renderUnis(); renderMockInputs(); renderFullMocks(); renderSingleMocks(); renderScale();
     }
 
     document.getElementById('uniSearch').addEventListener('input', renderUnis);
-    document.getElementById('btnOnlyMatch').addEventListener('click', e => { onlyMatch = !onlyMatch; e.target.textContent = `Мои предметы: ${onlyMatch ? 'ВКЛ' : 'ВЫКЛ'}`; renderUnis(); });
-    document.getElementById('btnOnlyFav').addEventListener('click', e => { onlyFav = !onlyFav; e.target.style.borderColor = onlyFav ? '#facc15' : ''; renderUnis(); });
-    document.getElementById('btnToggleAdd').addEventListener('click', () => { const f = document.getElementById('addUniForm'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; });
+    document.getElementById('btnOnlyMatch').addEventListener('click', e => {
+      onlyMatch = !onlyMatch;
+      e.target.classList.toggle('on', onlyMatch);
+      e.target.textContent = onlyMatch ? '✓ Мои предметы' : 'Мои предметы';
+      renderUnis();
+    });
+    document.getElementById('btnOnlyFav').addEventListener('click', e => {
+      onlyFav = !onlyFav;
+      e.target.classList.toggle('fav-on', onlyFav);
+      renderUnis();
+    });
+    document.getElementById('btnToggleAdd').addEventListener('click', () => {
+      const f = document.getElementById('addUniForm');
+      f.style.display = f.style.display === 'none' ? 'block' : 'none';
+    });
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-
     renderAll();
     loadCities();
   </script>
