@@ -171,15 +171,18 @@
       border-radius: 11px; padding: 9px 11px; font-size: 0.85rem; outline: none; width: 100%;
     }
     input:focus { border-color: var(--purple); }
+    .city-row { display: flex; gap: 6px; align-items: stretch; }
+    .city-row input { flex: 1; min-width: 0; }
     .row-flex { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .row-flex > * { flex: 1; min-width: 90px; }
     .chip-btn {
       background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 11px; padding: 8px 10px; font-size: 0.77rem; font-weight: 700; cursor: pointer;
+      border-radius: 11px; padding: 8px 10px; font-size: 0.77rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .chip-btn.on { background: var(--purple-soft); border-color: var(--purple); color: #f3e8ff; }
     .chip-btn.pass-on { background: rgba(34, 197, 94, 0.16); border-color: var(--ok); color: #86efac; }
     .chip-btn.fav-on { background: rgba(250, 204, 21, 0.14); border-color: #facc15; color: #fef08a; }
+    .chip-btn.all-on { background: rgba(59, 130, 246, 0.22); border-color: #3b82f6; color: #93c5fd; }
     .btn {
       background: var(--purple); color: #fff; border: none; border-radius: 11px;
       padding: 9px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
@@ -210,7 +213,8 @@
     .uni-link { color: var(--text); text-decoration: none; }
     .uni-link:active, .uni-link:hover { color: var(--purple); }
     .uni-prog { font-size: 0.79rem; color: #cbd5e1; margin: 2px 0 5px; }
-    .uni-tags { font-size: 0.72rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px; }
+    .uni-tags { font-size: 0.72rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .city-tag { color: #93c5fd; font-weight: 600; }
     .uni-right { text-align: right; flex-shrink: 0; }
     .score-pill { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 4px 8px; border-radius: 8px; margin-bottom: 4px; }
     .pill-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
@@ -224,6 +228,11 @@
     }
     .fav-btn { background: none; border: none; font-size: 1.15rem; cursor: pointer; color: #4b4668; padding: 2px 4px; }
     .fav-btn.active { color: #facc15; }
+    .load-more-btn {
+      width: 100%; margin-top: 4px; background: var(--card-2);
+      border: 1px solid var(--border); color: var(--text);
+      border-radius: 12px; padding: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
 
     /* Таймеры и пробники */
     .timer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; margin-top: 8px; }
@@ -344,7 +353,10 @@
     <div class="card" style="overflow: visible;">
       <div class="search-box" id="citySearchBox">
         <label class="field-lbl" id="cityLabel">Город</label>
-        <input type="text" id="cityInput" placeholder="Введи город (Казань, Москва...)" autocomplete="off" />
+        <div class="city-row">
+          <input type="text" id="cityInput" placeholder="Введи город (Казань, Москва...)" autocomplete="off" />
+          <button class="chip-btn" id="btnAllRussia">🌍 Вся РФ</button>
+        </div>
         <div class="search-dropdown hidden" id="cityDropdown"></div>
       </div>
       <div style="margin-bottom:9px;">
@@ -484,7 +496,8 @@
       if (!tokens.length) return true;
       const uNorm = String(item.u || '').toLowerCase().replace(/ё/g, 'е');
       const pNorm = String(item.p || '').toLowerCase().replace(/ё/g, 'е');
-      const full = `${uNorm} ${pNorm}`;
+      const cNorm = String(item._cname || '').toLowerCase().replace(/ё/g, 'е');
+      const full = `${uNorm} ${pNorm} ${cNorm}`;
       const abbr1 = getAbbr(uNorm);
       const abbr2 = getAbbr(uNorm.replace(/\([^)]*\)/g, ' '));
       const slugClean = String(item.l || '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -522,6 +535,9 @@
     let onlyMatch = true;
     let sortByPass = false;
     let onlyFav = false;
+    let allRussia = false;
+    let allRussiaLoading = false;
+    let uniLimit = 60;
     let citiesList = [];
     const cityCache = {};
     const CIRC = 2 * Math.PI * 76;
@@ -662,7 +678,7 @@
       saveState();
       renderTopCard();
       renderRingCard();
-      renderUnis();
+      renderUnis(true);
       renderMockInputs();
       renderScale();
     }
@@ -685,7 +701,7 @@
       saveState();
       renderIds();
       renderTopCard();
-      renderUnis();
+      renderUnis(true);
     }
     function stepId(delta) { setIdPts(getIdPts() + delta); }
     function toggleId(id) {
@@ -701,7 +717,7 @@
       saveState();
       renderIds();
       renderTopCard();
-      renderUnis();
+      renderUnis(true);
     }
 
     function renderTimers() {
@@ -736,7 +752,7 @@
       const q = query.trim().toLowerCase();
       const matches = citiesList.filter(c => cleanTitle(c.name).toLowerCase().includes(q));
       dd.innerHTML = matches.length ? matches.map(c =>
-        `<div class="search-opt ${c.id === state.city ? 'active' : ''}" onclick="selectCity('${escAttr(c.id)}')">
+        `<div class="search-opt ${!allRussia && c.id === state.city ? 'active' : ''}" onclick="selectCity('${escAttr(c.id)}')">
           <span>${cleanTitle(c.name)}</span><span class="muted">${c.count}</span>
         </div>`
       ).join('') : '<div class="search-opt" style="color:var(--muted);">Город не найден</div>';
@@ -744,6 +760,8 @@
     }
 
     function selectCity(cityId) {
+      allRussia = false;
+      document.getElementById('btnAllRussia').classList.remove('all-on');
       state.city = cityId; saveState();
       const c = citiesList.find(x => x.id === cityId);
       if (c) document.getElementById('cityInput').value = cleanTitle(c.name);
@@ -752,20 +770,63 @@
     }
 
     const cityInp = document.getElementById('cityInput');
-    cityInp.addEventListener('focus', () => renderCityDropdown(''));
+    cityInp.addEventListener('focus', () => {
+      if (allRussia) cityInp.select();
+      renderCityDropdown('');
+    });
     cityInp.addEventListener('input', e => renderCityDropdown(e.target.value));
+
+    async function fetchOneCity(cityId) {
+      if (cityCache[cityId]) return cityCache[cityId];
+      const cObj = citiesList.find(x => x.id === cityId);
+      const cName = cObj ? cleanTitle(cObj.name) : cityId;
+      const res = await fetch(`./data/${cityId}.json`, { cache: 'no-store' });
+      if (!res.ok) throw new Error();
+      const arr = await res.json();
+      arr.forEach(it => { it._cid = cityId; it._cname = cName; });
+      cityCache[cityId] = arr;
+      return arr;
+    }
 
     async function loadCityData(cityId) {
       const listEl = document.getElementById('uniList');
       if (!cityCache[cityId]) {
         listEl.innerHTML = '<div class="status-msg">Загрузка направлений...</div>';
         try {
-          const res = await fetch(`./data/${cityId}.json`, { cache: 'no-store' });
-          if (!res.ok) throw new Error();
-          cityCache[cityId] = await res.json();
+          await fetchOneCity(cityId);
         } catch (e) { listEl.innerHTML = '<div class="status-msg">Нет данных по этому городу</div>'; return; }
       }
-      renderUnis();
+      renderUnis(true);
+    }
+
+    async function loadAllRussiaData() {
+      if (allRussiaLoading) return;
+      const missing = citiesList.filter(c => !cityCache[c.id]);
+      if (!missing.length) { renderUnis(true); return; }
+
+      allRussiaLoading = true;
+      const infoEl = document.getElementById('uniCountInfo');
+      const listEl = document.getElementById('uniList');
+      let done = citiesList.length - missing.length;
+      const total = citiesList.length;
+
+      infoEl.textContent = `Загрузка базы РФ: ${done} / ${total}...`;
+      listEl.innerHTML = `<div class="status-msg">Загружаем вузы по всей России (${done} из ${total})...</div>`;
+
+      const BATCH = 12;
+      for (let i = 0; i < missing.length; i += BATCH) {
+        if (!allRussia) break;
+        const chunk = missing.slice(i, i + BATCH);
+        await Promise.all(chunk.map(c => fetchOneCity(c.id).catch(() => { cityCache[c.id] = []; })));
+        done += chunk.length;
+        if (allRussia) {
+          infoEl.textContent = `Загрузка базы РФ: ${done} / ${total}...`;
+          listEl.innerHTML = `<div class="status-msg">Загружаем вузы по всей России (${done} из ${total})...</div>`;
+        }
+      }
+
+      allRussiaLoading = false;
+      renderUnis(true);
     }
 
     function hasRequiredSubjects(subjList) {
@@ -783,10 +844,31 @@
       return [3, b || c || 999];
     }
 
-    function renderUnis() {
-      const base = cityCache[state.city] || [];
-      const custom = state.customUnis.filter(x => x.city === state.city);
-      const all = [...custom, ...base];
+    function showMoreUnis() {
+      uniLimit += 60;
+      renderUnis(false);
+    }
+
+    function renderUnis(resetLimit = false) {
+      if (resetLimit) uniLimit = 60;
+      if (allRussia && allRussiaLoading) return;
+
+      let all = [];
+      if (allRussia) {
+        const custom = state.customUnis.map(x => {
+          const cObj = citiesList.find(c => c.id === x.city);
+          return Object.assign({}, x, { _cid: x.city, _cname: cObj ? cleanTitle(cObj.name) : x.city });
+        });
+        all = custom;
+        for (const c of citiesList) {
+          if (cityCache[c.id]) all = all.concat(cityCache[c.id]);
+        }
+      } else {
+        const base = cityCache[state.city] || [];
+        const custom = state.customUnis.filter(x => x.city === state.city);
+        all = [...custom, ...base];
+      }
+
       const q = document.getElementById('uniSearch').value;
       const cnt = state.selected.length;
       const myScore = getTotalUserScore();
@@ -796,7 +878,8 @@
         const bVal = Number(item.b || 0), cVal = Number(item.c || 0);
         const refVal = bVal || cVal;
         const isCustom = !item.s || !item.s.length;
-        const key = `${state.city}|${uStr}|${pStr}`;
+        const itemCityId = item._cid || item.city || state.city;
+        const key = `${itemCityId}|${uStr}|${pStr}`;
         if (!isCustom && refVal) {
           if (cnt <= 3 && refVal > 310) return false;
           if (cnt === 4 && (refVal <= 310 || refVal > 410)) return false;
@@ -814,19 +897,23 @@
           const [rb, sb] = getPassRank(b, myScore);
           return ra !== rb ? ra - rb : sa - sb;
         });
+      } else if (allRussia) {
+        filtered.sort((a, b) => (Number(b.b || b.c || 0)) - (Number(a.b || a.c || 0)));
       }
 
       document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length} • Твой балл: ${myScore}`;
       const listEl = document.getElementById('uniList');
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="status-msg">Ничего не найдено. Попробуй выключить «Мои предметы» или выбрать другой город.</div>';
+        listEl.innerHTML = '<div class="status-msg">Ничего не найдено. Попробуй выключить «Мои предметы» или изменить запрос.</div>';
         return;
       }
 
-      listEl.innerHTML = filtered.map(item => {
+      const visible = filtered.slice(0, uniLimit);
+      let html = visible.map(item => {
         const uStr = String(item.u || ''), pStr = String(item.p || '');
         const bVal = Number(item.b || 0), cVal = Number(item.c || 0);
-        const key = `${state.city}|${uStr}|${pStr}`;
+        const itemCityId = item._cid || item.city || state.city;
+        const key = `${itemCityId}|${uStr}|${pStr}`;
         const isFav = state.favs.includes(key);
 
         let budgetHtml = '';
@@ -839,12 +926,13 @@
         const titleHtml = item.l
           ? `<a class="uni-link" href="https://www.postupashkin.ru/catalog/${escAttr(item.l)}" target="_blank" rel="noopener">${cleanTitle(uStr)} ↗</a>`
           : cleanTitle(uStr);
+        const cityBadge = allRussia && item._cname ? `<span class="city-tag">📍 ${item._cname}</span>` : '';
 
         return `<div class="uni-card">
           <div>
             <div class="uni-title">${titleHtml}</div>
             <div class="uni-prog">${cleanTitle(pStr)}</div>
-            <div class="uni-tags"><span>${item.s && item.s.length ? formatSubjTags(item.s) : 'Свой вуз'}</span></div>
+            <div class="uni-tags">${cityBadge}<span>${item.s && item.s.length ? formatSubjTags(item.s) : 'Свой вуз'}</span></div>
           </div>
           <div class="uni-right">
             ${budgetHtml}${paidHtml}
@@ -852,11 +940,16 @@
           </div>
         </div>`;
       }).join('');
+
+      if (filtered.length > uniLimit) {
+        html += `<button class="load-more-btn" onclick="showMoreUnis()">Показать ещё (осталось ${filtered.length - uniLimit})</button>`;
+      }
+      listEl.innerHTML = html;
     }
 
     function toggleFav(key) {
       state.favs = state.favs.includes(key) ? state.favs.filter(x => x !== key) : [...state.favs, key];
-      saveState(); renderUnis();
+      saveState(); renderUnis(false);
     }
 
     function saveCustomUni() {
@@ -867,7 +960,7 @@
       state.customUnis.unshift({ city: state.city, u, p, s: [], b, c: null });
       saveState();
       document.getElementById('addUniForm').style.display = 'none';
-      renderUnis();
+      renderUnis(true);
     }
 
     function setMockMode(mode) {
@@ -995,25 +1088,37 @@
 
     function renderAll() {
       renderTopCard(); renderRingCard(); renderIds(); renderTimers();
-      renderUnis(); renderMockInputs(); renderFullMocks(); renderSingleMocks(); renderScale();
+      renderUnis(true); renderMockInputs(); renderFullMocks(); renderSingleMocks(); renderScale();
     }
 
-    document.getElementById('uniSearch').addEventListener('input', renderUnis);
+    document.getElementById('uniSearch').addEventListener('input', () => renderUnis(true));
+    document.getElementById('btnAllRussia').addEventListener('click', e => {
+      allRussia = !allRussia;
+      e.target.classList.toggle('all-on', allRussia);
+      if (allRussia) {
+        cityInp.value = `Вся Россия (${citiesList.length} гор.)`;
+        loadAllRussiaData();
+      } else {
+        const c = citiesList.find(x => x.id === state.city);
+        cityInp.value = c ? cleanTitle(c.name) : '';
+        loadCityData(state.city);
+      }
+    });
     document.getElementById('btnOnlyMatch').addEventListener('click', e => {
       onlyMatch = !onlyMatch;
       e.target.classList.toggle('on', onlyMatch);
       e.target.textContent = onlyMatch ? '✓ Мои предметы' : 'Мои предметы';
-      renderUnis();
+      renderUnis(true);
     });
     document.getElementById('btnSortPass').addEventListener('click', e => {
       sortByPass = !sortByPass;
       e.target.classList.toggle('pass-on', sortByPass);
-      renderUnis();
+      renderUnis(true);
     });
     document.getElementById('btnOnlyFav').addEventListener('click', e => {
       onlyFav = !onlyFav;
       e.target.classList.toggle('fav-on', onlyFav);
-      renderUnis();
+      renderUnis(true);
     });
     document.getElementById('btnToggleAdd').addEventListener('click', () => {
       const f = document.getElementById('addUniForm');
