@@ -198,6 +198,42 @@
       padding: 9px 12px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
 
+    /* Мини-панель «Правило 5 вузов» */
+    .plan-panel {
+      background: #0e0d16; border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 14px; padding: 11px 12px; margin-bottom: 10px;
+    }
+    .plan-panel.over { border-color: var(--bad); background: rgba(239, 68, 68, 0.08); }
+    .plan-panel.hidden { display: none; }
+    .plan-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px; }
+    .plan-title { font-size: 0.84rem; font-weight: 700; color: #fef08a; }
+    .plan-panel.over .plan-title { color: #fca5a5; }
+    .plan-badge {
+      font-size: 0.74rem; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: rgba(250, 204, 21, 0.16); color: #fef08a;
+    }
+    .plan-badge.over { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .plan-bar { display: flex; gap: 4px; margin-bottom: 8px; }
+    .plan-seg { flex: 1; height: 5px; border-radius: 999px; background: #232033; }
+    .plan-seg.fill { background: #facc15; }
+    .plan-seg.over { background: var(--bad); }
+    .plan-unis { display: flex; flex-wrap: wrap; gap: 5px; }
+    .plan-uni-chip {
+      font-size: 0.72rem; color: #cbd5e1; background: var(--card-2);
+      border: 1px solid var(--border); border-radius: 8px; padding: 3px 7px;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .plan-warn { font-size: 0.73rem; color: #fca5a5; margin-top: 6px; font-weight: 600; }
+
+    /* Приоритеты на карточке */
+    .prio-row { display: flex; align-items: center; gap: 4px; margin-top: 7px; flex-wrap: wrap; }
+    .prio-lbl { font-size: 0.71rem; color: var(--muted); margin-right: 2px; font-weight: 600; }
+    .prio-btn {
+      width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border);
+      background: #0e0d16; color: var(--muted); font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    }
+    .prio-btn.active { background: #facc15; border-color: #facc15; color: #0b0a12; }
+
     /* Выпадающие списки */
     .search-box { position: relative; margin-bottom: 9px; }
     .search-dropdown {
@@ -390,6 +426,7 @@
           <button class="btn" onclick="saveCustomUni()">Сохранить</button>
         </div>
       </div>
+      <div id="favPlanPanel" class="plan-panel hidden"></div>
       <div class="muted" id="uniCountInfo" style="margin-bottom:8px;">Загрузка городов...</div>
       <div id="uniList"></div>
     </div>
@@ -524,7 +561,7 @@
     }
 
     function loadSavedState() {
-      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, ids: [], idPts: 0, cities: ['kzn'], screen: 'Calc', favs: [], customUnis: [], fullMocks: [], singleMocks: [] };
+      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, ids: [], idPts: 0, cities: ['kzn'], screen: 'Calc', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
       try {
         const raw = localStorage.getItem('egeStateV2');
         if (!raw) return def;
@@ -536,6 +573,7 @@
           st.cities = st.city ? [st.city] : ['kzn'];
         }
         ['ids', 'favs', 'customUnis', 'fullMocks', 'singleMocks'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
+        if (!st.favPriorities || typeof st.favPriorities !== 'object') st.favPriorities = {};
         if (typeof st.idPts !== 'number') st.idPts = 0;
         if (!['Calc', 'Unis', 'Mocks'].includes(st.screen)) st.screen = 'Calc';
         return st;
@@ -884,6 +922,53 @@
       return [3, b || c || 999];
     }
 
+    function renderFavPlanPanel() {
+      const panel = document.getElementById('favPlanPanel');
+      if (!onlyFav) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      const uniCounts = new Map();
+      state.favs.forEach(key => {
+        const parts = String(key).split('|');
+        const uName = cleanTitle(parts[1] || '');
+        if (!uName) return;
+        uniCounts.set(uName, (uniCounts.get(uName) || 0) + 1);
+      });
+
+      const uniqCount = uniCounts.size;
+      const isOver = uniqCount > 5;
+      panel.classList.toggle('over', isOver);
+
+      const segs = Array.from({ length: 5 }, (_, i) => {
+        const cls = i < uniqCount ? (isOver ? 'over' : 'fill') : '';
+        return `<div class="plan-seg ${cls}"></div>`;
+      }).join('');
+
+      const uniChips = Array.from(uniCounts.entries()).map(([name, cnt]) =>
+        `<span class="plan-uni-chip">${name}${cnt > 1 ? ` (${cnt})` : ''}</span>`
+      ).join('');
+
+      panel.innerHTML = `
+        <div class="plan-head">
+          <span class="plan-title">📋 План поступления (правило 5 вузов)</span>
+          <span class="plan-badge ${isOver ? 'over' : ''}">${uniqCount} / 5 вузов</span>
+        </div>
+        <div class="plan-bar">${segs}</div>
+        ${uniqCount ? `<div class="plan-unis">${uniChips}</div>` : '<div class="muted">Добавь направления звёздочкой ★ и расставь приоритеты 1–5</div>'}
+        ${isOver ? `<div class="plan-warn">По закону можно подать максимум в 5 вузов — убери лишние (${uniqCount - 5}).</div>` : ''}
+      `;
+    }
+
+    function setFavPriority(key, num) {
+      if (state.favPriorities[key] === num) delete state.favPriorities[key];
+      else state.favPriorities[key] = num;
+      saveState();
+      renderUnis(false);
+    }
+
     function showMoreUnis() {
       uniLimit += 60;
       renderUnis(false);
@@ -891,6 +976,7 @@
 
     function renderUnis(resetLimit = false) {
       if (resetLimit) uniLimit = 60;
+      renderFavPlanPanel();
       if (allRussia && allRussiaLoading) return;
 
       const multiCity = allRussia || state.cities.length > 1;
@@ -936,6 +1022,15 @@
           const [rb, sb] = getPassRank(b, myScore);
           return ra !== rb ? ra - rb : sa - sb;
         });
+      } else if (onlyFav) {
+        filtered.sort((a, b) => {
+          const ka = `${a._cid || a.city || state.cities[0]}|${a.u || ''}|${a.p || ''}`;
+          const kb = `${b._cid || b.city || state.cities[0]}|${b.u || ''}|${b.p || ''}`;
+          const pa = state.favPriorities[ka] || 99;
+          const pb = state.favPriorities[kb] || 99;
+          if (pa !== pb) return pa - pb;
+          return (Number(b.b || b.c || 0)) - (Number(a.b || a.c || 0));
+        });
       } else if (multiCity) {
         filtered.sort((a, b) => (Number(b.b || b.c || 0)) - (Number(a.b || a.c || 0)));
       }
@@ -943,7 +1038,9 @@
       document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length} • Твой балл: ${myScore}`;
       const listEl = document.getElementById('uniList');
       if (!filtered.length) {
-        listEl.innerHTML = '<div class="status-msg">Ничего не найдено. Попробуй выключить «Мои предметы» или изменить запрос.</div>';
+        listEl.innerHTML = onlyFav
+          ? '<div class="status-msg">В выбранных городах избранных направлений нет. Добавь звёздочкой ★ или нажми «🌍 Вся РФ».</div>'
+          : '<div class="status-msg">Ничего не найдено. Попробуй выключить «Мои предметы» или изменить запрос.</div>';
         return;
       }
 
@@ -954,6 +1051,7 @@
         const itemCityId = item._cid || item.city || state.cities[0];
         const key = `${itemCityId}|${uStr}|${pStr}`;
         const isFav = state.favs.includes(key);
+        const curPrio = state.favPriorities[key] || 0;
 
         let budgetHtml = '';
         if (bVal) {
@@ -966,12 +1064,16 @@
           ? `<a class="uni-link" href="https://www.postupashkin.ru/catalog/${escAttr(item.l)}" target="_blank" rel="noopener">${cleanTitle(uStr)} ↗</a>`
           : cleanTitle(uStr);
         const cityBadge = multiCity && item._cname ? `<span class="city-tag">📍 ${item._cname}</span>` : '';
+        const prioHtml = onlyFav ? `<div class="prio-row"><span class="prio-lbl">Приоритет:</span>${[1,2,3,4,5].map(n =>
+          `<button class="prio-btn ${curPrio === n ? 'active' : ''}" onclick="setFavPriority('${escAttr(key)}', ${n})">${n}</button>`
+        ).join('')}</div>` : '';
 
         return `<div class="uni-card">
           <div>
             <div class="uni-title">${titleHtml}</div>
             <div class="uni-prog">${cleanTitle(pStr)}</div>
             <div class="uni-tags">${cityBadge}<span>${item.s && item.s.length ? formatSubjTags(item.s) : 'Свой вуз'}</span></div>
+            ${prioHtml}
           </div>
           <div class="uni-right">
             ${budgetHtml}${paidHtml}
@@ -987,7 +1089,12 @@
     }
 
     function toggleFav(key) {
-      state.favs = state.favs.includes(key) ? state.favs.filter(x => x !== key) : [...state.favs, key];
+      if (state.favs.includes(key)) {
+        state.favs = state.favs.filter(x => x !== key);
+        delete state.favPriorities[key];
+      } else {
+        state.favs = [...state.favs, key];
+      }
       saveState(); renderUnis(false);
     }
 
