@@ -2,6 +2,7 @@ import json
 import os
 import re
 import time
+from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from bs4 import BeautifulSoup
@@ -287,9 +288,13 @@ def main() -> None:
 
     if cities_index:
         cities_index.sort(key=lambda x: x["count"], reverse=True)
+        payload = {
+            "updated": datetime.now().strftime("%d.%m.%Y"),
+            "cities": cities_index,
+        }
         with open(os.path.join(DATA_DIR, "cities.json"), "w", encoding="utf-8") as f:
-            json.dump(cities_index, f, ensure_ascii=False, indent=2)
-        print(f"Готово! Собрано городов: {len(cities_index)}")
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        print(f"Готово! Собрано городов: {len(cities_index)} ({payload['updated']})")
     else:
         print("Программы не найдены, cities.json не перезаписан.")
 
