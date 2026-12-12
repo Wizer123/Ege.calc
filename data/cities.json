@@ -590,13 +590,13 @@
     "count": 8
   },
   {
-    "id": "balakovo",
-    "name": "Балаково",
+    "id": "armavir",
+    "name": "Армавир",
     "count": 7
   },
   {
-    "id": "armavir",
-    "name": "Армавир",
+    "id": "balakovo",
+    "name": "Балаково",
     "count": 7
   },
   {
@@ -630,13 +630,13 @@
     "count": 7
   },
   {
-    "id": "tobolsk",
-    "name": "Тобольск",
+    "id": "taganrog",
+    "name": "Таганрог",
     "count": 7
   },
   {
-    "id": "taganrog",
-    "name": "Таганрог",
+    "id": "tobolsk",
+    "name": "Тобольск",
     "count": 7
   },
   {
