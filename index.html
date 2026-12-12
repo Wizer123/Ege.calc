@@ -206,6 +206,8 @@
       justify-content: space-between; align-items: flex-start; gap: 8px;
     }
     .uni-title { font-weight: 700; font-size: 0.88rem; }
+    .uni-link { color: var(--text); text-decoration: none; }
+    .uni-link:active, .uni-link:hover { color: var(--purple); }
     .uni-prog { font-size: 0.79rem; color: #cbd5e1; margin: 2px 0 5px; }
     .uni-tags { font-size: 0.72rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px; }
     .uni-right { text-align: right; flex-shrink: 0; }
@@ -213,6 +215,7 @@
     .pill-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .pill-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
     .pill-bad { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .pill-paid { background: var(--purple-soft); color: #e9d5ff; }
     .fav-btn { background: none; border: none; font-size: 1.15rem; cursor: pointer; color: #4b4668; padding: 2px 4px; }
     .fav-btn.active { color: #facc15; }
 
@@ -728,13 +731,15 @@
       const myScore = getTotalUserScore();
 
       const filtered = all.filter(item => {
-        const uStr = String(item.u || ''), pStr = String(item.p || ''), bVal = Number(item.b || 0);
+        const uStr = String(item.u || ''), pStr = String(item.p || '');
+        const bVal = Number(item.b || 0), cVal = Number(item.c || 0);
+        const refVal = bVal || cVal;
         const isCustom = !item.s || !item.s.length;
         const key = `${state.city}|${uStr}|${pStr}`;
-        if (!isCustom) {
-          if (cnt <= 3 && bVal > 310) return false;
-          if (cnt === 4 && (bVal <= 310 || bVal > 410)) return false;
-          if (cnt >= 5 && bVal <= 410) return false;
+        if (!isCustom && refVal) {
+          if (cnt <= 3 && refVal > 310) return false;
+          if (cnt === 4 && (refVal <= 310 || refVal > 410)) return false;
+          if (cnt >= 5 && refVal <= 410) return false;
         }
         if (onlyFav && !state.favs.includes(key)) return false;
         if (q && !(uStr.toLowerCase().includes(q) || pStr.toLowerCase().includes(q))) return false;
@@ -750,20 +755,30 @@
       }
 
       listEl.innerHTML = filtered.map(item => {
-        const uStr = String(item.u || ''), pStr = String(item.p || ''), bVal = Number(item.b || 0);
+        const uStr = String(item.u || ''), pStr = String(item.p || '');
+        const bVal = Number(item.b || 0), cVal = Number(item.c || 0);
         const key = `${state.city}|${uStr}|${pStr}`;
         const isFav = state.favs.includes(key);
-        let pillCls = 'pill-bad';
-        if (bVal) pillCls = myScore >= bVal ? 'pill-ok' : (myScore >= bVal - 10 ? 'pill-warn' : 'pill-bad');
-        const diffTxt = bVal ? (myScore >= bVal ? ` (+${myScore - bVal})` : ` (${myScore - bVal})`) : '';
+
+        let budgetHtml = '';
+        if (bVal) {
+          const pillCls = myScore >= bVal ? 'pill-ok' : (myScore >= bVal - 10 ? 'pill-warn' : 'pill-bad');
+          const diffTxt = myScore >= bVal ? ` (+${myScore - bVal})` : ` (${myScore - bVal})`;
+          budgetHtml = `<div><span class="score-pill ${pillCls}">Бюджет: ${bVal}${diffTxt}</span></div>`;
+        }
+        const paidHtml = cVal ? `<div><span class="score-pill pill-paid">Платное: ${cVal}</span></div>` : '';
+        const titleHtml = item.l
+          ? `<a class="uni-link" href="https://www.postupashkin.ru/catalog/${escAttr(item.l)}" target="_blank" rel="noopener">${cleanTitle(uStr)} ↗</a>`
+          : cleanTitle(uStr);
+
         return `<div class="uni-card">
           <div>
-            <div class="uni-title">${cleanTitle(uStr)}</div>
+            <div class="uni-title">${titleHtml}</div>
             <div class="uni-prog">${cleanTitle(pStr)}</div>
             <div class="uni-tags"><span>${item.s && item.s.length ? formatSubjTags(item.s) : 'Свой вуз'}</span></div>
           </div>
           <div class="uni-right">
-            <div class="score-pill ${pillCls}">Бюджет: ${item.b}${diffTxt}</div>
+            ${budgetHtml}${paidHtml}
             <div><button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${escAttr(key)}')">★</button></div>
           </div>
         </div>`;
