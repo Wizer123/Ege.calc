@@ -148,6 +148,43 @@
     .step-btn:active { transform: scale(0.94); }
     input[type="range"] { flex: 1; min-width: 0; height: 6px; accent-color: var(--purple); cursor: pointer; }
 
+    /* Разбалловка по заданиям */
+    .tasks-toggle-btn {
+      width: 100%; margin-top: 10px; background: #0e0d16; border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 9px 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .tasks-wrap { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .tasks-wrap.hidden { display: none; }
+    .tasks-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .tasks-mini-btn {
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; padding: 5px 9px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .tasks-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+    .task-pill {
+      background: #0e0d16; border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 4px; text-align: center; cursor: pointer; user-select: none;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    }
+    .task-pill .t-num { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .task-pill .t-pts { font-size: 0.67rem; color: #64748b; font-weight: 700; }
+    .task-pill.on .t-num { color: #fff; }
+    .task-pill.on .t-pts { color: #e2e8f0; }
+    .task-big-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .task-big-row {
+      background: #0e0d16; border: 1px solid var(--border); border-radius: 11px;
+      padding: 7px 9px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .task-big-lbl { font-size: 0.78rem; font-weight: 700; color: var(--text); }
+    .task-big-ctrl { display: flex; align-items: center; gap: 6px; }
+    .task-big-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 0.95rem; font-weight: 700; cursor: pointer;
+    }
+    .task-big-val { min-width: 44px; text-align: center; font-size: 0.78rem; font-weight: 800; }
+
     /* Сворачиваемые секции */
     .section-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
     .section-title { font-size: 0.92rem; font-weight: 700; }
@@ -358,6 +395,21 @@
         <input type="range" id="activeRange" min="0" max="50" value="0" oninput="onSliderInput(this.value)" />
         <button class="step-btn" onclick="stepPrimary(1)">+</button>
       </div>
+      <button class="tasks-toggle-btn" onclick="toggleTasksWrap()" id="tasksToggleBtn">
+        <span>Разбалловка по заданиям</span>
+        <span class="muted" id="tasksToggleMeta">⌄</span>
+      </button>
+      <div class="tasks-wrap hidden" id="tasksWrap">
+        <div class="tasks-toolbar">
+          <span class="muted" id="tasksInfo">Отмечай задания, которые решаешь</span>
+          <div style="display:flex; gap:5px;">
+            <button class="tasks-mini-btn" onclick="fillAllTasks(true)">Все</button>
+            <button class="tasks-mini-btn" onclick="fillAllTasks(false)">Сброс</button>
+          </div>
+        </div>
+        <div class="tasks-grid" id="tasksGrid"></div>
+        <div class="task-big-list" id="tasksBigList"></div>
+      </div>
     </div>
 
     <div class="card collapsed">
@@ -429,7 +481,6 @@
       <div id="favPlanPanel" class="plan-panel hidden"></div>
       <div class="muted" id="uniCountInfo" style="margin-bottom:8px;">Загрузка городов...</div>
       <div id="uniList"></div>
-      <div class="muted" id="dbUpdatedInfo" style="text-align:center; margin-top:12px; display:none;"></div>
     </div>
   </div>
 
@@ -488,26 +539,42 @@
   <script>
     const SUBJECTS = {
       rus:  { name: 'Русский язык', short: 'Рус', color: '#a855f7', max: 50, min: 40, date: '2027-06-04', dateLbl: '4 июня',
+        tasks: [1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,22],
+        taskLabels: { 27: '№27 • Сочинение' },
         scale: [0,3,5,8,10,12,15,17,20,22,24,27,29,32,34,36,37,39,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73,75,78,81,83,86,89,91,94,97,100] },
       math: { name: 'Математика', short: 'Мат', color: '#3b82f6', max: 32, min: 40, date: '2027-06-07', dateLbl: '7 июня',
+        tasks: [1,1,1,1,1,1,1,1,1,1,1,1,2,3,2,2,3,4,4],
         scale: [0,6,11,17,22,27,34,40,46,52,58,64,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100,100,100] },
       inf:  { name: 'Информатика', short: 'Инф', color: '#10b981', max: 29, min: 46, date: '2027-06-18', dateLbl: '18 июня',
+        tasks: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2],
         scale: [0,7,14,20,27,34,40,43,46,48,51,54,56,59,62,64,67,70,72,75,78,80,83,85,88,90,93,95,98,100] },
       phys: { name: 'Физика', short: 'Физ', color: '#06b6d4', max: 45, min: 41, date: '2027-06-10', dateLbl: '10 июня',
+        tasks: [1,1,1,1,2,2,1,1,2,2,1,1,1,2,2,1,2,2,1,1,3,2,2,3,3,4],
         scale: [0,4,8,12,16,20,24,28,32,36,39,41,42,44,45,47,49,51,53,55,57,59,61,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100] },
       chem: { name: 'Химия', short: 'Хим', color: '#f43f5e', max: 56, min: 40, date: '2027-06-01', dateLbl: '1 июня',
+        tasks: [1,1,1,1,1,2,2,2,1,1,1,1,1,2,2,1,1,1,1,1,1,2,2,2,1,1,1,1,2,2,4,5,3,4],
+        taskLabels: { 32: '№32 • Органич. цепочка' },
         scale: [0,4,8,11,15,19,23,27,31,34,36,38,39,40,42,43,44,46,47,49,50,51,53,54,56,57,58,60,61,62,64,65,66,68,69,70,71,73,74,75,77,78,79,80,82,84,86,88,90,91,93,95,97,99,100,100,100] },
       bio:  { name: 'Биология', short: 'Био', color: '#22c55e', max: 57, min: 40, date: '2027-06-15', dateLbl: '15 июня',
+        tasks: [1,2,1,1,1,2,2,2,1,2,2,2,1,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3],
         scale: [0,3,6,9,11,14,17,20,23,26,29,31,33,34,36,38,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73,75,77,79,80,82,84,86,88,90,91,93,95,96,98,99,100,100,100,100] },
       soc:  { name: 'Обществознание', short: 'Общ', color: '#f59e0b', max: 58, min: 45, date: '2027-06-10', dateLbl: '10 июня',
+        tasks: [1,2,1,2,2,2,2,2,1,2,2,1,2,2,2,2,2,2,3,3,3,4,3,4,6],
+        taskLabels: { 25: '№25 • Развёрнутый ответ' },
         scale: [0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,45,47,48,49,51,52,53,55,56,57,59,60,61,63,64,66,68,70,72,73,75,77,79,81,82,84,86,88,90,92,94,96,98,99,100,100] },
       hist: { name: 'История', short: 'Ист', color: '#fb923c', max: 42, min: 40, date: '2027-06-01', dateLbl: '1 июня',
+        tasks: [2,1,2,3,2,2,2,1,1,1,1,2,2,2,2,2,3,3,2,3,3],
         scale: [0,4,8,12,16,20,24,28,32,34,36,38,40,42,44,46,47,49,51,53,55,57,58,60,62,64,66,68,70,72,74,76,78,80,82,84,87,89,91,93,95,97,100] },
       eng:  { name: 'Английский', short: 'Англ', color: '#6366f1', max: 82, min: 40, date: '2027-06-15', dateLbl: '15 июня',
+        tasks: [2,3,1,1,1,1,1,1,1,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,14,1,4,5,10],
+        taskLabels: { 37: '№37 • Письмо', 38: '№38 • Эссе', 39: 'У1 • Чтение', 40: 'У2 • Вопросы', 41: 'У3 • Интервью', 42: 'У4 • Монолог' },
         scale: Array.from({ length: 83 }, (_, i) => Math.round((i / 82) * 100)) },
       geo:  { name: 'География', short: 'Гео', color: '#14b8a6', max: 38, min: 40, date: '2027-06-15', dateLbl: '15 июня',
+        tasks: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2],
         scale: [0,4,7,11,15,19,22,26,30,34,37,39,40,42,43,45,46,48,50,51,53,55,56,58,60,62,64,66,68,70,73,76,79,82,86,90,94,97,100] },
       lit:  { name: 'Литература', short: 'Лит', color: '#ec4899', max: 48, min: 40, date: '2027-06-01', dateLbl: '1 июня',
+        tasks: [1,1,1,4,8,1,1,1,4,8,18],
+        taskLabels: { 5: '№5 • Сопоставление', 10: '№10 • Сопоставление', 11: '№11 • Сочинение' },
         scale: [0,3,6,9,11,14,17,20,23,26,29,32,34,36,38,40,42,43,45,47,48,50,52,53,55,57,58,60,62,63,65,67,68,70,72,74,76,78,80,82,84,87,89,91,94,96,98,100] }
     };
 
@@ -562,7 +629,7 @@
     }
 
     function loadSavedState() {
-      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, ids: [], idPts: 0, cities: ['kzn'], screen: 'Calc', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
+      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, tasks: {}, ids: [], idPts: 0, cities: ['kzn'], screen: 'Calc', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
       try {
         const raw = localStorage.getItem('egeStateV2');
         if (!raw) return def;
@@ -570,6 +637,7 @@
         const st = Object.assign(def, parsed || {});
         if (!Array.isArray(st.selected) || !st.selected.length) st.selected = ['rus', 'math', 'inf'];
         if (!st.primary || typeof st.primary !== 'object') st.primary = { rus: 43, math: 17, inf: 29 };
+        if (!st.tasks || typeof st.tasks !== 'object') st.tasks = {};
         if (!Array.isArray(st.cities) || !st.cities.length) {
           st.cities = st.city ? [st.city] : ['kzn'];
         }
@@ -632,6 +700,115 @@
       w.classList.toggle('hidden');
       const cnt = state.selected.length;
       document.getElementById('pickBtnText').textContent = `Предметы (${cnt}) ${w.classList.contains('hidden') ? '⌄' : '⌃'}`;
+    }
+
+    /* Разбалловка по заданиям */
+    function getTaskScores(k) {
+      const s = SUBJECTS[k];
+      if (!s || !s.tasks) return [];
+      const arr = state.tasks[k];
+      if (!Array.isArray(arr) || arr.length !== s.tasks.length) {
+        state.tasks[k] = s.tasks.map(() => 0);
+      }
+      return state.tasks[k];
+    }
+
+    function toggleTasksWrap() {
+      const w = document.getElementById('tasksWrap');
+      w.classList.toggle('hidden');
+      renderTasksPanel();
+    }
+
+    function syncPrimaryFromTasks() {
+      const scores = getTaskScores(activeSubj);
+      const sum = scores.reduce((a, b) => a + b, 0);
+      state.primary[activeSubj] = Math.min(SUBJECTS[activeSubj].max, sum);
+      saveState();
+      renderTopCard();
+      renderRingCard();
+      renderUnis(true);
+      renderMockInputs();
+      renderScale();
+    }
+
+    function tapTask(idx) {
+      const s = SUBJECTS[activeSubj];
+      const scores = getTaskScores(activeSubj);
+      const maxP = s.tasks[idx];
+      if (maxP === 1) {
+        scores[idx] = scores[idx] ? 0 : 1;
+      } else {
+        scores[idx] = scores[idx] === 0 ? maxP : scores[idx] - 1;
+      }
+      syncPrimaryFromTasks();
+    }
+
+    function stepBigTask(idx, delta) {
+      const s = SUBJECTS[activeSubj];
+      const scores = getTaskScores(activeSubj);
+      const maxP = s.tasks[idx];
+      scores[idx] = Math.min(maxP, Math.max(0, (scores[idx] || 0) + delta));
+      syncPrimaryFromTasks();
+    }
+
+    function toggleBigTaskMax(idx) {
+      const s = SUBJECTS[activeSubj];
+      const scores = getTaskScores(activeSubj);
+      const maxP = s.tasks[idx];
+      scores[idx] = scores[idx] === maxP ? 0 : maxP;
+      syncPrimaryFromTasks();
+    }
+
+    function fillAllTasks(full) {
+      const s = SUBJECTS[activeSubj];
+      state.tasks[activeSubj] = s.tasks.map(m => (full ? m : 0));
+      syncPrimaryFromTasks();
+    }
+
+    function renderTasksPanel() {
+      const s = SUBJECTS[activeSubj];
+      if (!s || !s.tasks) return;
+      const scores = getTaskScores(activeSubj);
+      const solved = scores.filter(v => v > 0).length;
+      const hidden = document.getElementById('tasksWrap').classList.contains('hidden');
+      document.getElementById('tasksToggleMeta').textContent = `${solved} / ${s.tasks.length} ${hidden ? '⌄' : '⌃'}`;
+      if (hidden) return;
+
+      const sum = scores.reduce((a, b) => a + b, 0);
+      document.getElementById('tasksInfo').textContent = `${s.short}: ${s.tasks.length} зад. • сумма: ${sum}/${s.max}`;
+
+      let gridHtml = '';
+      let bigHtml = '';
+      s.tasks.forEach((maxP, i) => {
+        const val = scores[i] || 0;
+        const num = i + 1;
+        const customLbl = s.taskLabels && s.taskLabels[num];
+        if (maxP > 4) {
+          const isFull = val === maxP;
+          const st = val > 0 ? `border-color:${s.color}; background:${s.color}16;` : '';
+          bigHtml += `<div class="task-big-row" style="${st}">
+            <span class="task-big-lbl">${customLbl || `№${num}`}</span>
+            <div class="task-big-ctrl">
+              <button class="task-big-btn" onclick="stepBigTask(${i}, -1)">−</button>
+              <span class="task-big-val">${val}/${maxP}</span>
+              <button class="task-big-btn" onclick="stepBigTask(${i}, 1)">+</button>
+              <button class="tasks-mini-btn" style="${isFull ? `border-color:${s.color};color:#fff;` : ''}" onclick="toggleBigTaskMax(${i})">Макс</button>
+            </div>
+          </div>`;
+        } else {
+          const on = val > 0;
+          const st = on ? `border-color:${s.color}; background:${s.color}26;` : '';
+          const lbl = customLbl ? customLbl.split(' ')[0] : `№${num}`;
+          const ptsTxt = maxP === 1 ? (on ? '✓ 1б' : '1б') : `${val}/${maxP}б`;
+          gridHtml += `<div class="task-pill ${on ? 'on' : ''}" style="${st}" onclick="tapTask(${i})">
+            <span class="t-num">${lbl}</span>
+            <span class="t-pts">${ptsTxt}</span>
+          </div>`;
+        }
+      });
+
+      document.getElementById('tasksGrid').innerHTML = gridHtml;
+      document.getElementById('tasksBigList').innerHTML = bigHtml;
     }
 
     function renderTopCard() {
@@ -724,6 +901,8 @@
         if (idx === -1) idx = s.max;
         pill.textContent = `До ${s.scale[idx]} баллов: ещё ${idx - p} перв.`;
       }
+
+      renderTasksPanel();
     }
 
     function onSliderInput(val) {
@@ -793,12 +972,8 @@
         if (!res.ok) throw new Error();
         const data = await res.json();
         citiesList = Array.isArray(data) ? data : (data.cities || []);
-        const updEl = document.getElementById('dbUpdatedInfo');
-        if (!Array.isArray(data) && data.updated && updEl) {
-          updEl.textContent = `База обновлена: ${data.updated}`;
-          updEl.style.display = 'block';
-        }
-        document.getElementById('cityLabel').textContent = `Города (в базе: ${citiesList.length})`;
+        const updTxt = !Array.isArray(data) && data.updated ? ` • обн. ${data.updated}` : '';
+        document.getElementById('cityLabel').textContent = `Города (в базе: ${citiesList.length}${updTxt})`;
         state.cities = state.cities.filter(id => citiesList.some(c => c.id === id));
         if (!state.cities.length && citiesList.length) state.cities = [citiesList[0].id];
         saveState();
