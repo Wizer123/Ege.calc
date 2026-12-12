@@ -7,7 +7,7 @@ import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.postupashkin.ru"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.5)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.6)"}
 DATA_DIR = "data"
 MAX_WORKERS = 10
 
@@ -192,17 +192,29 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
                         if len(txt) > 350 or not re.search(r"\d{2}\.\d{2}\.\d{2}", txt):
                             continue
                         cm = re.search(r"(\d{2}\.\d{2}\.\d{2})", txt)
-                        pm = re.search(r"(?:платн\w*|контракт\w*|договор\w*)[^\d]{0,25}(\d{3})", txt, re.I)
+                        pm = re.search(
+                            r"(?:платн\w*|контракт\w*|договор\w*)[^\d]{0,25}\b(\d{3})\b(?!\s*(?:000|₽|руб|тыс|мест))",
+                            txt,
+                            re.I,
+                        )
                         if cm and pm:
                             c_score = int(pm.group(1))
-                            if 90 <= c_score <= 400:
+                            if 90 <= c_score <= 310:
                                 for k in code_to_keys.get(cm.group(1), []):
+                                    b_val = entries[k]["b"]
+                                    if b_val and c_score >= b_val:
+                                        continue
                                     if entries[k]["c"] is None or c_score < entries[k]["c"]:
                                         entries[k]["c"] = c_score
             except Exception:
                 pass
     except Exception:
         pass
+
+    # Финальная проверка: платка не может быть выше бюджета
+    for v in entries.values():
+        if v["b"] > 0 and v["c"] is not None and v["c"] >= v["b"]:
+            v["c"] = None
 
     return [v for v in entries.values() if v["b"] > 0 or v["c"] is not None]
 
