@@ -7,9 +7,8 @@ import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.postupashkin.ru"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.0)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.1)"}
 
-# Исключаем служебные разделы каталога, чтобы не перепутать их с вузами
 IGNORE_SLUGS = {
     "city", "spec", "specialties", "professions", "colleges",
     "regions", "top", "rating", "search", "compare", "priem-2026"
@@ -22,7 +21,7 @@ def guess_subjects(code: str):
     prefix = code[:2]
     if prefix in ("01", "02", "09", "10"):
         return ["rus", "math", ["inf", "phys"]]
-    if prefix in ("03", "08", "11", "12", "13", "14", "15", "16", "20", "21", "22", "24", "27"):
+    if prefix in ("03", "07", "08", "11", "12", "13", "14", "15", "16", "20", "21", "22", "24", "27"):
         return ["rus", "math", ["phys", "inf"]]
     if prefix in ("04", "18"):
         return ["rus", "chem", ["math", "bio"]]
@@ -44,7 +43,7 @@ def guess_subjects(code: str):
 
 def fetch_cities():
     url = f"{BASE_URL}/catalog/city"
-    r = requests.get(url, headers=HEADERS, timeout=25)
+    r = requests.get(url, headers=HEADERS, timeout=20)
     r.raise_for_status()
     soup = BeautifulSoup(r.text, "html.parser")
     cities = {}
@@ -53,41 +52,46 @@ def fetch_cities():
         if not m:
             continue
         slug = m.group(1)
-        # Убираем цифры с количеством вузов, если они попали в текст ссылки
-        name = clean_text(re.sub(r"\d+.*$", "", a.get_text(" ", strip=True)))
+        name = clean_text(re.sub(r"\s*\(?\d+.*$", "", a.get_text(" ", strip=True)))
         if name and slug not in cities:
             cities[slug] = name
     print(f"Найдено городов в каталоге: {len(cities)}")
     return list(cities.items())
 
 def fetch_city_unis(city_slug: str):
-    url = f"{BASE_URL}/catalog/city/{city_slug}"
     unis = {}
-    try:
-        r = requests.get(url, headers=HEADERS, timeout=20)
-        if r.status_code != 200:
-            return []
-        soup = BeautifulSoup(r.text, "html.parser")
-        for a in soup.find_all("a", href=True):
-            m = re.match(r"^/catalog/([a-z0-9\-]+)/?$", a["href"].strip())
-            if not m:
-                continue
-            slug = m.group(1)
-            if slug in IGNORE_SLUGS:
-                continue
-            name = clean_text(a.get_text(" ", strip=True))
-            if name and len(name) >= 2 and slug not in unis:
-                # Берём короткое название, если текст ссылки слишком длинный
-                unis[slug] = name[:80]
-    except Exception as e:
-        print(f"[ERR CITY] {city_slug}: {e}")
+    for page in range(1, 15):
+        url = f"{BASE_URL}/catalog/city/{city_slug}" if page == 1 else f"{BASE_URL}/catalog/city/{city_slug}?page={page}"
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=15)
+            if r.status_code != 200:
+                break
+            soup = BeautifulSoup(r.text, "html.parser")
+            found_new = 0
+            for a in soup.find_all("a", href=True):
+                m = re.match(r"^/catalog/([a-z0-9\-]+)/?$", a["href"].strip())
+                if not m:
+                    continue
+                slug = m.group(1)
+                if slug in IGNORE_SLUGS:
+                    continue
+                name = clean_text(a.get_text(" ", strip=True))
+                if name and len(name) >= 2 and slug not in unis:
+                    unis[slug] = name[:85]
+                    found_new += 1
+            if found_new == 0:
+                break
+            time.sleep(0.08)
+        except Exception as e:
+            print(f"[ERR CITY] {city_slug} p.{page}: {e}")
+            break
     return list(unis.items())
 
 def parse_uni(uni_slug: str, uni_name: str):
     url = f"{BASE_URL}/catalog/{uni_slug}/priem-2026/prikazy"
     items = []
     try:
-        r = requests.get(url, headers=HEADERS, timeout=20)
+        r = requests.get(url, headers=HEADERS, timeout=15)
         if r.status_code != 200:
             return items
         soup = BeautifulSoup(r.text, "html.parser")
@@ -105,7 +109,7 @@ def parse_uni(uni_slug: str, uni_name: str):
             if not score_str.isdigit():
                 continue
             score = int(score_str)
-            if score < 100 or score > 310:
+            if score < 100 or score > 510:
                 continue
             m = re.match(r"(\d{2}\.\d{2}\.\d{2})\s+([^\n]+)", tds[0])
             if not m:
@@ -135,7 +139,7 @@ def process_city(city_slug: str, city_name: str):
     programs = []
     for uni_slug, uni_name in unis:
         programs.extend(parse_uni(uni_slug, uni_name))
-        time.sleep(0.15)
+        time.sleep(0.08)
     return city_slug, city_name, programs
 
 def main():
@@ -146,7 +150,7 @@ def main():
         return
 
     cities_index = []
-    with ThreadPoolExecutor(max_workers=6) as executor:
+    with ThreadPoolExecutor(max_workers=10) as executor:
         futures = {
             executor.submit(process_city, slug, name): (slug, name)
             for slug, name in cities
@@ -163,7 +167,7 @@ def main():
                     "name": city_name,
                     "count": len(programs)
                 })
-                print(f"[OK] {city_name}: {len(programs)} программ")
+                print(f"[OK] {city_name}: {len(programs)} спец.")
 
     if cities_index:
         cities_index.sort(key=lambda x: x["count"], reverse=True)
