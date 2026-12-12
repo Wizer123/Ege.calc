@@ -7,7 +7,7 @@ import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.postupashkin.ru"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.3)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.4)"}
 DATA_DIR = "data"
 MAX_WORKERS = 10
 
@@ -94,8 +94,6 @@ def extract_uni_links(html: str, unis: dict[str, str]) -> int:
 
 def fetch_city_unis(session: requests.Session, city_slug: str) -> list[tuple[str, str]]:
     unis: dict[str, str] = {}
-
-    # 1. Пробуем забрать все вузы сразу со страницы карты города
     try:
         rk = session.get(f"{BASE_URL}/catalog/city/{city_slug}/karta", timeout=15)
         if rk.status_code == 200:
@@ -103,7 +101,6 @@ def fetch_city_unis(session: requests.Session, city_slug: str) -> list[tuple[str
     except Exception:
         pass
 
-    # 2. Добираем со страниц каталога города
     for page in range(1, 15):
         url = f"{BASE_URL}/catalog/city/{city_slug}" if page == 1 else f"{BASE_URL}/catalog/city/{city_slug}?page={page}"
         try:
@@ -123,11 +120,11 @@ def fetch_city_unis(session: requests.Session, city_slug: str) -> list[tuple[str
 
 def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> list[dict]:
     url = f"{BASE_URL}/catalog/{uni_slug}/priem-2026/prikazy"
-    items: list[dict] = []
+    entries: dict[tuple[str, str], dict] = {}
     try:
         resp = session.get(url, timeout=15)
         if resp.status_code != 200:
-            return items
+            return []
 
         soup = BeautifulSoup(resp.text, "html.parser")
         uni_name = fallback_name
@@ -139,9 +136,8 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
 
         table = soup.find("table")
         if not table:
-            return items
+            return []
 
-        seen: set[tuple[str, str]] = set()
         for tr in table.find_all("tr")[1:]:
             tds = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
             if len(tds) < 6 or "Очная" not in tds[1]:
@@ -151,7 +147,7 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
             if not score_str.isdigit():
                 continue
             score = int(score_str)
-            if not (100 <= score <= 510):
+            if not (90 <= score <= 510):
                 continue
 
             m = re.match(r"(\d{2}\.\d{2}\.\d{2})\s+([^\n]+)", tds[0])
@@ -162,20 +158,30 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
             title = clean_text(re.sub(r"В план поступления.*", "", m.group(2)))
             prog = f"{title} ({code})"
             key = (uni_name, prog)
-            if key in seen:
-                continue
-            seen.add(key)
 
-            items.append({
-                "u": uni_name,
-                "p": prog,
-                "s": guess_subjects(code),
-                "b": score,
-                "c": None,
-            })
+            row_meta = " ".join(tds[1:-1]).lower()
+            is_paid = any(w in row_meta for w in ("платн", "договор", "коммерц", "контракт"))
+
+            if key not in entries:
+                entries[key] = {
+                    "u": uni_name,
+                    "p": prog,
+                    "s": guess_subjects(code),
+                    "b": 0,
+                    "c": None,
+                    "l": uni_slug,
+                }
+
+            if is_paid:
+                if entries[key]["c"] is None or score < entries[key]["c"]:
+                    entries[key]["c"] = score
+            else:
+                if entries[key]["b"] == 0 or score < entries[key]["b"]:
+                    entries[key]["b"] = score
     except Exception:
         pass
-    return items
+
+    return [v for v in entries.values() if v["b"] > 0 or v["c"] is not None]
 
 
 def process_city(city_slug: str, city_name: str) -> tuple[str, str, list[dict]]:
@@ -226,13 +232,12 @@ def main() -> None:
             city_path = os.path.join(DATA_DIR, f"{city_slug}.json")
 
             if programs:
-                programs.sort(key=lambda x: x["b"], reverse=True)
+                programs.sort(key=lambda x: x["b"] or x["c"] or 0, reverse=True)
                 with open(city_path, "w", encoding="utf-8") as f:
                     json.dump(programs, f, ensure_ascii=False, separators=(",", ":"))
                 final_count = len(programs)
                 print(f"[OK] {city_name}: {final_count} спец.")
             else:
-                # Защита: если сайт временно не отдал город, оставляем старый файл
                 old_data = load_existing_city(city_path)
                 final_count = len(old_data)
                 if final_count:
