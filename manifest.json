@@ -1,17 +1,24 @@
 {
   "name": "ЕГЭ Калькулятор 2026–2027",
   "short_name": "ЕГЭ 2027",
-  "description": "Калькулятор баллов ЕГЭ 2026–2027 и база проходных баллов вузов России",
+  "description": "Калькулятор баллов ЕГЭ, проходные вузов и трекер пробников",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "background_color": "#0b0a12",
+  "theme_color": "#0b0a12",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
