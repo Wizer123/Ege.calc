@@ -23,10 +23,7 @@
       --radius: 20px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      overflow-x: hidden;
-      width: 100%;
-    }
+    html, body { overflow-x: hidden; width: 100%; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at 50% -10%, #24153d 0%, var(--bg) 45%);
@@ -38,7 +35,6 @@
       margin: 0 auto;
       min-height: 100vh;
     }
-
     .card {
       width: 100%;
       overflow: hidden;
@@ -49,455 +45,154 @@
       margin-bottom: 10px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
-
-    /* Верхняя карточка суммы */
-    .sum-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
+    .sum-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
     .sum-label { font-size: 0.85rem; color: var(--muted); line-height: 1.3; }
-    .sum-big {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      margin: 5px 0 11px;
-      white-space: nowrap;
-    }
+    .sum-big { display: flex; align-items: baseline; gap: 6px; margin: 5px 0 11px; white-space: nowrap; }
     .sum-num { font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
     .sum-max { font-size: 1rem; color: var(--muted); font-weight: 600; }
     .sum-id-tag {
-      font-size: 0.72rem;
-      color: #c084fc;
-      background: var(--purple-soft);
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 600;
-      margin-left: 3px;
+      font-size: 0.72rem; color: #c084fc; background: var(--purple-soft);
+      padding: 2px 7px; border-radius: 999px; font-weight: 600; margin-left: 3px;
     }
-
     .pick-btn {
-      background: rgba(168, 85, 247, 0.14);
-      border: 1px solid rgba(168, 85, 247, 0.45);
-      color: #e9d5ff;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-      flex-shrink: 0;
+      background: rgba(168, 85, 247, 0.14); border: 1px solid rgba(168, 85, 247, 0.45);
+      color: #e9d5ff; padding: 6px 10px; border-radius: 999px; font-size: 0.76rem;
+      font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px;
+      white-space: nowrap; flex-shrink: 0;
     }
-
-    /* Пилюли выбранных предметов */
-    .mini-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
+    .mini-pills { display: flex; flex-wrap: wrap; gap: 6px; }
     .mini-pill {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      padding: 5px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.15s;
+      display: flex; align-items: center; gap: 5px; background: var(--card-2);
+      border: 1px solid var(--border); padding: 5px 9px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: 0.15s;
     }
     .mini-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
     .mini-pill .val { color: var(--text); margin-left: 2px; }
-
-    /* Сетка выбора предметов */
-    .picker-wrap {
-      margin-top: 12px;
-      padding-top: 11px;
-      border-top: 1px solid var(--border);
-      width: 100%;
-    }
+    .picker-wrap { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border); width: 100%; }
     .picker-wrap.hidden { display: none; }
-    .picker-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.76rem;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-    .subj-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
-      width: 100%;
-    }
+    .picker-head { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 8px; }
+    .subj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: 100%; }
     .subj-tile {
-      width: 100%;
-      min-width: 0;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 5px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 8px;
-      cursor: pointer;
-      transition: 0.15s;
-      color: var(--muted);
+      width: 100%; min-width: 0; overflow: hidden; display: flex; align-items: center;
+      justify-content: space-between; gap: 5px; background: var(--card-2);
+      border: 1px solid var(--border); border-radius: 11px; padding: 8px;
+      cursor: pointer; transition: 0.15s; color: var(--muted);
     }
-    .subj-tile-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      flex: 1;
-      overflow: hidden;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .subj-name {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
+    .subj-tile-left { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; overflow: hidden; font-size: 0.78rem; font-weight: 600; }
+    .subj-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .subj-tile .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
     .subj-check {
-      width: 17px;
-      height: 17px;
-      border-radius: 5px;
-      border: 1.5px solid #3c3754;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.68rem;
-      font-weight: 800;
-      color: #fff;
-      flex-shrink: 0;
+      width: 17px; height: 17px; border-radius: 5px; border: 1.5px solid #3c3754;
+      display: flex; align-items: center; justify-content: center; font-size: 0.68rem;
+      font-weight: 800; color: #fff; flex-shrink: 0;
     }
     .subj-tile.active { color: var(--text); }
-
-    /* Карточка активного предмета с кольцом */
     .seg-tabs {
-      display: flex;
-      background: #0e0d16;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 3px;
-      gap: 3px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      display: flex; background: #0e0d16; border: 1px solid var(--border);
+      border-radius: 13px; padding: 3px; gap: 3px; overflow-x: auto; scrollbar-width: none;
     }
     .seg-tabs::-webkit-scrollbar { display: none; }
     .seg-tab {
-      flex: 1;
-      min-width: 72px;
-      text-align: center;
-      padding: 6px 7px;
-      border-radius: 10px;
-      font-size: 0.79rem;
-      font-weight: 700;
-      color: var(--muted);
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex: 1; min-width: 72px; text-align: center; padding: 6px 7px; border-radius: 10px;
+      font-size: 0.79rem; font-weight: 700; color: var(--muted); background: transparent;
+      border: none; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .seg-tab.active {
-      background: #232033;
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
-
-    .ring-meta {
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin: 11px 0 6px;
-    }
-    .ring-box {
-      position: relative;
-      width: 190px;
-      height: 190px;
-      margin: 4px auto 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
+    .seg-tab.active { background: #232033; color: var(--text); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+    .ring-meta { text-align: center; font-size: 0.8rem; color: var(--muted); margin: 11px 0 6px; }
+    .ring-box { position: relative; width: 190px; height: 190px; margin: 4px auto 9px; display: flex; align-items: center; justify-content: center; }
     .ring-box svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .ring-bg { fill: none; stroke: #232033; stroke-width: 13; }
-    .ring-fg {
-      fill: none;
-      stroke: var(--purple);
-      stroke-width: 13;
-      stroke-linecap: round;
-      transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease;
-    }
+    .ring-fg { fill: none; stroke: var(--purple); stroke-width: 13; stroke-linecap: round; transition: stroke-dashoffset 0.25s ease, stroke 0.25s ease; }
     .ring-center { text-align: center; position: absolute; }
     .ring-val { font-size: 3rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
     .ring-sub { font-size: 0.68rem; color: var(--muted); letter-spacing: 0.08em; margin-top: 5px; font-weight: 700; }
-
-    .status-badge {
-      display: table;
-      margin: 0 auto 7px;
-      padding: 3px 11px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-    }
+    .status-badge { display: table; margin: 0 auto 7px; padding: 3px 11px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
     .st-bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
     .st-min { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
     .st-good { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
     .st-great { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .st-max { background: rgba(168, 85, 247, 0.22); color: #e9d5ff; }
-
     .next-pill {
-      display: table;
-      margin: 0 auto 12px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      background: rgba(168, 85, 247, 0.14);
-      color: #e9d5ff;
-      border: 1px solid rgba(168, 85, 247, 0.3);
+      display: table; margin: 0 auto 12px; padding: 5px 12px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 600; background: rgba(168, 85, 247, 0.14);
+      color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.3);
     }
-
     .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      padding: 7px 9px;
-      border-radius: 14px;
+      display: flex; align-items: center; gap: 7px; background: var(--card-2);
+      border: 1px solid var(--border); padding: 7px 9px; border-radius: 14px;
     }
     .step-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #232033;
-      color: var(--text);
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+      background: #232033; color: var(--text); font-size: 1.05rem; font-weight: 700;
+      cursor: pointer; flex-shrink: 0;
     }
     .step-btn:active { transform: scale(0.94); }
-    input[type="range"] {
-      flex: 1;
-      min-width: 0;
-      height: 6px;
-      accent-color: var(--purple);
-      cursor: pointer;
-    }
-    .pb-label {
-      min-width: 52px;
-      text-align: center;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text);
-      flex-shrink: 0;
-    }
-
-    /* Сворачиваемые секции */
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      user-select: none;
-    }
+    input[type="range"] { flex: 1; min-width: 0; height: 6px; accent-color: var(--purple); cursor: pointer; }
+    .pb-label { min-width: 52px; text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--text); flex-shrink: 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
     .section-title { font-size: 0.92rem; font-weight: 700; }
     .chev { color: var(--muted); font-size: 0.8rem; transition: transform 0.2s; }
     .collapsed .chev { transform: rotate(-90deg); }
     .collapsed .section-body { display: none; }
     .section-body { margin-top: 11px; }
-
-    /* ИД */
     .id-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
     .id-btn {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 6px 9px;
-      border-radius: 10px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted);
+      padding: 6px 9px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer;
     }
-    .id-btn.active {
-      background: rgba(168, 85, 247, 0.18);
-      border-color: var(--purple);
-      color: #f3e8ff;
-    }
-
-    /* Инпуты и компактные кнопки */
+    .id-btn.active { background: rgba(168, 85, 247, 0.18); border-color: var(--purple); color: #f3e8ff; }
     input[type="number"], input[type="text"], select {
-      background: #0e0d16;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.82rem;
-      outline: none;
-      width: 100%;
+      background: #0e0d16; color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 10px; font-size: 0.82rem; outline: none; width: 100%;
     }
     input:focus, select:focus { border-color: var(--purple); }
     .row-flex { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
     .row-flex > * { flex: 1; min-width: 90px; }
-
     .btn {
-      background: var(--purple);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.77rem;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--purple); color: #fff; border: none; border-radius: 10px;
+      padding: 7px 10px; font-size: 0.77rem; font-weight: 700; cursor: pointer;
     }
-    .btn-ghost {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    /* Поиск с подсказками (города и предметы) */
-    .search-box {
-      position: relative;
-      margin-bottom: 8px;
-    }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .search-box { position: relative; margin-bottom: 8px; }
     .search-dropdown {
-      position: absolute;
-      top: calc(100% + 4px);
-      left: 0;
-      right: 0;
-      background: #1a1826;
-      border: 1px solid var(--purple);
-      border-radius: 12px;
-      max-height: 200px;
-      overflow-y: auto;
-      z-index: 30;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+      position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #1a1826;
+      border: 1px solid var(--purple); border-radius: 12px; max-height: 200px;
+      overflow-y: auto; z-index: 30; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
     }
     .search-dropdown.hidden { display: none; }
     .search-opt {
-      padding: 8px 11px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
+      padding: 8px 11px; font-size: 0.82rem; cursor: pointer; display: flex;
+      justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);
     }
     .search-opt:last-child { border-bottom: none; }
     .search-opt:hover, .search-opt.active { background: var(--purple-soft); color: #fff; }
-
-    /* Карточки вузов */
     .uni-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 11px;
-      margin-bottom: 7px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 11px; margin-bottom: 7px; display: flex;
+      justify-content: space-between; align-items: flex-start; gap: 8px;
     }
     .uni-title { font-weight: 700; font-size: 0.86rem; }
     .uni-prog { font-size: 0.78rem; color: #cbd5e1; margin: 2px 0 5px; }
     .uni-tags { font-size: 0.71rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px; }
     .uni-right { text-align: right; flex-shrink: 0; }
-    .score-pill {
-      display: inline-block;
-      font-size: 0.73rem;
-      font-weight: 700;
-      padding: 3px 7px;
-      border-radius: 8px;
-      margin-bottom: 3px;
-    }
+    .score-pill { display: inline-block; font-size: 0.73rem; font-weight: 700; padding: 3px 7px; border-radius: 8px; margin-bottom: 3px; }
     .pill-ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
     .pill-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
     .pill-bad { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
-    .fav-btn {
-      background: none;
-      border: none;
-      font-size: 1.05rem;
-      cursor: pointer;
-      color: #4b4668;
-      padding: 1px 3px;
-    }
+    .fav-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; color: #4b4668; padding: 1px 3px; }
     .fav-btn.active { color: #facc15; }
-
-    /* Трекер пробников */
-    .mock-inputs-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .mock-inp-card {
-      background: #0e0d16;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 6px 7px;
-      text-align: center;
-    }
-    .mock-inp-card label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      margin-bottom: 3px;
-    }
-    .mock-inp-card input {
-      text-align: center;
-      padding: 5px 4px;
-      font-weight: 700;
-      font-size: 0.86rem;
-    }
-    .mock-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.8rem;
-      gap: 8px;
-    }
+    .mock-inputs-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .mock-inp-card { background: #0e0d16; border: 1px solid var(--border); border-radius: 11px; padding: 6px 7px; text-align: center; }
+    .mock-inp-card label { display: block; font-size: 0.72rem; font-weight: 700; margin-bottom: 3px; }
+    .mock-inp-card input { text-align: center; padding: 5px 4px; font-weight: 700; font-size: 0.86rem; }
+    .mock-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; gap: 8px; }
     .mock-item:last-child { border-bottom: none; }
     .mock-breakdown { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
     .mock-delta-up { color: #86efac; font-size: 0.74rem; font-weight: 700; margin-left: 5px; }
     .mock-delta-dn { color: #fca5a5; font-size: 0.74rem; font-weight: 700; margin-left: 5px; }
     .del-x { background: none; border: none; color: #f87171; cursor: pointer; font-weight: 700; padding: 3px 5px; font-size: 0.82rem; }
-
-    /* Шкала */
-    .scale-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-      font-size: 0.76rem;
-      margin-top: 6px;
-    }
-    .scale-cell {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 4px 6px;
-      display: flex;
-      justify-content: space-between;
-    }
+    .scale-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; font-size: 0.76rem; margin-top: 6px; }
+    .scale-cell { background: var(--card-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px 6px; display: flex; justify-content: space-between; }
     .scale-cell.hi { border-color: var(--purple); background: var(--purple-soft); }
     .muted { color: var(--muted); font-size: 0.77rem; }
     .status-msg { text-align: center; padding: 14px; color: var(--muted); font-size: 0.8rem; }
@@ -506,7 +201,6 @@
 </head>
 <body>
 
-  <!-- 1. Сумма для вуза и выбор предметов -->
   <div class="card">
     <div class="sum-top">
       <div>
@@ -522,9 +216,7 @@
         <span id="pickChev">⌄</span>
       </button>
     </div>
-
     <div class="mini-pills" id="miniPills"></div>
-
     <div class="picker-wrap hidden" id="pickerWrap">
       <div class="picker-head">
         <span>Выберите предметы ЕГЭ</span>
@@ -534,11 +226,9 @@
     </div>
   </div>
 
-  <!-- 2. Кольцевой калькулятор активного предмета -->
   <div class="card">
     <div class="seg-tabs" id="segTabs"></div>
     <div class="ring-meta" id="ringMeta">Обязательный • макс. 50 ПБ</div>
-
     <div class="ring-box">
       <svg viewBox="0 0 180 180">
         <circle class="ring-bg" cx="90" cy="90" r="76" />
@@ -549,10 +239,8 @@
         <div class="ring-sub">ВТОРИЧНЫЙ БАЛЛ</div>
       </div>
     </div>
-
     <div class="status-badge st-good" id="statusBadge">Хороший балл</div>
     <div class="next-pill" id="nextPill">До порога: ещё 0 ПБ</div>
-
     <div class="slider-row">
       <button class="step-btn" onclick="stepPrimary(-1)">−</button>
       <input type="range" id="activeRange" min="0" max="50" value="0" oninput="onSliderInput(this.value)" />
@@ -561,7 +249,6 @@
     </div>
   </div>
 
-  <!-- 3. Индивидуальные достижения (шкала + быстрые кнопки) -->
   <div class="card collapsed">
     <div class="section-head" onclick="toggleCard(this)">
       <span class="section-title">Индивидуальные достижения <span class="muted" id="idHeadVal">(+0 / 10)</span></span>
@@ -578,7 +265,6 @@
     </div>
   </div>
 
-  <!-- 4. Вузы и проходные -->
   <div class="card" style="overflow: visible;">
     <div class="section-head" onclick="toggleCard(this)">
       <span class="section-title">Вузы и проходные 2026</span>
@@ -597,7 +283,6 @@
         <button class="btn btn-ghost" id="btnOnlyFav">★ Избранное</button>
         <button class="btn" id="btnToggleAdd">+ Свой вуз</button>
       </div>
-
       <div id="addUniForm" style="display:none; background:#0e0d16; padding:9px; border-radius:12px; border:1px solid var(--border); margin-bottom:8px;">
         <div class="row-flex">
           <input type="text" id="customUniName" placeholder="Вуз (напр. КФУ)" />
@@ -609,13 +294,11 @@
           <button class="btn" onclick="saveCustomUni()">Сохранить</button>
         </div>
       </div>
-
       <div class="muted" id="uniCountInfo" style="margin-bottom:7px;">Загрузка городов...</div>
       <div id="uniList"></div>
     </div>
   </div>
 
-  <!-- 5. Трекер пробников (Сумма + Один предмет с ручным вводом) -->
   <div class="card collapsed" style="overflow: visible;">
     <div class="section-head" onclick="toggleCard(this)">
       <span class="section-title">Трекер пробников</span>
@@ -626,8 +309,6 @@
         <button class="seg-tab active" id="tabMockFull" onclick="setMockMode('full')">Сумма (все)</button>
         <button class="seg-tab" id="tabMockSingle" onclick="setMockMode('single')">Один предмет</button>
       </div>
-
-      <!-- Режим 1: Сумма всех выбранных -->
       <div id="mockModeFull">
         <div class="muted" style="margin-bottom:7px;">Баллы подтянуты сверху (макс. 100 за предмет):</div>
         <div class="mock-inputs-grid" id="mockInputsGrid"></div>
@@ -635,8 +316,6 @@
         <svg class="chart" id="mockChart" viewBox="0 0 320 140"></svg>
         <div id="mockList" style="margin-top:7px;"></div>
       </div>
-
-      <!-- Режим 2: Один предмет (ручной ввод предмета с клавиатуры) -->
       <div id="mockModeSingle" style="display:none;">
         <div class="search-box" id="singleMockSearchBox">
           <input type="text" id="singleMockSubjInput" placeholder="Введи предмет (напр. Физика, Химия)..." autocomplete="off" />
@@ -652,7 +331,6 @@
     </div>
   </div>
 
-  <!-- 6. Таблица перевода (ручной ввод предмета с клавиатуры) -->
   <div class="card collapsed" style="overflow: visible;">
     <div class="section-head" onclick="toggleCard(this)">
       <span class="section-title">Таблица перевода баллов</span>
@@ -701,25 +379,43 @@
       { id: 'vol', label: 'Волонтёрство', pts: 2 }
     ];
 
-    const state = JSON.parse(localStorage.getItem('egeStateV2') || 'null') || {
-      selected: ['rus', 'math', 'inf'],
-      primary: { rus: 43, math: 17, inf: 29 },
-      ids: [],
-      idPts: 0,
-      city: 'kzn',
-      favs: [],
-      customUnis: [],
-      fullMocks: [],
-      singleMocks: []
-    };
-    if (!Array.isArray(state.fullMocks)) state.fullMocks = [];
-    if (!Array.isArray(state.singleMocks)) state.singleMocks = [];
-    if (typeof state.idPts !== 'number') {
-      let s = 0;
-      (state.ids || []).forEach(id => { const it = ID_ITEMS.find(x => x.id === id); if (it) s += it.pts; });
-      state.idPts = Math.min(10, s);
+    function loadSavedState() {
+      const def = {
+        selected: ['rus', 'math', 'inf'],
+        primary: { rus: 43, math: 17, inf: 29 },
+        ids: [],
+        idPts: 0,
+        city: 'kzn',
+        favs: [],
+        customUnis: [],
+        fullMocks: [],
+        singleMocks: []
+      };
+      try {
+        const raw = localStorage.getItem('egeStateV2');
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return def;
+        const st = Object.assign(def, parsed);
+        if (!Array.isArray(st.selected) || !st.selected.length) st.selected = ['rus', 'math', 'inf'];
+        if (!st.primary || typeof st.primary !== 'object') st.primary = { rus: 43, math: 17, inf: 29 };
+        if (!Array.isArray(st.ids)) st.ids = [];
+        if (!Array.isArray(st.favs)) st.favs = [];
+        if (!Array.isArray(st.customUnis)) st.customUnis = [];
+        if (!Array.isArray(st.fullMocks)) st.fullMocks = [];
+        if (!Array.isArray(st.singleMocks)) st.singleMocks = [];
+        if (typeof st.idPts !== 'number') {
+          let s = 0;
+          st.ids.forEach(id => { const it = ID_ITEMS.find(x => x.id === id); if (it) s += it.pts; });
+          st.idPts = Math.min(10, s);
+        }
+        return st;
+      } catch (e) {
+        return def;
+      }
     }
 
+    const state = loadSavedState();
     let activeSubj = state.selected[0] || 'rus';
     let scaleSubjKey = activeSubj;
     let singleMockSubjKey = activeSubj;
@@ -729,8 +425,11 @@
     const cityCache = {};
     const CIRC = 2 * Math.PI * 76;
 
-    function saveState() { localStorage.setItem('egeStateV2', JSON.stringify(state)); }
+    function saveState() {
+      try { localStorage.setItem('egeStateV2', JSON.stringify(state)); } catch (e) {}
+    }
     function getSec(k) {
+      if (!SUBJECTS[k]) return 0;
       const p = Math.min(SUBJECTS[k].max, Math.max(0, Number(state.primary[k] || 0)));
       return SUBJECTS[k].scale[p] ?? 0;
     }
@@ -738,9 +437,13 @@
       return Math.min(10, Math.max(0, Number(state.idPts || 0)));
     }
     function cleanTitle(str) {
-      return String(str || '').replace(/[⭐★☆]/g, '').replace(/\s+/g, ' ').trim();
+      let s = String(str || '').replace(/[⭐★☆]/g, '').replace(/\s+/g, ' ').trim();
+      if (s.endsWith('(')) s = s.slice(0, -1).trim();
+      return s;
     }
-
+    function escAttr(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
     function clampInput100(el) {
       if (el.value !== '') {
         let v = parseInt(el.value, 10);
@@ -772,6 +475,7 @@
 
       document.getElementById('miniPills').innerHTML = state.selected.map(k => {
         const s = SUBJECTS[k];
+        if (!s) return '';
         const isAct = k === activeSubj;
         const st = isAct ? `border-color:${s.color}; background:${s.color}22;` : '';
         return `<button class="mini-pill" style="${st}" onclick="setActiveSubj('${k}')">
@@ -876,11 +580,9 @@
     function stepPrimary(delta) {
       const max = SUBJECTS[activeSubj].max;
       const cur = state.primary[activeSubj] ?? 0;
-      const next = Math.min(max, Math.max(0, cur + delta));
-      onSliderInput(next);
+      onSliderInput(Math.min(max, Math.max(0, cur + delta)));
     }
 
-    // --- Индивидуальные достижения (шкала + быстрые кнопки) ---
     function renderIds() {
       const pts = getIdPts();
       document.getElementById('idHeadVal').textContent = `(+${pts} / 10)`;
@@ -900,9 +602,7 @@
       renderUnis();
     }
 
-    function stepId(delta) {
-      setIdPts(getIdPts() + delta);
-    }
+    function stepId(delta) { setIdPts(getIdPts() + delta); }
 
     function toggleId(id) {
       if (state.ids.includes(id)) state.ids = state.ids.filter(x => x !== id);
@@ -920,7 +620,6 @@
       renderUnis();
     }
 
-    // --- Поиск города текстом ---
     async function loadCities() {
       try {
         const res = await fetch('./data/cities.json');
@@ -928,9 +627,9 @@
         citiesList = await res.json();
         if (!citiesList.some(c => c.id === state.city) && citiesList.length) state.city = citiesList[0].id;
         const curCity = citiesList.find(c => c.id === state.city);
-        if (curCity) document.getElementById('cityInput').value = curCity.name;
+        if (curCity) document.getElementById('cityInput').value = cleanTitle(curCity.name);
         await loadCityData(state.city);
-      } catch {
+      } catch (e) {
         document.getElementById('uniCountInfo').textContent = 'Не удалось загрузить cities.json';
       }
     }
@@ -938,14 +637,14 @@
     function renderCityDropdown(query = '') {
       const dd = document.getElementById('cityDropdown');
       const q = query.trim().toLowerCase();
-      const matches = citiesList.filter(c => c.name.toLowerCase().includes(q));
+      const matches = citiesList.filter(c => cleanTitle(c.name).toLowerCase().includes(q));
       if (!matches.length) {
         dd.innerHTML = '<div class="search-opt" style="color:var(--muted);">Город не найден</div>';
       } else {
         dd.innerHTML = matches.map(c =>
-          `<div class="search-opt ${c.id === state.city ? 'active' : ''}" onclick="selectCity('${c.id}')">
-            <span>${c.name}</span>
-            <span class="muted">${c.count} прогр.</span>
+          `<div class="search-opt ${c.id === state.city ? 'active' : ''}" onclick="selectCity('${escAttr(c.id)}')">
+            <span>${cleanTitle(c.name)}</span>
+            <span class="muted">${c.count} специал.</span>
           </div>`
         ).join('');
       }
@@ -956,7 +655,7 @@
       state.city = cityId;
       saveState();
       const c = citiesList.find(x => x.id === cityId);
-      if (c) document.getElementById('cityInput').value = c.name;
+      if (c) document.getElementById('cityInput').value = cleanTitle(c.name);
       document.getElementById('cityDropdown').classList.add('hidden');
       loadCityData(cityId);
     }
@@ -973,7 +672,7 @@
           const res = await fetch(`./data/${cityId}.json`);
           if (!res.ok) throw new Error();
           cityCache[cityId] = await res.json();
-        } catch {
+        } catch (e) {
           listEl.innerHTML = '<div class="status-msg">Нет данных по этому городу</div>';
           return;
         }
@@ -1007,9 +706,11 @@
       const q = document.getElementById('uniSearch').value.trim().toLowerCase();
 
       const filtered = all.filter(item => {
-        const key = `${state.city}|${item.u}|${item.p}`;
+        const uStr = String(item.u || '');
+        const pStr = String(item.p || '');
+        const key = `${state.city}|${uStr}|${pStr}`;
         if (onlyFav && !state.favs.includes(key)) return false;
-        if (q && !(item.u.toLowerCase().includes(q) || item.p.toLowerCase().includes(q))) return false;
+        if (q && !(uStr.toLowerCase().includes(q) || pStr.toLowerCase().includes(q))) return false;
         if (onlyMatch && item.s && item.s.length && calcComboScore(item.s) === null) return false;
         return true;
       });
@@ -1022,7 +723,9 @@
       }
 
       listEl.innerHTML = filtered.map(item => {
-        const key = `${state.city}|${item.u}|${item.p}`;
+        const uStr = String(item.u || '');
+        const pStr = String(item.p || '');
+        const key = `${state.city}|${uStr}|${pStr}`;
         const isFav = state.favs.includes(key);
         const myScore = item.s && item.s.length ? calcComboScore(item.s) : (state.selected.reduce((a, k) => a + getSec(k), 0) + getIdPts());
         let pillCls = 'pill-bad';
@@ -1034,8 +737,8 @@
         return `
           <div class="uni-card">
             <div>
-              <div class="uni-title">${cleanTitle(item.u)}</div>
-              <div class="uni-prog">${cleanTitle(item.p)}</div>
+              <div class="uni-title">${cleanTitle(uStr)}</div>
+              <div class="uni-prog">${cleanTitle(pStr)}</div>
               <div class="uni-tags">
                 <span>${item.s && item.s.length ? formatSubjTags(item.s) : 'Свой вуз'}</span>
                 ${myScore !== null ? `<span>• Твой балл: ${myScore}</span>` : ''}
@@ -1044,7 +747,7 @@
             <div class="uni-right">
               <div class="score-pill ${pillCls}">Бюджет: ${item.b}${diffTxt}</div>
               ${item.c ? `<div class="muted">Платно: ${item.c}</div>` : ''}
-              <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${key.replace(/'/g, "\\'")}')">★</button>
+              <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${escAttr(key)}')">★</button>
             </div>
           </div>`;
       }).join('');
@@ -1069,7 +772,6 @@
       renderUnis();
     }
 
-    // --- Трекер пробников: переключение режимов ---
     function setMockMode(mode) {
       document.getElementById('tabMockFull').classList.toggle('active', mode === 'full');
       document.getElementById('tabMockSingle').classList.toggle('active', mode === 'single');
@@ -1167,7 +869,6 @@
         '#a855f7',
         'Запиши от 2 пробников для графика'
       );
-
       document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, revIdx) => {
         const origIdx = list.length - 1 - revIdx;
         let deltaHtml = '';
@@ -1176,7 +877,7 @@
           if (diff > 0) deltaHtml = `<span class="mock-delta-up">+${diff}</span>`;
           else if (diff < 0) deltaHtml = `<span class="mock-delta-dn">${diff}</span>`;
         }
-        const parts = Object.entries(m.scores).map(([k, v]) => `${SUBJECTS[k]?.short || k}: ${v}`).join(' • ');
+        const parts = Object.entries(m.scores || {}).map(([k, v]) => `${SUBJECTS[k]?.short || k}: ${v}`).join(' • ');
         return `<div class="mock-item">
           <div>
             <div><b>${m.sum} б.</b>${deltaHtml} <span class="muted">(${m.d})</span></div>
@@ -1187,7 +888,6 @@
       }).join('') || '<div class="muted">Пока нет записей</div>';
     }
 
-    // --- Трекер для одного предмета (ручной ввод предмета) ---
     function renderSingleMockDropdown(query = '') {
       const dd = document.getElementById('singleMockSubjDropdown');
       const q = query.trim().toLowerCase();
@@ -1224,11 +924,10 @@
       const inp = document.getElementById('singleMockScore');
       const v = parseInt(inp.value, 10);
       if (isNaN(v)) return;
-      const clamped = Math.min(100, Math.max(0, v));
       state.singleMocks.push({
         id: Date.now(),
         s: singleMockSubjKey,
-        v: clamped,
+        v: Math.min(100, Math.max(0, v)),
         d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })
       });
       inp.value = '';
@@ -1249,7 +948,6 @@
       }
       const sObj = SUBJECTS[singleMockSubjKey];
       const list = state.singleMocks.filter(m => m.s === singleMockSubjKey);
-
       drawChart(
         document.getElementById('singleMockChart'),
         list.map(m => ({ val: m.v, d: m.d })),
@@ -1257,7 +955,6 @@
         sObj.color,
         `Запиши от 2 пробников по предмету «${sObj.short}»`
       );
-
       document.getElementById('singleMockList').innerHTML = list.slice().reverse().map((m, revIdx) => {
         const origIdx = list.length - 1 - revIdx;
         let deltaHtml = '';
@@ -1273,7 +970,6 @@
       }).join('') || '<div class="muted">Пока нет записей по этому предмету</div>';
     }
 
-    // --- Таблица перевода с ручным вводом предмета ---
     function renderScaleDropdown(query = '') {
       const dd = document.getElementById('scaleSubjDropdown');
       const q = query.trim().toLowerCase();
@@ -1319,15 +1015,9 @@
     }
 
     document.addEventListener('click', e => {
-      if (!e.target.closest('#citySearchBox')) {
-        document.getElementById('cityDropdown').classList.add('hidden');
-      }
-      if (!e.target.closest('#singleMockSearchBox')) {
-        document.getElementById('singleMockSubjDropdown').classList.add('hidden');
-      }
-      if (!e.target.closest('#scaleSearchBox')) {
-        document.getElementById('scaleSubjDropdown').classList.add('hidden');
-      }
+      if (!e.target.closest('#citySearchBox')) document.getElementById('cityDropdown').classList.add('hidden');
+      if (!e.target.closest('#singleMockSearchBox')) document.getElementById('singleMockSubjDropdown').classList.add('hidden');
+      if (!e.target.closest('#scaleSearchBox')) document.getElementById('scaleSubjDropdown').classList.add('hidden');
     });
 
     function renderAll() {
@@ -1339,7 +1029,7 @@
       renderFullMocks();
       renderSingleMocks();
       renderScale();
-   > }
+    }
 
     document.getElementById('uniSearch').addEventListener('input', renderUnis);
     document.getElementById('btnOnlyMatch').addEventListener('click', e => { onlyMatch = !onlyMatch; e.target.textContent = `Мои предметы: ${onlyMatch ? 'ВКЛ' : 'ВЫКЛ'}`; renderUnis(); });
