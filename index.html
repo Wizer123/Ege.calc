@@ -178,6 +178,7 @@
       border-radius: 11px; padding: 8px 10px; font-size: 0.77rem; font-weight: 700; cursor: pointer;
     }
     .chip-btn.on { background: var(--purple-soft); border-color: var(--purple); color: #f3e8ff; }
+    .chip-btn.pass-on { background: rgba(34, 197, 94, 0.16); border-color: var(--ok); color: #86efac; }
     .chip-btn.fav-on { background: rgba(250, 204, 21, 0.14); border-color: #facc15; color: #fef08a; }
     .btn {
       background: var(--purple); color: #fff; border: none; border-radius: 11px;
@@ -352,6 +353,7 @@
       </div>
       <div class="row-flex">
         <button class="chip-btn on" id="btnOnlyMatch">✓ Мои предметы</button>
+        <button class="chip-btn" id="btnSortPass">↓ Куда прохожу</button>
         <button class="chip-btn" id="btnOnlyFav">★ Избранное</button>
         <button class="btn" id="btnToggleAdd" style="flex:0 0 auto; min-width:auto;">+ Свой</button>
       </div>
@@ -457,7 +459,7 @@
     ];
 
     function loadSavedState() {
-      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, ids: [], idPts: 0, city: 'kzn', favs: [], customUnis: [], fullMocks: [], singleMocks: [] };
+      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, ids: [], idPts: 0, city: 'kzn', screen: 'Calc', favs: [], customUnis: [], fullMocks: [], singleMocks: [] };
       try {
         const raw = localStorage.getItem('egeStateV2');
         if (!raw) return def;
@@ -467,6 +469,7 @@
         if (!st.primary || typeof st.primary !== 'object') st.primary = { rus: 43, math: 17, inf: 29 };
         ['ids', 'favs', 'customUnis', 'fullMocks', 'singleMocks'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
         if (typeof st.idPts !== 'number') st.idPts = 0;
+        if (!['Calc', 'Unis', 'Mocks'].includes(st.screen)) st.screen = 'Calc';
         return st;
       } catch (e) { return def; }
     }
@@ -476,17 +479,21 @@
     let scaleSubjKey = activeSubj;
     let singleMockSubjKey = activeSubj;
     let onlyMatch = true;
+    let sortByPass = false;
     let onlyFav = false;
     let citiesList = [];
     const cityCache = {};
     const CIRC = 2 * Math.PI * 76;
 
-    function switchScreen(name) {
+    function switchScreen(name, skipScroll = false) {
+      if (!['Calc', 'Unis', 'Mocks'].includes(name)) name = 'Calc';
+      state.screen = name;
+      saveState();
       ['Calc', 'Unis', 'Mocks'].forEach(n => {
         document.getElementById('screen' + n).classList.toggle('active', n === name);
         document.getElementById('nav' + n).classList.toggle('active', n === name);
       });
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (!skipScroll) window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
     function saveState() { try { localStorage.setItem('egeStateV2', JSON.stringify(state)); } catch (e) {} }
@@ -727,6 +734,14 @@
       return subjList.map(it => Array.isArray(it) ? it.map(k => SUBJECTS[k]?.short || k).join('/') : (SUBJECTS[it]?.short || it)).join(' + ');
     }
 
+    function getPassRank(item, myScore) {
+      const b = Number(item.b || 0), c = Number(item.c || 0);
+      if (b > 0 && myScore >= b) return [0, -b];
+      if (b > 0 && myScore >= b - 10) return [1, b];
+      if (c > 0 && myScore >= c) return [2, -c];
+      return [3, b || c || 999];
+    }
+
     function renderUnis() {
       const base = cityCache[state.city] || [];
       const custom = state.customUnis.filter(x => x.city === state.city);
@@ -751,6 +766,14 @@
         if (onlyMatch && !isCustom && !hasRequiredSubjects(item.s)) return false;
         return true;
       });
+
+      if (sortByPass) {
+        filtered.sort((a, b) => {
+          const [ra, sa] = getPassRank(a, myScore);
+          const [rb, sb] = getPassRank(b, myScore);
+          return ra !== rb ? ra - rb : sa - sb;
+        });
+      }
 
       document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length} • Твой балл: ${myScore}`;
       const listEl = document.getElementById('uniList');
@@ -941,6 +964,11 @@
       e.target.textContent = onlyMatch ? '✓ Мои предметы' : 'Мои предметы';
       renderUnis();
     });
+    document.getElementById('btnSortPass').addEventListener('click', e => {
+      sortByPass = !sortByPass;
+      e.target.classList.toggle('pass-on', sortByPass);
+      renderUnis();
+    });
     document.getElementById('btnOnlyFav').addEventListener('click', e => {
       onlyFav = !onlyFav;
       e.target.classList.toggle('fav-on', onlyFav);
@@ -952,6 +980,7 @@
     });
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    switchScreen(state.screen, true);
     renderAll();
     loadCities();
   </script>
