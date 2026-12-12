@@ -7,17 +7,21 @@ import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.postupashkin.ru"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.2)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.3)"}
+DATA_DIR = "data"
+MAX_WORKERS = 10
 
 IGNORE_SLUGS = {
     "city", "spec", "specialties", "professions", "colleges",
-    "regions", "top", "rating", "search", "compare", "priem-2026", "karta"
+    "regions", "top", "rating", "search", "compare", "priem-2026", "karta",
 }
 
-def clean_text(s: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"[⭐★☆]", "", s or "")).strip()
 
-def guess_subjects(code: str):
+def clean_text(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[⭐★☆]", "", text or "")).strip()
+
+
+def guess_subjects(code: str) -> list:
     prefix = code[:2]
     if prefix in ("01", "02", "09", "10"):
         return ["rus", "math", ["inf", "phys"]]
@@ -25,40 +29,54 @@ def guess_subjects(code: str):
         return ["rus", "math", ["phys", "inf"]]
     if prefix in ("04", "18"):
         return ["rus", "chem", ["math", "bio"]]
-    if prefix in ("05",):
+    if prefix == "05":
         return ["rus", "geo", ["math", "bio"]]
     if prefix in ("06", "19"):
         return ["rus", "bio", ["chem", "math"]]
     if prefix in ("30", "31", "32", "33", "34"):
         return ["rus", "chem", "bio"]
-    if prefix in ("37",):
+    if prefix == "37":
         return ["rus", "bio", ["soc", "math"]]
-    if prefix in ("38",):
+    if prefix == "38":
         return ["rus", "math", ["soc", "inf", "eng"]]
     if prefix in ("39", "40", "41", "42", "43", "44"):
         return ["rus", "soc", ["hist", "eng"]]
-    if prefix in ("45",):
+    if prefix == "45":
         return ["rus", "eng", ["hist", "soc", "lit"]]
     return ["rus", "math", ["inf", "phys", "soc"]]
 
-def fetch_cities():
-    url = f"{BASE_URL}/catalog/city"
-    r = requests.get(url, headers=HEADERS, timeout=20)
-    r.raise_for_status()
-    soup = BeautifulSoup(r.text, "html.parser")
-    cities = {}
-    for a in soup.find_all("a", href=True):
-        m = re.match(r"^(?:https?://[^/]+)?/catalog/city/([a-z0-9\-]+)/?$", a["href"].strip())
-        if not m:
-            continue
-        slug = m.group(1)
-        name = clean_text(re.sub(r"\s*\(?\d+.*$", "", a.get_text(" ", strip=True)))
-        if name and slug not in cities:
-            cities[slug] = name
+
+def fetch_cities(session: requests.Session) -> list[tuple[str, str]]:
+    cities: dict[str, str] = {}
+    for page in range(1, 30):
+        url = f"{BASE_URL}/catalog/city" if page == 1 else f"{BASE_URL}/catalog/city?page={page}"
+        try:
+            resp = session.get(url, timeout=20)
+            if resp.status_code != 200:
+                break
+            soup = BeautifulSoup(resp.text, "html.parser")
+            found_new = 0
+            for a in soup.find_all("a", href=True):
+                m = re.match(r"^(?:https?://[^/]+)?/catalog/city/([a-z0-9\-]+)/?$", a["href"].strip())
+                if not m:
+                    continue
+                slug = m.group(1)
+                name = clean_text(re.sub(r"\s*\(?\d+.*$", "", a.get_text(" ", strip=True)))
+                if name and slug not in cities:
+                    cities[slug] = name
+                    found_new += 1
+            if found_new == 0:
+                break
+            time.sleep(0.1)
+        except Exception as e:
+            print(f"[ERR CITIES] p.{page}: {e}")
+            break
+
     print(f"Найдено городов в каталоге: {len(cities)}")
     return list(cities.items())
 
-def extract_uni_links(html: str, unis: dict) -> int:
+
+def extract_uni_links(html: str, unis: dict[str, str]) -> int:
     soup = BeautifulSoup(html, "html.parser")
     found_new = 0
     for a in soup.find_all("a", href=True):
@@ -66,19 +84,20 @@ def extract_uni_links(html: str, unis: dict) -> int:
         if not m:
             continue
         slug = m.group(1)
-        if slug in IGNORE_SLUGS:
+        if slug in IGNORE_SLUGS or slug in unis:
             continue
-        if slug not in unis:
-            name = clean_text(a.get_text(" ", strip=True))
-            unis[slug] = name[:85] if len(name) >= 2 else slug.upper()
-            found_new += 1
+        name = clean_text(a.get_text(" ", strip=True))
+        unis[slug] = name[:85] if len(name) >= 2 else slug.upper()
+        found_new += 1
     return found_new
 
-def fetch_city_unis(city_slug: str):
-    unis = {}
-    # 1. Берём все вузы со страницы карты города (там они сразу целиком)
+
+def fetch_city_unis(session: requests.Session, city_slug: str) -> list[tuple[str, str]]:
+    unis: dict[str, str] = {}
+
+    # 1. Пробуем забрать все вузы сразу со страницы карты города
     try:
-        rk = requests.get(f"{BASE_URL}/catalog/city/{city_slug}/karta", headers=HEADERS, timeout=15)
+        rk = session.get(f"{BASE_URL}/catalog/city/{city_slug}/karta", timeout=15)
         if rk.status_code == 200:
             extract_uni_links(rk.text, unis)
     except Exception:
@@ -88,28 +107,29 @@ def fetch_city_unis(city_slug: str):
     for page in range(1, 15):
         url = f"{BASE_URL}/catalog/city/{city_slug}" if page == 1 else f"{BASE_URL}/catalog/city/{city_slug}?page={page}"
         try:
-            r = requests.get(url, headers=HEADERS, timeout=15)
-            if r.status_code != 200:
+            resp = session.get(url, timeout=15)
+            if resp.status_code != 200:
                 break
-            found_new = extract_uni_links(r.text, unis)
+            found_new = extract_uni_links(resp.text, unis)
             if found_new == 0 and page > 1:
                 break
-            time.sleep(0.06)
+            time.sleep(0.05)
         except Exception as e:
             print(f"[ERR CITY] {city_slug} p.{page}: {e}")
             break
+
     return list(unis.items())
 
-def parse_uni(uni_slug: str, fallback_name: str):
-    url = f"{BASE_URL}/catalog/{uni_slug}/priem-2026/prikazy"
-    items = []
-    try:
-        r = requests.get(url, headers=HEADERS, timeout=15)
-        if r.status_code != 200:
-            return items
-        soup = BeautifulSoup(r.text, "html.parser")
 
-        # Вытаскиваем чистое короткое название вуза (например, "СПбГАСУ") из <title>
+def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> list[dict]:
+    url = f"{BASE_URL}/catalog/{uni_slug}/priem-2026/prikazy"
+    items: list[dict] = []
+    try:
+        resp = session.get(url, timeout=15)
+        if resp.status_code != 200:
+            return items
+
+        soup = BeautifulSoup(resp.text, "html.parser")
         uni_name = fallback_name
         title_tag = soup.find("title")
         if title_tag:
@@ -120,22 +140,24 @@ def parse_uni(uni_slug: str, fallback_name: str):
         table = soup.find("table")
         if not table:
             return items
-        seen = set()
+
+        seen: set[tuple[str, str]] = set()
         for tr in table.find_all("tr")[1:]:
             tds = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
-            if len(tds) < 6:
+            if len(tds) < 6 or "Очная" not in tds[1]:
                 continue
-            if "Очная" not in tds[1]:
-                continue
+
             score_str = tds[-1].strip()
             if not score_str.isdigit():
                 continue
             score = int(score_str)
-            if score < 100 or score > 510:
+            if not (100 <= score <= 510):
                 continue
+
             m = re.match(r"(\d{2}\.\d{2}\.\d{2})\s+([^\n]+)", tds[0])
             if not m:
                 continue
+
             code = m.group(1)
             title = clean_text(re.sub(r"В план поступления.*", "", m.group(2)))
             prog = f"{title} ({code})"
@@ -143,61 +165,94 @@ def parse_uni(uni_slug: str, fallback_name: str):
             if key in seen:
                 continue
             seen.add(key)
+
             items.append({
                 "u": uni_name,
                 "p": prog,
                 "s": guess_subjects(code),
                 "b": score,
-                "c": None
+                "c": None,
             })
     except Exception:
         pass
     return items
 
-def process_city(city_slug: str, city_name: str):
-    unis = fetch_city_unis(city_slug)
-    if not unis:
-        return city_slug, city_name, []
-    programs = []
-    for uni_slug, uni_name in unis:
-        programs.extend(parse_uni(uni_slug, uni_name))
-        time.sleep(0.06)
+
+def process_city(city_slug: str, city_name: str) -> tuple[str, str, list[dict]]:
+    with requests.Session() as session:
+        session.headers.update(HEADERS)
+        unis = fetch_city_unis(session, city_slug)
+        if not unis:
+            return city_slug, city_name, []
+
+        programs: list[dict] = []
+        for uni_slug, uni_name in unis:
+            programs.extend(parse_uni(session, uni_slug, uni_name))
+            time.sleep(0.05)
+
     return city_slug, city_name, programs
 
-def main():
-    os.makedirs("data", exist_ok=True)
-    cities = fetch_cities()
+
+def load_existing_city(path: str) -> list[dict]:
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def main() -> None:
+    os.makedirs(DATA_DIR, exist_ok=True)
+
+    with requests.Session() as session:
+        session.headers.update(HEADERS)
+        cities = fetch_cities(session)
+
     if not cities:
         print("Не удалось получить список городов.")
         return
 
-    cities_index = []
-    with ThreadPoolExecutor(max_workers=10) as executor:
+    cities_index: list[dict] = []
+    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = {
             executor.submit(process_city, slug, name): (slug, name)
             for slug, name in cities
         }
         for future in as_completed(futures):
             city_slug, city_name, programs = future.result()
-            city_path = f"data/{city_slug}.json"
+            city_path = os.path.join(DATA_DIR, f"{city_slug}.json")
+
             if programs:
                 programs.sort(key=lambda x: x["b"], reverse=True)
                 with open(city_path, "w", encoding="utf-8") as f:
                     json.dump(programs, f, ensure_ascii=False, separators=(",", ":"))
+                final_count = len(programs)
+                print(f"[OK] {city_name}: {final_count} спец.")
+            else:
+                # Защита: если сайт временно не отдал город, оставляем старый файл
+                old_data = load_existing_city(city_path)
+                final_count = len(old_data)
+                if final_count:
+                    print(f"[CACHE] {city_name}: оставлено {final_count} спец.")
+
+            if final_count:
                 cities_index.append({
                     "id": city_slug,
                     "name": city_name,
-                    "count": len(programs)
+                    "count": final_count,
                 })
-                print(f"[OK] {city_name}: {len(programs)} спец.")
 
     if cities_index:
         cities_index.sort(key=lambda x: x["count"], reverse=True)
-        with open("data/cities.json", "w", encoding="utf-8") as f:
+        with open(os.path.join(DATA_DIR, "cities.json"), "w", encoding="utf-8") as f:
             json.dump(cities_index, f, ensure_ascii=False, indent=2)
         print(f"Готово! Собрано городов: {len(cities_index)}")
     else:
         print("Программы не найдены, cities.json не перезаписан.")
+
 
 if __name__ == "__main__":
     main()
