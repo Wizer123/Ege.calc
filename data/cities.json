@@ -2,7 +2,7 @@
   {
     "id": "moskva",
     "name": "Москва",
-    "count": 1007
+    "count": 987
   },
   {
     "id": "sankt-peterburg",
@@ -22,7 +22,7 @@
   {
     "id": "rostov-na-donu",
     "name": "Ростов-на-Дону",
-    "count": 220
+    "count": 221
   },
   {
     "id": "novosibirsk",
@@ -630,13 +630,13 @@
     "count": 7
   },
   {
-    "id": "tobolsk",
-    "name": "Тобольск",
+    "id": "taganrog",
+    "name": "Таганрог",
     "count": 7
   },
   {
-    "id": "taganrog",
-    "name": "Таганрог",
+    "id": "tobolsk",
+    "name": "Тобольск",
     "count": 7
   },
   {
