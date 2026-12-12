@@ -266,7 +266,6 @@
       display: block; margin-bottom: 10px; background: #0b0a12;
     }
     .share-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .share-note { text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 8px; }
 
     /* Мини-панель «Правило 5 вузов» */
     .plan-panel {
@@ -572,7 +571,6 @@
         <button class="btn" onclick="shareCardImage()">📤 Отправить PNG</button>
         <button class="btn-sec" id="btnCopyShareText" onclick="copyShareText()">📋 Копировать текст</button>
       </div>
-      <div class="share-note" id="shareNote">Отправь картинку или текст другу или репетитору в Telegram</div>
     </div>
   </div>
 
@@ -973,7 +971,6 @@
       document.getElementById('sharePreviewImg').src = canvas.toDataURL('image/png');
       canvas.toBlob(blob => { lastShareBlob = blob; }, 'image/png');
       document.getElementById('btnCopyShareText').textContent = '📋 Копировать текст';
-      document.getElementById('shareNote').textContent = 'Отправь картинку или текст другу или репетитору в Telegram';
       document.getElementById('shareModal').classList.remove('hidden');
     }
 
@@ -998,7 +995,6 @@
       a.download = 'ege-result.png';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      document.getElementById('shareNote').textContent = 'Картинка сохранена — можно отправить в Telegram!';
     }
 
     async function copyShareText() {
