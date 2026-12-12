@@ -7,11 +7,11 @@ import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.postupashkin.ru"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.1)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.2)"}
 
 IGNORE_SLUGS = {
     "city", "spec", "specialties", "professions", "colleges",
-    "regions", "top", "rating", "search", "compare", "priem-2026"
+    "regions", "top", "rating", "search", "compare", "priem-2026", "karta"
 }
 
 def clean_text(s: str) -> str:
@@ -48,7 +48,7 @@ def fetch_cities():
     soup = BeautifulSoup(r.text, "html.parser")
     cities = {}
     for a in soup.find_all("a", href=True):
-        m = re.match(r"^/catalog/city/([a-z0-9\-]+)/?$", a["href"].strip())
+        m = re.match(r"^(?:https?://[^/]+)?/catalog/city/([a-z0-9\-]+)/?$", a["href"].strip())
         if not m:
             continue
         slug = m.group(1)
@@ -58,36 +58,49 @@ def fetch_cities():
     print(f"Найдено городов в каталоге: {len(cities)}")
     return list(cities.items())
 
+def extract_uni_links(html: str, unis: dict) -> int:
+    soup = BeautifulSoup(html, "html.parser")
+    found_new = 0
+    for a in soup.find_all("a", href=True):
+        m = re.match(r"^(?:https?://[^/]+)?/catalog/([a-z0-9\-]+)/?$", a["href"].strip())
+        if not m:
+            continue
+        slug = m.group(1)
+        if slug in IGNORE_SLUGS:
+            continue
+        if slug not in unis:
+            name = clean_text(a.get_text(" ", strip=True))
+            unis[slug] = name[:85] if len(name) >= 2 else slug.upper()
+            found_new += 1
+    return found_new
+
 def fetch_city_unis(city_slug: str):
     unis = {}
+    # 1. Берём все вузы со страницы карты города (там они сразу целиком)
+    try:
+        rk = requests.get(f"{BASE_URL}/catalog/city/{city_slug}/karta", headers=HEADERS, timeout=15)
+        if rk.status_code == 200:
+            extract_uni_links(rk.text, unis)
+    except Exception:
+        pass
+
+    # 2. Добираем со страниц каталога города
     for page in range(1, 15):
         url = f"{BASE_URL}/catalog/city/{city_slug}" if page == 1 else f"{BASE_URL}/catalog/city/{city_slug}?page={page}"
         try:
             r = requests.get(url, headers=HEADERS, timeout=15)
             if r.status_code != 200:
                 break
-            soup = BeautifulSoup(r.text, "html.parser")
-            found_new = 0
-            for a in soup.find_all("a", href=True):
-                m = re.match(r"^/catalog/([a-z0-9\-]+)/?$", a["href"].strip())
-                if not m:
-                    continue
-                slug = m.group(1)
-                if slug in IGNORE_SLUGS:
-                    continue
-                name = clean_text(a.get_text(" ", strip=True))
-                if name and len(name) >= 2 and slug not in unis:
-                    unis[slug] = name[:85]
-                    found_new += 1
-            if found_new == 0:
+            found_new = extract_uni_links(r.text, unis)
+            if found_new == 0 and page > 1:
                 break
-            time.sleep(0.08)
+            time.sleep(0.06)
         except Exception as e:
             print(f"[ERR CITY] {city_slug} p.{page}: {e}")
             break
     return list(unis.items())
 
-def parse_uni(uni_slug: str, uni_name: str):
+def parse_uni(uni_slug: str, fallback_name: str):
     url = f"{BASE_URL}/catalog/{uni_slug}/priem-2026/prikazy"
     items = []
     try:
@@ -95,6 +108,15 @@ def parse_uni(uni_slug: str, uni_name: str):
         if r.status_code != 200:
             return items
         soup = BeautifulSoup(r.text, "html.parser")
+
+        # Вытаскиваем чистое короткое название вуза (например, "СПбГАСУ") из <title>
+        uni_name = fallback_name
+        title_tag = soup.find("title")
+        if title_tag:
+            tm = re.search(r"Проходные баллы\s+(.+?)\s+2026", title_tag.get_text(" ", strip=True))
+            if tm:
+                uni_name = clean_text(tm.group(1))
+
         table = soup.find("table")
         if not table:
             return items
@@ -139,7 +161,7 @@ def process_city(city_slug: str, city_name: str):
     programs = []
     for uni_slug, uni_name in unis:
         programs.extend(parse_uni(uni_slug, uni_name))
-        time.sleep(0.08)
+        time.sleep(0.06)
     return city_slug, city_name, programs
 
 def main():
