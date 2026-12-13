@@ -3,14 +3,14 @@ import os
 import re
 import time
 import threading
-from urllib.parse import quote_plus
+from urllib.parse import quote, quote_plus
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.postupashkin.ru"
-VUZOPEDIA_URL = "https://vuzopedia.ru"
+VUZOTEKA_URL = "https://vuzoteka.ru"
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
@@ -27,12 +27,13 @@ IGNORE_SLUGS = {
 PAID_KEYWORDS = ("платн", "договор", "коммерц", "контракт")
 SKIP_QUOTA_KEYWORDS = ("целев", "квот", "особ", "отдельн", "бви")
 
-# Предохранитель и кэш для второго источника (Вузопедия)
-vp_lock = threading.Lock()
-vp_fail_streak = 0
-vp_disabled = False
-vp_uni_cache: dict[str, dict[str, int]] = {}
-vp_enriched_total = 0
+# Предохранитель и кэш для второго источника (Вузотека)
+vt_lock = threading.Lock()
+vt_fail_streak = 0
+vt_disabled = False
+vt_logged_first = False
+vt_uni_cache: dict[str, dict[str, int]] = {}
+vt_enriched_total = 0
 
 
 def clean_text(text: str) -> str:
@@ -64,69 +65,78 @@ def guess_subjects(code: str) -> list:
     return ["rus", "math", ["inf", "phys", "soc"]]
 
 
-def vp_mark_fail() -> None:
-    global vp_fail_streak, vp_disabled
-    with vp_lock:
-        vp_fail_streak += 1
-        if vp_fail_streak >= 3 and not vp_disabled:
-            vp_disabled = True
-            print("[VUZOPEDIA] Защита от ботов (403/429) — второй источник отключён, продолжаем без него.")
+def vt_mark_fail(status: int) -> None:
+    global vt_fail_streak, vt_disabled
+    with vt_lock:
+        vt_fail_streak += 1
+        if vt_fail_streak >= 3 and not vt_disabled:
+            vt_disabled = True
+            print(f"[VUZOTEKA] Защита от ботов (HTTP {status}) — второй источник отключён, продолжаем без него.")
 
 
-def vp_mark_ok() -> None:
-    global vp_fail_streak
-    with vp_lock:
-        vp_fail_streak = 0
+def vt_mark_ok() -> None:
+    global vt_fail_streak
+    with vt_lock:
+        vt_fail_streak = 0
 
 
-def fetch_vuzopedia_paid(session: requests.Session, uni_name: str) -> dict[str, int]:
-    """Возвращает словарь {код_специальности: проходной_балл_на_платное} с vuzopedia.ru."""
-    global vp_disabled
-    if vp_disabled:
+def fetch_vuzoteka_paid(session: requests.Session, uni_name: str) -> dict[str, int]:
+    """Возвращает словарь {код_специальности: проходной_балл_на_платное} с vuzoteka.ru."""
+    global vt_disabled, vt_logged_first
+    if vt_disabled:
         return {}
 
     cache_key = uni_name.lower().strip()
-    with vp_lock:
-        if cache_key in vp_uni_cache:
-            return vp_uni_cache[cache_key]
+    with vt_lock:
+        if cache_key in vt_uni_cache:
+            return vt_uni_cache[cache_key]
 
     paid_map: dict[str, int] = {}
     try:
-        # 1. Ищем страницу вуза по названию
+        # 1. Ищем вуз через поиск на Вузотеке
         q = quote_plus(uni_name[:60])
-        r = session.get(f"{VUZOPEDIA_URL}/search?q={q}", timeout=10)
+        search_url = f"{VUZOTEKA_URL}/{quote('вузы')}?q={q}"
+        r = session.get(search_url, timeout=10)
+
+        with vt_lock:
+            if not vt_logged_first:
+                vt_logged_first = True
+                print(f"[VUZOTEKA] Первый ответ: HTTP {r.status_code}")
+
         if r.status_code in (403, 429, 503):
-            vp_mark_fail()
+            vt_mark_fail(r.status_code)
             return {}
         if r.status_code != 200:
             return {}
-        vp_mark_ok()
+        vt_mark_ok()
 
         soup = BeautifulSoup(r.text, "html.parser")
         vuz_href = None
         for a in soup.find_all("a", href=True):
-            m = re.match(r"^(/vuz/\d+)/?$", a["href"].strip())
-            if m:
-                vuz_href = m.group(1)
-                break
+            href = a["href"].strip()
+            if ("/вузы/" in href or "/%D0%B2%D1%83%D0%B7%D1%8B/" in href) and "?" not in href:
+                parts = [p for p in href.split("/") if p]
+                if len(parts) == 2:
+                    vuz_href = href if href.startswith("http") else f"{VUZOTEKA_URL}{href}"
+                    break
 
         if not vuz_href:
-            with vp_lock:
-                vp_uni_cache[cache_key] = {}
+            with vt_lock:
+                vt_uni_cache[cache_key] = {}
             return {}
 
         # 2. Загружаем страницу специальностей вуза
         time.sleep(0.25)
-        r2 = session.get(f"{VUZOPEDIA_URL}{vuz_href}/spec", timeout=10)
+        spec_url = f"{vuz_href.rstrip('/')}/{quote('специальности')}"
+        r2 = session.get(spec_url, timeout=10)
         if r2.status_code in (403, 429, 503):
-            vp_mark_fail()
+            vt_mark_fail(r2.status_code)
             return {}
         if r2.status_code != 200:
             return {}
-        vp_mark_ok()
+        vt_mark_ok()
 
         soup2 = BeautifulSoup(r2.text, "html.parser")
-        # Ищем блоки направлений, где есть код XX.XX.XX и упоминание «платн»
         for block in soup2.find_all(["div", "tr", "li"]):
             txt = clean_text(block.get_text(" ", strip=True))
             if len(txt) < 25 or len(txt) > 900:
@@ -136,7 +146,6 @@ def fetch_vuzopedia_paid(session: requests.Session, uni_name: str) -> dict[str, 
                 continue
             code = code_m.group(1)
 
-            # Ищем балл рядом со словом «платн» (например: «Платно от 142» или «142 балла платно»)
             m_paid = re.search(
                 r"(?:платн\w*[^\d]{0,25}(\d{3})|(\d{3})\s*(?:б\.|балл\w*)?\s*[^\d]{0,15}платн)",
                 txt,
@@ -151,8 +160,8 @@ def fetch_vuzopedia_paid(session: requests.Session, uni_name: str) -> dict[str, 
     except Exception:
         pass
 
-    with vp_lock:
-        vp_uni_cache[cache_key] = paid_map
+    with vt_lock:
+        vt_uni_cache[cache_key] = paid_map
     return paid_map
 
 
@@ -229,7 +238,7 @@ def fetch_city_unis(session: requests.Session, city_slug: str) -> list[tuple[str
 
 
 def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> list[dict]:
-    global vp_enriched_total
+    global vt_enriched_total
     url = f"{BASE_URL}/catalog/{uni_slug}/priem-2026/prikazy"
     entries: dict[tuple[str, str], dict] = {}
     codes_by_key: dict[tuple[str, str], str] = {}
@@ -298,20 +307,20 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
     except Exception:
         pass
 
-    # Аккуратная догрузка платки с Вузопедии для направлений, где её нет
-    if entries and not vp_disabled and any(v["c"] is None for v in entries.values()):
-        vp_paid = fetch_vuzopedia_paid(session, uni_name)
-        if vp_paid:
+    # Аккуратная догрузка платки с Вузотеки
+    if entries and not vt_disabled and any(v["c"] is None for v in entries.values()):
+        vt_paid = fetch_vuzoteka_paid(session, uni_name)
+        if vt_paid:
             added = 0
             for key, v in entries.items():
                 if v["c"] is None:
                     code = codes_by_key.get(key)
-                    if code and code in vp_paid:
-                        v["c"] = vp_paid[code]
+                    if code and code in vt_paid:
+                        v["c"] = vt_paid[code]
                         added += 1
             if added:
-                with vp_lock:
-                    vp_enriched_total += added
+                with vt_lock:
+                    vt_enriched_total += added
 
     # Финальная проверка: платка не может быть выше или равна бюджету
     for v in entries.values():
@@ -395,7 +404,7 @@ def main() -> None:
         }
         with open(os.path.join(DATA_DIR, "cities.json"), "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
-        print(f"Готово! Собрано городов: {len(cities_index)} ({payload['updated']}), догружено платки: {vp_enriched_total}")
+        print(f"Готово! Собрано городов: {len(cities_index)} ({payload['updated']}), догружено платки: {vt_enriched_total}")
     else:
         print("Программы не найдены, cities.json не перезаписан.")
 
