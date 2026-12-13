@@ -53,8 +53,7 @@
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
       background: rgba(19, 18, 29, 0.94); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      display: flex; justify-content: center;
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      display: flex; justify-content: center; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     }
     .bottom-nav-inner { display: flex; width: 100%; max-width: 640px; gap: 6px; }
     .nav-btn {
@@ -118,7 +117,7 @@
       cursor: pointer; white-space: nowrap; transition: 0.15s;
     }
     .subj-tab .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-    .subj-tab .val { color: var(--text); background: rgba(255, 255, 255, 0.08); padding: 1px 6px; border-radius: 6px; font-size: 0.76rem; }
+    .subj-tab .val { color: var(--text); background: rgba(255,255,255,0.08); padding: 1px 6px; border-radius: 6px; font-size: 0.76rem; }
     .subj-tab.active { color: #fff; }
 
     /* Кольцо */
@@ -498,11 +497,6 @@
         <label class="field-lbl">Поиск</label>
         <input type="text" id="uniSearch" placeholder="Вуз, аббревиатура (ПГУПС, КФУ) или специальность..." />
       </div>
-      <div class="seg-tabs" style="margin-bottom: 8px;">
-        <button class="seg-tab active" id="feeAll" onclick="setFeeFilter('all')">Всё</button>
-        <button class="seg-tab" id="feeBudget" onclick="setFeeFilter('budget')">Бюджет</button>
-        <button class="seg-tab" id="feePaid" onclick="setFeeFilter('paid')">Платное</button>
-      </div>
       <div class="row-flex">
         <button class="chip-btn on" id="btnOnlyMatch">✓ Мои предметы</button>
         <button class="chip-btn" id="btnSortPass">↓ Куда прохожу</button>
@@ -525,7 +519,7 @@
     </div>
   </div>
 
-  <!-- ЭКРАН 3: ПРОБНИКИ -->
+  <!-- ЭКРАН 3: ПРОБНИКИ И ТАЙМЕР -->
   <div class="screen" id="screenMocks">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -597,77 +591,44 @@
 
   <script>
     const SUBJECTS = {
-      rus: {
-        name: 'Русский язык', short: 'Рус', color: '#a855f7', max: 50, min: 40,
-        date: '2027-06-04', dateLbl: '4 июня',
+      rus:  { name: 'Русский язык', short: 'Рус', color: '#a855f7', max: 50, min: 40, date: '2027-06-04', dateLbl: '4 июня',
         tasks: [1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,22],
         taskLabels: { 27: '№27 • Сочинение' },
-        scale: [0,3,5,8,10,12,15,17,20,22,24,27,29,32,34,36,37,39,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73,75,78,81,83,86,89,91,94,97,100]
-      },
-      math: {
-        name: 'Математика', short: 'Мат', color: '#3b82f6', max: 32, min: 40,
-        date: '2027-06-07', dateLbl: '7 июня',
+        scale: [0,3,5,8,10,12,15,17,20,22,24,27,29,32,34,36,37,39,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73,75,78,81,83,86,89,91,94,97,100] },
+      math: { name: 'Математика', short: 'Мат', color: '#3b82f6', max: 32, min: 40, date: '2027-06-07', dateLbl: '7 июня',
         tasks: [1,1,1,1,1,1,1,1,1,1,1,1,2,3,2,2,3,4,4],
-        scale: [0,6,11,17,22,27,34,40,46,52,58,64,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100,100,100]
-      },
-      inf: {
-        name: 'Информатика', short: 'Инф', color: '#10b981', max: 29, min: 46,
-        date: '2027-06-18', dateLbl: '18 июня',
+        scale: [0,6,11,17,22,27,34,40,46,52,58,64,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100,100,100] },
+      inf:  { name: 'Информатика', short: 'Инф', color: '#10b981', max: 29, min: 46, date: '2027-06-18', dateLbl: '18 июня',
         tasks: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2],
-        scale: [0,7,14,20,27,34,40,43,46,48,51,54,56,59,62,64,67,70,72,75,78,80,83,85,88,90,93,95,98,100]
-      },
-      phys: {
-        name: 'Физика', short: 'Физ', color: '#06b6d4', max: 45, min: 41,
-        date: '2027-06-10', dateLbl: '10 июня',
+        scale: [0,7,14,20,27,34,40,43,46,48,51,54,56,59,62,64,67,70,72,75,78,80,83,85,88,90,93,95,98,100] },
+      phys: { name: 'Физика', short: 'Физ', color: '#06b6d4', max: 45, min: 41, date: '2027-06-10', dateLbl: '10 июня',
         tasks: [1,1,1,1,2,2,1,1,2,2,1,1,1,2,2,1,2,2,1,1,3,2,2,3,3,4],
-        scale: [0,4,8,12,16,20,24,28,32,36,39,41,42,44,45,47,49,51,53,55,57,59,61,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100]
-      },
-      chem: {
-        name: 'Химия', short: 'Хим', color: '#f43f5e', max: 56, min: 40,
-        date: '2027-06-01', dateLbl: '1 июня',
+        scale: [0,4,8,12,16,20,24,28,32,36,39,41,42,44,45,47,49,51,53,55,57,59,61,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100] },
+      chem: { name: 'Химия', short: 'Хим', color: '#f43f5e', max: 56, min: 40, date: '2027-06-01', dateLbl: '1 июня',
         tasks: [1,1,1,1,1,2,2,2,1,1,1,1,1,2,2,1,1,1,1,1,1,2,2,2,1,1,1,1,2,2,4,5,3,4],
         taskLabels: { 32: '№32 • Органич. цепочка' },
-        scale: [0,4,8,11,15,19,23,27,31,34,36,38,39,40,42,43,44,46,47,49,50,51,53,54,56,57,58,60,61,62,64,65,66,68,69,70,71,73,74,75,77,78,79,80,82,84,86,88,90,91,93,95,97,99,100,100,100]
-      },
-      bio: {
-        name: 'Биология', short: 'Био', color: '#22c55e', max: 57, min: 40,
-        date: '2027-06-15', dateLbl: '15 июня',
+        scale: [0,4,8,11,15,19,23,27,31,34,36,38,39,40,42,43,44,46,47,49,50,51,53,54,56,57,58,60,61,62,64,65,66,68,69,70,71,73,74,75,77,78,79,80,82,84,86,88,90,91,93,95,97,99,100,100,100] },
+      bio:  { name: 'Биология', short: 'Био', color: '#22c55e', max: 57, min: 40, date: '2027-06-15', dateLbl: '15 июня',
         tasks: [1,2,1,1,1,2,2,2,1,2,2,2,1,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3],
-        scale: [0,3,6,9,11,14,17,20,23,26,29,31,33,34,36,38,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73,75,77,79,80,82,84,86,88,90,91,93,95,96,98,99,100,100,100,100]
-      },
-      soc: {
-        name: 'Обществознание', short: 'Общ', color: '#f59e0b', max: 58, min: 45,
-        date: '2027-06-10', dateLbl: '10 июня',
+        scale: [0,3,6,9,11,14,17,20,23,26,29,31,33,34,36,38,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73,75,77,79,80,82,84,86,88,90,91,93,95,96,98,99,100,100,100,100] },
+      soc:  { name: 'Обществознание', short: 'Общ', color: '#f59e0b', max: 58, min: 45, date: '2027-06-10', dateLbl: '10 июня',
         tasks: [1,2,1,2,2,2,2,2,1,2,2,1,2,2,2,2,2,2,3,3,3,4,3,4,6],
         taskLabels: { 25: '№25 • Развёрнутый ответ' },
-        scale: [0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,45,47,48,49,51,52,53,55,56,57,59,60,61,63,64,66,68,70,72,73,75,77,79,81,82,84,86,88,90,92,94,96,98,99,100,100]
-      },
-      hist: {
-        name: 'История', short: 'Ист', color: '#fb923c', max: 42, min: 40,
-        date: '2027-06-01', dateLbl: '1 июня',
+        scale: [0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,45,47,48,49,51,52,53,55,56,57,59,60,61,63,64,66,68,70,72,73,75,77,79,81,82,84,86,88,90,92,94,96,98,99,100,100] },
+      hist: { name: 'История', short: 'Ист', color: '#fb923c', max: 42, min: 40, date: '2027-06-01', dateLbl: '1 июня',
         tasks: [2,1,2,3,2,2,2,1,1,1,1,2,2,2,2,2,3,3,2,3,3],
-        scale: [0,4,8,12,16,20,24,28,32,34,36,38,40,42,44,46,47,49,51,53,55,57,58,60,62,64,66,68,70,72,74,76,78,80,82,84,87,89,91,93,95,97,100]
-      },
-      eng: {
-        name: 'Английский', short: 'Англ', color: '#6366f1', max: 82, min: 40,
-        date: '2027-06-15', dateLbl: '15 июня',
-        tasks: [2,3,1,1,1,1,1,1,1,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,14,1,4,5,10],
+        scale: [0,4,8,12,16,20,24,28,32,34,36,38,40,42,44,46,47,49,51,53,55,57,58,60,62,64,66,68,70,72,74,76,78,80,82,84,87,89,91,93,95,97,100] },
+      eng:  { name: 'Английский', short: 'Англ', color: '#6366f1', max: 82, min: 40, date: '2027-06-15', dateLbl: '15 июня',
+        tasks: [2,3,1,1,1,1,1,1,1,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,14,1,4,5,10],
         taskLabels: { 37: '№37 • Письмо', 38: '№38 • Эссе', 39: 'У1 • Чтение', 40: 'У2 • Вопросы', 41: 'У3 • Интервью', 42: 'У4 • Монолог' },
-        scale: Array.from({ length: 83 }, (_, i) => Math.round((i / 82) * 100))
-      },
-      geo: {
-        name: 'География', short: 'Гео', color: '#14b8a6', max: 38, min: 40,
-        date: '2027-06-15', dateLbl: '15 июня',
+        scale: Array.from({ length: 83 }, (_, i) => Math.round((i / 82) * 100)) },
+      geo:  { name: 'География', short: 'Гео', color: '#14b8a6', max: 38, min: 40, date: '2027-06-15', dateLbl: '15 июня',
         tasks: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2],
-        scale: [0,4,7,11,15,19,22,26,30,34,37,39,40,42,43,45,46,48,50,51,53,55,56,58,60,62,64,66,68,70,73,76,79,82,86,90,94,97,100]
-      },
-      lit: {
-        name: 'Литература', short: 'Лит', color: '#ec4899', max: 48, min: 40,
-        date: '2027-06-01', dateLbl: '1 июня',
+        scale: [0,4,7,11,15,19,22,26,30,34,37,39,40,42,43,45,46,48,50,51,53,55,56,58,60,62,64,66,68,70,73,76,79,82,86,90,94,97,100] },
+      lit:  { name: 'Литература', short: 'Лит', color: '#ec4899', max: 48, min: 40, date: '2027-06-01', dateLbl: '1 июня',
         tasks: [1,1,1,4,8,1,1,1,4,8,18],
         taskLabels: { 5: '№5 • Сопоставление', 10: '№10 • Сопоставление', 11: '№11 • Сочинение' },
-        scale: [0,3,6,9,11,14,17,20,23,26,29,32,34,36,38,40,42,43,45,47,48,50,52,53,55,57,58,60,62,63,65,67,68,70,72,74,76,78,80,82,84,87,89,91,94,96,98,100]
-      }
+        scale: [0,3,6,9,11,14,17,20,23,26,29,32,34,36,38,40,42,43,45,47,48,50,52,53,55,57,58,60,62,63,65,67,68,70,72,74,76,78,80,82,84,87,89,91,94,96,98,100] }
     };
 
     const ID_ITEMS = [
@@ -721,20 +682,7 @@
     }
 
     function loadSavedState() {
-      const def = {
-        selected: ['rus', 'math', 'inf'],
-        primary: { rus: 43, math: 17, inf: 29 },
-        tasks: {},
-        ids: [],
-        idPts: 0,
-        cities: ['kzn'],
-        screen: 'Calc',
-        favs: [],
-        favPriorities: {},
-        customUnis: [],
-        fullMocks: [],
-        singleMocks: []
-      };
+      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, tasks: {}, ids: [], idPts: 0, cities: ['kzn'], screen: 'Calc', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
       try {
         const raw = localStorage.getItem('egeStateV2');
         if (!raw) return def;
@@ -746,9 +694,7 @@
         if (!Array.isArray(st.cities) || !st.cities.length) {
           st.cities = st.city ? [st.city] : ['kzn'];
         }
-        ['ids', 'favs', 'customUnis', 'fullMocks', 'singleMocks'].forEach(k => {
-          if (!Array.isArray(st[k])) st[k] = [];
-        });
+        ['ids', 'favs', 'customUnis', 'fullMocks', 'singleMocks'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
         if (!st.favPriorities || typeof st.favPriorities !== 'object') st.favPriorities = {};
         if (typeof st.idPts !== 'number') st.idPts = 0;
         if (!['Calc', 'Unis', 'Mocks'].includes(st.screen)) st.screen = 'Calc';
@@ -765,7 +711,6 @@
     let onlyFav = false;
     let allRussia = false;
     let allRussiaLoading = false;
-    let feeFilter = 'all';
     let uniLimit = 60;
     let citiesList = [];
     let lastShareBlob = null;
@@ -783,38 +728,27 @@
       if (!skipScroll) window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    function saveState() {
-      try { localStorage.setItem('egeStateV2', JSON.stringify(state)); } catch (e) {}
-    }
-
+    function saveState() { try { localStorage.setItem('egeStateV2', JSON.stringify(state)); } catch (e) {} }
     function getSec(k) {
       if (!SUBJECTS[k]) return 0;
       const p = Math.min(SUBJECTS[k].max, Math.max(0, Number(state.primary[k] || 0)));
       return SUBJECTS[k].scale[p] ?? 0;
     }
-
     function getIdPts() { return Math.min(10, Math.max(0, Number(state.idPts || 0))); }
     function getTotalUserScore() { return state.selected.reduce((a, k) => a + getSec(k), 0) + getIdPts(); }
-
     function cleanTitle(str) {
       let s = String(str || '').replace(/[⭐★☆]/g, '').replace(/\s+/g, ' ').trim();
       if (s.endsWith('(')) s = s.slice(0, -1).trim();
       return s;
     }
-
-    function escAttr(str) {
-      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-    }
-
+    function escAttr(str) { return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
     function clampInput100(el) {
       if (el.value !== '') {
         let v = parseInt(el.value, 10);
         el.value = isNaN(v) || v < 0 ? 0 : (v > 100 ? 100 : v);
       }
     }
-
     function toggleCard(el) { el.parentElement.classList.toggle('collapsed'); }
-
     function togglePicker() {
       const w = document.getElementById('pickerWrap');
       w.classList.toggle('hidden');
@@ -822,15 +756,7 @@
       document.getElementById('pickBtnText').textContent = `Предметы (${cnt}) ${w.classList.contains('hidden') ? '⌄' : '⌃'}`;
     }
 
-    function setFeeFilter(val) {
-      feeFilter = val;
-      ['feeAll', 'feeBudget', 'feePaid'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle('active', id === 'fee' + val.charAt(0).toUpperCase() + val.slice(1));
-      });
-      renderUnis(false);
-    }
-
+    /* Карточка «Поделиться результатом» */
     function drawRoundRect(ctx, x, y, w, h, r) {
       ctx.beginPath();
       ctx.moveTo(x + r, y);
@@ -853,6 +779,7 @@
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
+      // Фон
       const bgGrad = ctx.createRadialGradient(W * 0.5, 0, 40, W * 0.5, H * 0.35, W);
       bgGrad.addColorStop(0, '#2a1647');
       bgGrad.addColorStop(0.55, '#110f1a');
@@ -860,6 +787,7 @@
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
+      // Шапка
       ctx.fillStyle = '#c084fc';
       ctx.font = '700 30px system-ui, -apple-system, sans-serif';
       ctx.fillText('ЕГЭ КАЛЬКУЛЯТОР 2026–2027', 72, 92);
@@ -871,6 +799,7 @@
       ctx.fillText(todayStr, W - 72, 92);
       ctx.textAlign = 'left';
 
+      // Главный блок суммы
       const total = getTotalUserScore();
       const maxTotal = subjs.length * 100;
       const idPts = getIdPts();
@@ -906,6 +835,7 @@
         ctx.fillText(tagTxt, W - 104 - tw + 19, 293);
       }
 
+      // Предметы
       let y = 398;
       subjs.forEach(k => {
         const s = SUBJECTS[k];
@@ -918,15 +848,18 @@
         ctx.lineWidth = 2;
         ctx.stroke();
 
+        // Цветная точка
         ctx.beginPath();
         ctx.arc(102, y + 44, 10, 0, Math.PI * 2);
         ctx.fillStyle = s.color;
         ctx.fill();
 
+        // Название
         ctx.fillStyle = '#f8fafc';
         ctx.font = '700 32px system-ui, -apple-system, sans-serif';
         ctx.fillText(s.name, 130, y + 54);
 
+        // Прогресс-бар
         const barX = 480, barW = 360, barY = y + 36, barH = 16;
         drawRoundRect(ctx, barX, barY, barW, barH, 8);
         ctx.fillStyle = '#252236';
@@ -937,6 +870,7 @@
           ctx.fill();
         }
 
+        // Балл
         ctx.fillStyle = '#f8fafc';
         ctx.font = '800 36px system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'right';
@@ -946,6 +880,7 @@
         y += 108;
       });
 
+      // Блок пробников
       if (hasMocks) {
         y += 16;
         drawRoundRect(ctx, 60, y, W - 120, 210, 28);
@@ -971,6 +906,7 @@
           ctx.font = '700 32px system-ui, -apple-system, sans-serif';
           ctx.fillText(`${diffStr} б. с первого пробника`, 96, y + 162);
 
+          // Мини-график справа
           const gx = 590, gy = y + 44, gw = 380, gh = 122;
           const maxV = Math.max(maxTotal, ...mocks.map(m => m.sum), 300);
           ctx.strokeStyle = '#a855f7';
@@ -981,8 +917,7 @@
           mocks.forEach((m, i) => {
             const px = gx + (i / (mocks.length - 1)) * gw;
             const py = gy + gh - (m.sum / maxV) * gh;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           });
           ctx.stroke();
 
@@ -999,6 +934,7 @@
         }
       }
 
+      // Футер
       ctx.fillStyle = '#6b6785';
       ctx.font = '600 24px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
@@ -1078,6 +1014,7 @@
       setTimeout(() => { btn.textContent = '📋 Копировать текст'; }, 1800);
     }
 
+    /* Разбалловка по заданиям */
     function getTaskScores(k) {
       const s = SUBJECTS[k];
       if (!s || !s.tasks) return [];
@@ -1289,7 +1226,6 @@
       renderMockInputs();
       renderScale();
     }
-
     function stepPrimary(delta) {
       const max = SUBJECTS[activeSubj].max;
       onSliderInput(Math.min(max, Math.max(0, (state.primary[activeSubj] ?? 0) + delta)));
@@ -1304,16 +1240,14 @@
         `<button class="id-btn ${state.ids.includes(item.id) ? 'active' : ''}" onclick="toggleId('${item.id}')">${item.label} (+${item.pts})</button>`
       ).join('');
     }
-
     function setIdPts(val) {
       state.idPts = Math.min(10, Math.max(0, parseInt(val, 10) || 0));
       saveState();
       renderIds();
       renderTopCard();
+      renderUnis(true);
     }
-
     function stepId(delta) { setIdPts(getIdPts() + delta); }
-
     function toggleId(id) {
       if (state.ids.includes(id)) state.ids = state.ids.filter(x => x !== id);
       else {
@@ -1357,9 +1291,7 @@
         saveState();
         renderCityChips();
         await loadSelectedCities();
-      } catch (e) {
-        document.getElementById('uniCountInfo').textContent = 'Не удалось загрузить города';
-      }
+      } catch (e) { document.getElementById('uniCountInfo').textContent = 'Не удалось загрузить города'; }
     }
 
     function renderCityChips() {
@@ -1470,15 +1402,10 @@
     }
 
     function hasRequiredSubjects(subjList) {
-      return subjList.every(item =>
-        Array.isArray(item) ? item.some(k => state.selected.includes(k)) : state.selected.includes(item)
-      );
+      return subjList.every(item => Array.isArray(item) ? item.some(k => state.selected.includes(k)) : state.selected.includes(item));
     }
-
     function formatSubjTags(subjList) {
-      return subjList.map(it =>
-        Array.isArray(it) ? it.map(k => SUBJECTS[k]?.short || k).join('/') : (SUBJECTS[it]?.short || it)
-      ).join(' + ');
+      return subjList.map(it => Array.isArray(it) ? it.map(k => SUBJECTS[k]?.short || k).join('/') : (SUBJECTS[it]?.short || it)).join(' + ');
     }
 
     function getPassRank(item, myScore) {
@@ -1580,8 +1507,6 @@
         if (onlyFav && !state.favs.includes(key)) return false;
         if (q.trim() && !matchesUniQuery(item, q)) return false;
         if (onlyMatch && !isCustom && !hasRequiredSubjects(item.s)) return false;
-        if (feeFilter === 'budget' && !bVal) return false;
-        if (feeFilter === 'paid' && !cVal) return false;
         return true;
       });
 
@@ -1604,14 +1529,12 @@
         filtered.sort((a, b) => (Number(b.b || b.c || 0)) - (Number(a.b || a.c || 0)));
       }
 
-      const feeLabel = feeFilter === 'budget' ? ' (бюджет)' : feeFilter === 'paid' ? ' (платное)' : '';
-      document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length}${feeLabel} • Твой балл: ${myScore}`;
+      document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length} • Твой балл: ${myScore}`;
       const listEl = document.getElementById('uniList');
       if (!filtered.length) {
-        const hint = feeFilter !== 'all' ? ' Попробуй переключить фильтр на «Всё».' : '';
         listEl.innerHTML = onlyFav
-          ? `<div class="status-msg">В выбранных городах избранных направлений нет. Добавь звёздочкой ★ или нажми «🌍 Вся РФ».${hint}</div>`
-          : `<div class="status-msg">Ничего не найдено. Попробуй выключить «Мои предметы» или изменить запрос.${hint}</div>`;
+          ? '<div class="status-msg">В выбранных городах избранных направлений нет. Добавь звёздочкой ★ или нажми «🌍 Вся РФ».</div>'
+          : '<div class="status-msg">Ничего не найдено. Попробуй выключить «Мои предметы» или изменить запрос.</div>';
         return;
       }
 
@@ -1666,8 +1589,7 @@
       } else {
         state.favs = [...state.favs, key];
       }
-      saveState();
-      renderUnis(false);
+      saveState(); renderUnis(false);
     }
 
     function saveCustomUni() {
@@ -1706,9 +1628,7 @@
             (show ? `<text x="${c.x}" y="${c.y - 7}" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="700">${c.val}</text>
                      <text x="${c.x}" y="${140 - 5}" text-anchor="middle" fill="#8e8aa8" font-size="8.5">${c.d}</text>` : '');
         }).join('');
-      } else {
-        html += `<text x="${padL + w / 2}" y="${padT + h / 2}" text-anchor="middle" fill="#8e8aa8" font-size="11">${emptyText}</text>`;
-      }
+      } else html += `<text x="${padL + w / 2}" y="${padT + h / 2}" text-anchor="middle" fill="#8e8aa8" font-size="11">${emptyText}</text>`;
       svgEl.innerHTML = html;
     }
 
@@ -1721,44 +1641,24 @@
       ).join('');
       updateMockPreview();
     }
-
     function updateMockPreview() {
       let sum = 0;
       document.querySelectorAll('.mock-subj-inp').forEach(inp => sum += Math.min(100, Math.max(0, parseInt(inp.value, 10) || 0)));
       document.getElementById('mockPreviewSum').textContent = sum;
     }
-
     function addFullMock() {
       const scores = {}; let sum = 0;
       document.querySelectorAll('.mock-subj-inp').forEach(inp => {
         const v = Math.min(100, Math.max(0, parseInt(inp.value, 10) || 0));
         scores[inp.dataset.subj] = v; sum += v;
       });
-      state.fullMocks.push({
-        id: Date.now(),
-        d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }),
-        scores,
-        sum
-      });
-      saveState();
-      renderFullMocks();
+      state.fullMocks.push({ id: Date.now(), d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }), scores, sum });
+      saveState(); renderFullMocks();
     }
-
-    function delFullMock(id) {
-      state.fullMocks = state.fullMocks.filter(m => m.id !== id);
-      saveState();
-      renderFullMocks();
-    }
-
+    function delFullMock(id) { state.fullMocks = state.fullMocks.filter(m => m.id !== id); saveState(); renderFullMocks(); }
     function renderFullMocks() {
       const list = state.fullMocks;
-      drawChart(
-        document.getElementById('mockChart'),
-        list.map(m => ({ val: m.sum, d: m.d })),
-        Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300),
-        '#a855f7',
-        'Запиши от 2 пробников для графика'
-      );
+      drawChart(document.getElementById('mockChart'), list.map(m => ({ val: m.sum, d: m.d })), Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300), '#a855f7', 'Запиши от 2 пробников для графика');
       document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 ? m.sum - list[i - 1].sum : 0;
@@ -1780,50 +1680,24 @@
       dd.classList.remove('hidden');
     }
 
-    function selectSingleMockSubj(k) {
-      singleMockSubjKey = k;
-      document.getElementById('singleMockSubjInput').value = SUBJECTS[k].name;
-      document.getElementById('singleMockSubjDropdown').classList.add('hidden');
-      renderSingleMocks();
-    }
-
+    function selectSingleMockSubj(k) { singleMockSubjKey = k; document.getElementById('singleMockSubjInput').value = SUBJECTS[k].name; document.getElementById('singleMockSubjDropdown').classList.add('hidden'); renderSingleMocks(); }
     const singleMockInp = document.getElementById('singleMockSubjInput');
     singleMockInp.addEventListener('focus', () => renderSubjDropdown('singleMockSubjDropdown', singleMockSubjKey, 'selectSingleMockSubj'));
     singleMockInp.addEventListener('input', e => renderSubjDropdown('singleMockSubjDropdown', singleMockSubjKey, 'selectSingleMockSubj', e.target.value));
 
     function addSingleMock() {
-      const inp = document.getElementById('singleMockScore');
-      const v = parseInt(inp.value, 10);
+      const inp = document.getElementById('singleMockScore'); const v = parseInt(inp.value, 10);
       if (isNaN(v)) return;
-      state.singleMocks.push({
-        id: Date.now(),
-        s: singleMockSubjKey,
-        v: Math.min(100, Math.max(0, v)),
-        d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })
-      });
-      inp.value = '';
-      saveState();
-      renderSingleMocks();
+      state.singleMocks.push({ id: Date.now(), s: singleMockSubjKey, v: Math.min(100, Math.max(0, v)), d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) });
+      inp.value = ''; saveState(); renderSingleMocks();
     }
-
-    function delSingleMock(id) {
-      state.singleMocks = state.singleMocks.filter(m => m.id !== id);
-      saveState();
-      renderSingleMocks();
-    }
-
+    function delSingleMock(id) { state.singleMocks = state.singleMocks.filter(m => m.id !== id); saveState(); renderSingleMocks(); }
     function renderSingleMocks() {
       if (!SUBJECTS[singleMockSubjKey]) singleMockSubjKey = activeSubj || 'rus';
       if (document.activeElement !== singleMockInp) singleMockInp.value = SUBJECTS[singleMockSubjKey].name;
       const sObj = SUBJECTS[singleMockSubjKey];
       const list = state.singleMocks.filter(m => m.s === singleMockSubjKey);
-      drawChart(
-        document.getElementById('singleMockChart'),
-        list.map(m => ({ val: m.v, d: m.d })),
-        100,
-        sObj.color,
-        `Запиши от 2 пробников (${sObj.short})`
-      );
+      drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, sObj.color, `Запиши от 2 пробников (${sObj.short})`);
       document.getElementById('singleMockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 ? m.v - list[i - 1].v : 0;
@@ -1832,13 +1706,7 @@
       }).join('') || '<div class="muted">Пока нет записей</div>';
     }
 
-    function selectScaleSubj(k) {
-      scaleSubjKey = k;
-      document.getElementById('scaleSubjInput').value = SUBJECTS[k].name;
-      document.getElementById('scaleSubjDropdown').classList.add('hidden');
-      renderScale();
-    }
-
+    function selectScaleSubj(k) { scaleSubjKey = k; document.getElementById('scaleSubjInput').value = SUBJECTS[k].name; document.getElementById('scaleSubjDropdown').classList.add('hidden'); renderScale(); }
     const scaleInp = document.getElementById('scaleSubjInput');
     scaleInp.addEventListener('focus', () => renderSubjDropdown('scaleSubjDropdown', scaleSubjKey, 'selectScaleSubj'));
     scaleInp.addEventListener('input', e => renderSubjDropdown('scaleSubjDropdown', scaleSubjKey, 'selectScaleSubj', e.target.value));
@@ -1859,15 +1727,8 @@
     });
 
     function renderAll() {
-      renderTopCard();
-      renderRingCard();
-      renderIds();
-      renderTimers();
-      renderUnis(true);
-      renderMockInputs();
-      renderFullMocks();
-      renderSingleMocks();
-      renderScale();
+      renderTopCard(); renderRingCard(); renderIds(); renderTimers();
+      renderUnis(true); renderMockInputs(); renderFullMocks(); renderSingleMocks(); renderScale();
     }
 
     document.getElementById('uniSearch').addEventListener('input', () => renderUnis(true));
