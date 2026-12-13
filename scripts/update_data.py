@@ -2,15 +2,22 @@ import json
 import os
 import re
 import time
+import threading
+from urllib.parse import quote_plus
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.postupashkin.ru"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.7)"}
+VUZOPEDIA_URL = "https://vuzopedia.ru"
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+    "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8",
+}
 DATA_DIR = "data"
-MAX_WORKERS = 10
+MAX_WORKERS = 8
 
 IGNORE_SLUGS = {
     "city", "spec", "specialties", "professions", "colleges",
@@ -19,6 +26,13 @@ IGNORE_SLUGS = {
 
 PAID_KEYWORDS = ("платн", "договор", "коммерц", "контракт")
 SKIP_QUOTA_KEYWORDS = ("целев", "квот", "особ", "отдельн", "бви")
+
+# Предохранитель и кэш для второго источника (Вузопедия)
+vp_lock = threading.Lock()
+vp_fail_streak = 0
+vp_disabled = False
+vp_uni_cache: dict[str, dict[str, int]] = {}
+vp_enriched_total = 0
 
 
 def clean_text(text: str) -> str:
@@ -48,6 +62,98 @@ def guess_subjects(code: str) -> list:
     if prefix == "45":
         return ["rus", "eng", ["hist", "soc", "lit"]]
     return ["rus", "math", ["inf", "phys", "soc"]]
+
+
+def vp_mark_fail() -> None:
+    global vp_fail_streak, vp_disabled
+    with vp_lock:
+        vp_fail_streak += 1
+        if vp_fail_streak >= 3 and not vp_disabled:
+            vp_disabled = True
+            print("[VUZOPEDIA] Защита от ботов (403/429) — второй источник отключён, продолжаем без него.")
+
+
+def vp_mark_ok() -> None:
+    global vp_fail_streak
+    with vp_lock:
+        vp_fail_streak = 0
+
+
+def fetch_vuzopedia_paid(session: requests.Session, uni_name: str) -> dict[str, int]:
+    """Возвращает словарь {код_специальности: проходной_балл_на_платное} с vuzopedia.ru."""
+    global vp_disabled
+    if vp_disabled:
+        return {}
+
+    cache_key = uni_name.lower().strip()
+    with vp_lock:
+        if cache_key in vp_uni_cache:
+            return vp_uni_cache[cache_key]
+
+    paid_map: dict[str, int] = {}
+    try:
+        # 1. Ищем страницу вуза по названию
+        q = quote_plus(uni_name[:60])
+        r = session.get(f"{VUZOPEDIA_URL}/search?q={q}", timeout=10)
+        if r.status_code in (403, 429, 503):
+            vp_mark_fail()
+            return {}
+        if r.status_code != 200:
+            return {}
+        vp_mark_ok()
+
+        soup = BeautifulSoup(r.text, "html.parser")
+        vuz_href = None
+        for a in soup.find_all("a", href=True):
+            m = re.match(r"^(/vuz/\d+)/?$", a["href"].strip())
+            if m:
+                vuz_href = m.group(1)
+                break
+
+        if not vuz_href:
+            with vp_lock:
+                vp_uni_cache[cache_key] = {}
+            return {}
+
+        # 2. Загружаем страницу специальностей вуза
+        time.sleep(0.25)
+        r2 = session.get(f"{VUZOPEDIA_URL}{vuz_href}/spec", timeout=10)
+        if r2.status_code in (403, 429, 503):
+            vp_mark_fail()
+            return {}
+        if r2.status_code != 200:
+            return {}
+        vp_mark_ok()
+
+        soup2 = BeautifulSoup(r2.text, "html.parser")
+        # Ищем блоки направлений, где есть код XX.XX.XX и упоминание «платн»
+        for block in soup2.find_all(["div", "tr", "li"]):
+            txt = clean_text(block.get_text(" ", strip=True))
+            if len(txt) < 25 or len(txt) > 900:
+                continue
+            code_m = re.search(r"\b(\d{2}\.\d{2}\.\d{2})\b", txt)
+            if not code_m:
+                continue
+            code = code_m.group(1)
+
+            # Ищем балл рядом со словом «платн» (например: «Платно от 142» или «142 балла платно»)
+            m_paid = re.search(
+                r"(?:платн\w*[^\d]{0,25}(\d{3})|(\d{3})\s*(?:б\.|балл\w*)?\s*[^\d]{0,15}платн)",
+                txt,
+                re.IGNORECASE,
+            )
+            if not m_paid:
+                continue
+            score = int(m_paid.group(1) or m_paid.group(2))
+            if 115 <= score <= 400:
+                if code not in paid_map or score < paid_map[code]:
+                    paid_map[code] = score
+    except Exception:
+        pass
+
+    with vp_lock:
+        vp_uni_cache[cache_key] = paid_map
+    return paid_map
 
 
 def fetch_cities(session: requests.Session) -> list[tuple[str, str]]:
@@ -123,15 +229,18 @@ def fetch_city_unis(session: requests.Session, city_slug: str) -> list[tuple[str
 
 
 def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> list[dict]:
+    global vp_enriched_total
     url = f"{BASE_URL}/catalog/{uni_slug}/priem-2026/prikazy"
     entries: dict[tuple[str, str], dict] = {}
+    codes_by_key: dict[tuple[str, str], str] = {}
+    uni_name = fallback_name
+
     try:
         resp = session.get(url, timeout=15)
         if resp.status_code != 200:
             return []
 
         soup = BeautifulSoup(resp.text, "html.parser")
-        uni_name = fallback_name
         title_tag = soup.find("title")
         if title_tag:
             tm = re.search(r"Проходные баллы\s+(.+?)\s+2026", title_tag.get_text(" ", strip=True))
@@ -178,6 +287,7 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
                     "c": None,
                     "l": uni_slug,
                 }
+                codes_by_key[key] = code
 
             if is_paid:
                 if entries[key]["c"] is None or score < entries[key]["c"]:
@@ -187,6 +297,21 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
                     entries[key]["b"] = score
     except Exception:
         pass
+
+    # Аккуратная догрузка платки с Вузопедии для направлений, где её нет
+    if entries and not vp_disabled and any(v["c"] is None for v in entries.values()):
+        vp_paid = fetch_vuzopedia_paid(session, uni_name)
+        if vp_paid:
+            added = 0
+            for key, v in entries.items():
+                if v["c"] is None:
+                    code = codes_by_key.get(key)
+                    if code and code in vp_paid:
+                        v["c"] = vp_paid[code]
+                        added += 1
+            if added:
+                with vp_lock:
+                    vp_enriched_total += added
 
     # Финальная проверка: платка не может быть выше или равна бюджету
     for v in entries.values():
@@ -270,7 +395,7 @@ def main() -> None:
         }
         with open(os.path.join(DATA_DIR, "cities.json"), "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
-        print(f"Готово! Собрано городов: {len(cities_index)} ({payload['updated']})")
+        print(f"Готово! Собрано городов: {len(cities_index)} ({payload['updated']}), догружено платки: {vp_enriched_total}")
     else:
         print("Программы не найдены, cities.json не перезаписан.")
 
