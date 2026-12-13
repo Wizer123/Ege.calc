@@ -18,7 +18,6 @@ IGNORE_SLUGS = {
 }
 
 SKIP_KEYWORDS = (
-    "платн", "договор", "коммерц", "контракт",
     "целев", "квот", "особ", "отдельн", "бви",
 )
 
@@ -146,7 +145,11 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
 
         for tr in table.find_all("tr")[1:]:
             tds = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
-            if len(tds) < 6 or "Очная" not in tds[1]:
+            if len(tds) < 6:
+                continue
+
+            form = tds[1].lower()
+            if "очная" not in form:
                 continue
 
             score_str = tds[-1].strip()
@@ -169,20 +172,32 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
             prog = f"{title} ({code})"
             key = (uni_name, prog)
 
+            is_paid = any(w in form for w in ("платн", "договор", "коммерц", "контракт"))
+
             if key not in entries:
                 entries[key] = {
                     "u": uni_name,
                     "p": prog,
                     "s": guess_subjects(code),
-                    "b": score,
+                    "b": None,
+                    "c": None,
                     "l": uni_slug,
                 }
-            elif score < entries[key]["b"]:
-                entries[key]["b"] = score
+
+            if is_paid:
+                if entries[key]["c"] is None or score < entries[key]["c"]:
+                    entries[key]["c"] = score
+            else:
+                if entries[key]["b"] is None or score < entries[key]["b"]:
+                    entries[key]["b"] = score
     except Exception:
         pass
 
-    return list(entries.values())
+    result = []
+    for v in entries.values():
+        if v["b"] is not None or v["c"] is not None:
+            result.append(v)
+    return result
 
 
 def process_city(city_slug: str, city_name: str) -> tuple[str, str, list[dict]]:
@@ -233,7 +248,14 @@ def main() -> None:
             city_path = os.path.join(DATA_DIR, f"{city_slug}.json")
 
             if programs:
-                programs.sort(key=lambda x: x["b"], reverse=True)
+                def sort_key(x):
+                    b = x.get("b")
+                    c = x.get("c")
+                    if b is not None:
+                        return (0, -b)
+                    return (1, -(c or 0))
+
+                programs.sort(key=sort_key)
                 with open(city_path, "w", encoding="utf-8") as f:
                     json.dump(programs, f, ensure_ascii=False, separators=(",", ":"))
                 final_count = len(programs)
