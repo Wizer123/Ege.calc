@@ -1,15 +1,15 @@
 {
-  "updated": "12.12.2026",
+  "updated": "13.12.2026",
   "cities": [
     {
       "id": "moskva",
       "name": "Москва",
-      "count": 987
+      "count": 980
     },
     {
       "id": "sankt-peterburg",
       "name": "Санкт-Петербург",
-      "count": 570
+      "count": 562
     },
     {
       "id": "kazan",
@@ -69,7 +69,7 @@
     {
       "id": "vladivostok",
       "name": "Владивосток",
-      "count": 155
+      "count": 154
     },
     {
       "id": "chelyabinsk",
@@ -79,22 +79,22 @@
     {
       "id": "krasnodar",
       "name": "Краснодар",
-      "count": 145
+      "count": 141
     },
     {
       "id": "volgograd",
       "name": "Волгоград",
-      "count": 139
-    },
-    {
-      "id": "omsk",
-      "name": "Омск",
-      "count": 131
+      "count": 138
     },
     {
       "id": "barnaul",
       "name": "Барнаул",
       "count": 125
+    },
+    {
+      "id": "omsk",
+      "name": "Омск",
+      "count": 124
     },
     {
       "id": "irkutsk",
@@ -104,7 +104,7 @@
     {
       "id": "krasnoyarsk",
       "name": "Красноярск",
-      "count": 116
+      "count": 115
     },
     {
       "id": "belgorod",
@@ -122,14 +122,14 @@
       "count": 107
     },
     {
-      "id": "orenburg",
-      "name": "Оренбург",
-      "count": 100
-    },
-    {
       "id": "habarovsk",
       "name": "Хабаровск",
-      "count": 100
+      "count": 98
+    },
+    {
+      "id": "orenburg",
+      "name": "Оренбург",
+      "count": 97
     },
     {
       "id": "izhevsk",
@@ -137,18 +137,18 @@
       "count": 93
     },
     {
+      "id": "stavropol",
+      "name": "Ставрополь",
+      "count": 92
+    },
+    {
       "id": "simferopol",
       "name": "Симферополь",
-      "count": 93
+      "count": 92
     },
     {
       "id": "ulan-ude",
       "name": "Улан-Удэ",
-      "count": 93
-    },
-    {
-      "id": "stavropol",
-      "name": "Ставрополь",
       "count": 92
     },
     {
@@ -172,16 +172,6 @@
       "count": 85
     },
     {
-      "id": "mahachkala",
-      "name": "Махачкала",
-      "count": 83
-    },
-    {
-      "id": "yakutsk",
-      "name": "Якутск",
-      "count": 83
-    },
-    {
       "id": "penza",
       "name": "Пенза",
       "count": 82
@@ -192,14 +182,24 @@
       "count": 81
     },
     {
+      "id": "mahachkala",
+      "name": "Махачкала",
+      "count": 81
+    },
+    {
+      "id": "yakutsk",
+      "name": "Якутск",
+      "count": 81
+    },
+    {
       "id": "astrahan",
       "name": "Астрахань",
-      "count": 79
+      "count": 76
     },
     {
       "id": "ulyanovsk",
       "name": "Ульяновск",
-      "count": 78
+      "count": 76
     },
     {
       "id": "vladikavkaz",
@@ -209,11 +209,6 @@
     {
       "id": "tambov",
       "name": "Тамбов",
-      "count": 74
-    },
-    {
-      "id": "tver",
-      "name": "Тверь",
       "count": 74
     },
     {
@@ -227,14 +222,14 @@
       "count": 74
     },
     {
+      "id": "tver",
+      "name": "Тверь",
+      "count": 73
+    },
+    {
       "id": "yoshkar-ola",
       "name": "Йошкар-Ола",
       "count": 68
-    },
-    {
-      "id": "ryazan",
-      "name": "Рязань",
-      "count": 63
     },
     {
       "id": "kirov",
@@ -245,6 +240,11 @@
       "id": "saransk",
       "name": "Саранск",
       "count": 61
+    },
+    {
+      "id": "ryazan",
+      "name": "Рязань",
+      "count": 60
     },
     {
       "id": "vladimir",
@@ -259,17 +259,12 @@
     {
       "id": "blagoveschensk",
       "name": "Благовещенск",
-      "count": 57
+      "count": 56
     },
     {
       "id": "sevastopol",
       "name": "Севастополь",
       "count": 56
-    },
-    {
-      "id": "nalchik",
-      "name": "Нальчик",
-      "count": 53
     },
     {
       "id": "ivanovo",
@@ -280,6 +275,11 @@
       "id": "bryansk",
       "name": "Брянск",
       "count": 52
+    },
+    {
+      "id": "nalchik",
+      "name": "Нальчик",
+      "count": 51
     },
     {
       "id": "petrozavodsk",
@@ -347,13 +347,13 @@
       "count": 36
     },
     {
-      "id": "chita",
-      "name": "Чита",
-      "count": 35
-    },
-    {
       "id": "syktyvkar",
       "name": "Сыктывкар",
+      "count": 34
+    },
+    {
+      "id": "chita",
+      "name": "Чита",
       "count": 34
     },
     {
@@ -392,11 +392,6 @@
       "count": 26
     },
     {
-      "id": "petropavlovsk-kamchatskiy",
-      "name": "Петропавловск-Камчатский",
-      "count": 26
-    },
-    {
       "id": "pyatigorsk",
       "name": "Пятигорск",
       "count": 26
@@ -405,6 +400,11 @@
       "id": "vologda",
       "name": "Вологда",
       "count": 25
+    },
+    {
+      "id": "petropavlovsk-kamchatskiy",
+      "name": "Петропавловск-Камчатский",
+      "count": 24
     },
     {
       "id": "pskov",
@@ -472,14 +472,14 @@
       "count": 15
     },
     {
-      "id": "tashkent",
-      "name": "Ташкент",
-      "count": 15
-    },
-    {
       "id": "ussuriysk",
       "name": "Уссурийск",
       "count": 15
+    },
+    {
+      "id": "tashkent",
+      "name": "Ташкент",
+      "count": 14
     },
     {
       "id": "derbent",
@@ -537,11 +537,6 @@
       "count": 9
     },
     {
-      "id": "velikie-luki",
-      "name": "Великие Луки",
-      "count": 9
-    },
-    {
       "id": "volgodonsk",
       "name": "Волгодонск",
       "count": 9
@@ -572,11 +567,6 @@
       "count": 8
     },
     {
-      "id": "zernograd",
-      "name": "Зерноград",
-      "count": 8
-    },
-    {
       "id": "murom",
       "name": "Муром",
       "count": 8
@@ -604,6 +594,11 @@
     {
       "id": "biysk",
       "name": "Бийск",
+      "count": 7
+    },
+    {
+      "id": "velikie-luki",
+      "name": "Великие Луки",
       "count": 7
     },
     {
@@ -640,6 +635,11 @@
       "id": "tobolsk",
       "name": "Тобольск",
       "count": 7
+    },
+    {
+      "id": "zernograd",
+      "name": "Зерноград",
+      "count": 6
     },
     {
       "id": "kumertau",
@@ -737,13 +737,13 @@
       "count": 4
     },
     {
-      "id": "lugansk",
-      "name": "Луганск",
+      "id": "lyubercy",
+      "name": "Люберцы",
       "count": 4
     },
     {
-      "id": "lyubercy",
-      "name": "Люберцы",
+      "id": "lugansk",
+      "name": "Луганск",
       "count": 4
     },
     {
