@@ -8,7 +8,7 @@ import requests
 from bs4 import BeautifulSoup
 
 BASE_URL = "https://www.postupashkin.ru"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.6)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.7)"}
 DATA_DIR = "data"
 MAX_WORKERS = 10
 
@@ -16,6 +16,9 @@ IGNORE_SLUGS = {
     "city", "spec", "specialties", "professions", "colleges",
     "regions", "top", "rating", "search", "compare", "priem-2026", "karta",
 }
+
+PAID_KEYWORDS = ("платн", "договор", "коммерц", "контракт")
+SKIP_QUOTA_KEYWORDS = ("целев", "квот", "особ", "отдельн", "бви")
 
 
 def clean_text(text: str) -> str:
@@ -122,7 +125,6 @@ def fetch_city_unis(session: requests.Session, city_slug: str) -> list[tuple[str
 def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> list[dict]:
     url = f"{BASE_URL}/catalog/{uni_slug}/priem-2026/prikazy"
     entries: dict[tuple[str, str], dict] = {}
-    code_to_keys: dict[str, list[tuple[str, str]]] = {}
     try:
         resp = session.get(url, timeout=15)
         if resp.status_code != 200:
@@ -149,7 +151,11 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
             if not score_str.isdigit():
                 continue
             score = int(score_str)
-            if not (90 <= score <= 510):
+            if not (115 <= score <= 510):
+                continue
+
+            row_meta = " ".join(tds[1:-1]).lower()
+            if any(w in row_meta for w in SKIP_QUOTA_KEYWORDS):
                 continue
 
             m = re.match(r"(\d{2}\.\d{2}\.\d{2})\s+([^\n]+)", tds[0])
@@ -161,8 +167,7 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
             prog = f"{title} ({code})"
             key = (uni_name, prog)
 
-            row_meta = " ".join(tds[1:-1]).lower()
-            is_paid = any(w in row_meta for w in ("платн", "договор", "коммерц", "контракт"))
+            is_paid = any(w in row_meta for w in PAID_KEYWORDS)
 
             if key not in entries:
                 entries[key] = {
@@ -173,7 +178,6 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
                     "c": None,
                     "l": uni_slug,
                 }
-                code_to_keys.setdefault(code, []).append(key)
 
             if is_paid:
                 if entries[key]["c"] is None or score < entries[key]["c"]:
@@ -181,38 +185,10 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
             else:
                 if entries[key]["b"] == 0 or score < entries[key]["b"]:
                     entries[key]["b"] = score
-
-        # Добираем баллы на платное со страницы вуза, если их не было в приказах
-        if entries and any(v["c"] is None for v in entries.values()):
-            try:
-                r_main = session.get(f"{BASE_URL}/catalog/{uni_slug}", timeout=12)
-                if r_main.status_code == 200:
-                    msoup = BeautifulSoup(r_main.text, "html.parser")
-                    for block in msoup.find_all(["tr", "div", "li"]):
-                        txt = clean_text(block.get_text(" ", strip=True))
-                        if len(txt) > 350 or not re.search(r"\d{2}\.\d{2}\.\d{2}", txt):
-                            continue
-                        cm = re.search(r"(\d{2}\.\d{2}\.\d{2})", txt)
-                        pm = re.search(
-                            r"(?:платн\w*|контракт\w*|договор\w*)[^\d]{0,25}\b(\d{3})\b(?!\s*(?:000|₽|руб|тыс|мест))",
-                            txt,
-                            re.I,
-                        )
-                        if cm and pm:
-                            c_score = int(pm.group(1))
-                            if 90 <= c_score <= 310:
-                                for k in code_to_keys.get(cm.group(1), []):
-                                    b_val = entries[k]["b"]
-                                    if b_val and c_score >= b_val:
-                                        continue
-                                    if entries[k]["c"] is None or c_score < entries[k]["c"]:
-                                        entries[k]["c"] = c_score
-            except Exception:
-                pass
     except Exception:
         pass
 
-    # Финальная проверка: платка не может быть выше бюджета
+    # Финальная проверка: платка не может быть выше или равна бюджету
     for v in entries.values():
         if v["b"] > 0 and v["c"] is not None and v["c"] >= v["b"]:
             v["c"] = None
