@@ -4,252 +4,247 @@
     {
       "id": "moskva",
       "name": "Москва",
-      "count": 1077
+      "count": 980
     },
     {
       "id": "sankt-peterburg",
       "name": "Санкт-Петербург",
-      "count": 606
+      "count": 562
     },
     {
       "id": "kazan",
       "name": "Казань",
-      "count": 265
+      "count": 256
     },
     {
       "id": "ekaterinburg",
       "name": "Екатеринбург",
-      "count": 245
+      "count": 227
     },
     {
       "id": "rostov-na-donu",
       "name": "Ростов-на-Дону",
-      "count": 234
+      "count": 221
     },
     {
       "id": "novosibirsk",
       "name": "Новосибирск",
-      "count": 205
+      "count": 202
     },
     {
       "id": "nizhniy-novgorod",
       "name": "Нижний Новгород",
-      "count": 200
+      "count": 191
     },
     {
       "id": "voronezh",
       "name": "Воронеж",
-      "count": 198
+      "count": 186
     },
     {
       "id": "ufa",
       "name": "Уфа",
-      "count": 187
-    },
-    {
-      "id": "samara",
-      "name": "Самара",
-      "count": 170
-    },
-    {
-      "id": "chelyabinsk",
-      "name": "Челябинск",
-      "count": 168
+      "count": 176
     },
     {
       "id": "tomsk",
       "name": "Томск",
-      "count": 166
+      "count": 164
+    },
+    {
+      "id": "samara",
+      "name": "Самара",
+      "count": 163
     },
     {
       "id": "perm",
       "name": "Пермь",
-      "count": 163
+      "count": 158
     },
     {
       "id": "saratov",
       "name": "Саратов",
-      "count": 162
+      "count": 157
     },
     {
       "id": "vladivostok",
       "name": "Владивосток",
-      "count": 157
+      "count": 154
     },
     {
-      "id": "volgograd",
-      "name": "Волгоград",
-      "count": 149
+      "id": "chelyabinsk",
+      "name": "Челябинск",
+      "count": 151
     },
     {
       "id": "krasnodar",
       "name": "Краснодар",
-      "count": 146
+      "count": 141
     },
     {
-      "id": "omsk",
-      "name": "Омск",
-      "count": 133
+      "id": "volgograd",
+      "name": "Волгоград",
+      "count": 138
     },
     {
       "id": "barnaul",
       "name": "Барнаул",
-      "count": 128
+      "count": 125
     },
     {
-      "id": "krasnoyarsk",
-      "name": "Красноярск",
-      "count": 123
+      "id": "omsk",
+      "name": "Омск",
+      "count": 124
     },
     {
       "id": "irkutsk",
       "name": "Иркутск",
-      "count": 121
+      "count": 117
+    },
+    {
+      "id": "krasnoyarsk",
+      "name": "Красноярск",
+      "count": 115
     },
     {
       "id": "belgorod",
       "name": "Белгород",
-      "count": 117
-    },
-    {
-      "id": "kemerovo",
-      "name": "Кемерово",
-      "count": 113
+      "count": 112
     },
     {
       "id": "doneck",
       "name": "Донецк",
-      "count": 112
+      "count": 111
     },
     {
-      "id": "yaroslavl",
-      "name": "Ярославль",
-      "count": 111
+      "id": "kemerovo",
+      "name": "Кемерово",
+      "count": 107
     },
     {
       "id": "habarovsk",
       "name": "Хабаровск",
-      "count": 105
+      "count": 98
     },
     {
       "id": "orenburg",
       "name": "Оренбург",
-      "count": 104
+      "count": 97
     },
     {
       "id": "izhevsk",
       "name": "Ижевск",
-      "count": 100
+      "count": 93
     },
     {
       "id": "stavropol",
       "name": "Ставрополь",
-      "count": 99
-    },
-    {
-      "id": "kaliningrad",
-      "name": "Калининград",
-      "count": 97
+      "count": 92
     },
     {
       "id": "simferopol",
       "name": "Симферополь",
-      "count": 97
+      "count": 92
     },
     {
       "id": "ulan-ude",
       "name": "Улан-Удэ",
-      "count": 97
+      "count": 92
     },
     {
       "id": "kursk",
       "name": "Курск",
-      "count": 96
+      "count": 91
     },
     {
-      "id": "penza",
-      "name": "Пенза",
+      "id": "kaliningrad",
+      "name": "Калининград",
+      "count": 90
+    },
+    {
+      "id": "yaroslavl",
+      "name": "Ярославль",
       "count": 88
-    },
-    {
-      "id": "astrahan",
-      "name": "Астрахань",
-      "count": 86
-    },
-    {
-      "id": "groznyy",
-      "name": "Грозный",
-      "count": 86
     },
     {
       "id": "tyumen",
       "name": "Тюмень",
-      "count": 86
+      "count": 85
+    },
+    {
+      "id": "penza",
+      "name": "Пенза",
+      "count": 82
+    },
+    {
+      "id": "groznyy",
+      "name": "Грозный",
+      "count": 81
     },
     {
       "id": "mahachkala",
       "name": "Махачкала",
-      "count": 85
-    },
-    {
-      "id": "tula",
-      "name": "Тула",
-      "count": 85
+      "count": 81
     },
     {
       "id": "yakutsk",
       "name": "Якутск",
-      "count": 84
+      "count": 81
     },
     {
-      "id": "cheboksary",
-      "name": "Чебоксары",
-      "count": 81
+      "id": "astrahan",
+      "name": "Астрахань",
+      "count": 76
     },
     {
       "id": "ulyanovsk",
       "name": "Ульяновск",
-      "count": 78
+      "count": 76
     },
     {
       "id": "vladikavkaz",
       "name": "Владикавказ",
-      "count": 76
+      "count": 75
     },
     {
       "id": "tambov",
       "name": "Тамбов",
-      "count": 75
+      "count": 74
+    },
+    {
+      "id": "tula",
+      "name": "Тула",
+      "count": 74
+    },
+    {
+      "id": "cheboksary",
+      "name": "Чебоксары",
+      "count": 74
     },
     {
       "id": "tver",
       "name": "Тверь",
-      "count": 75
+      "count": 73
     },
     {
       "id": "yoshkar-ola",
       "name": "Йошкар-Ола",
-      "count": 73
+      "count": 68
     },
     {
       "id": "kirov",
       "name": "Киров",
-      "count": 68
-    },
-    {
-      "id": "ryazan",
-      "name": "Рязань",
-      "count": 67
+      "count": 61
     },
     {
       "id": "saransk",
       "name": "Саранск",
-      "count": 62
+      "count": 61
     },
     {
-      "id": "arhangelsk",
-      "name": "Архангельск",
-      "count": 61
+      "id": "ryazan",
+      "name": "Рязань",
+      "count": 60
     },
     {
       "id": "vladimir",
@@ -257,9 +252,14 @@
       "count": 59
     },
     {
+      "id": "arhangelsk",
+      "name": "Архангельск",
+      "count": 57
+    },
+    {
       "id": "blagoveschensk",
       "name": "Благовещенск",
-      "count": 57
+      "count": 56
     },
     {
       "id": "sevastopol",
@@ -269,37 +269,17 @@
     {
       "id": "ivanovo",
       "name": "Иваново",
-      "count": 55
-    },
-    {
-      "id": "smolensk",
-      "name": "Смоленск",
-      "count": 54
+      "count": 52
     },
     {
       "id": "bryansk",
       "name": "Брянск",
-      "count": 53
+      "count": 52
     },
     {
       "id": "nalchik",
       "name": "Нальчик",
       "count": 51
-    },
-    {
-      "id": "sochi",
-      "name": "Сочи",
-      "count": 51
-    },
-    {
-      "id": "kaluga",
-      "name": "Калуга",
-      "count": 49
-    },
-    {
-      "id": "lipeck",
-      "name": "Липецк",
-      "count": 49
     },
     {
       "id": "petrozavodsk",
@@ -312,29 +292,34 @@
       "count": 48
     },
     {
+      "id": "kaluga",
+      "name": "Калуга",
+      "count": 48
+    },
+    {
       "id": "surgut",
       "name": "Сургут",
       "count": 48
     },
     {
-      "id": "orel",
-      "name": "Орел",
-      "count": 47
+      "id": "smolensk",
+      "name": "Смоленск",
+      "count": 46
+    },
+    {
+      "id": "lipeck",
+      "name": "Липецк",
+      "count": 45
     },
     {
       "id": "maykop",
       "name": "Майкоп",
-      "count": 46
+      "count": 44
     },
     {
-      "id": "syktyvkar",
-      "name": "Сыктывкар",
-      "count": 43
-    },
-    {
-      "id": "pushkin",
-      "name": "Пушкин",
-      "count": 41
+      "id": "orel",
+      "name": "Орел",
+      "count": 42
     },
     {
       "id": "novocherkassk",
@@ -342,8 +327,8 @@
       "count": 40
     },
     {
-      "id": "chita",
-      "name": "Чита",
+      "id": "pushkin",
+      "name": "Пушкин",
       "count": 39
     },
     {
@@ -354,7 +339,7 @@
     {
       "id": "novokuzneck",
       "name": "Новокузнецк",
-      "count": 37
+      "count": 36
     },
     {
       "id": "tolyatti",
@@ -362,9 +347,14 @@
       "count": 36
     },
     {
-      "id": "naberezhnye-chelny",
-      "name": "Набережные Челны",
-      "count": 35
+      "id": "syktyvkar",
+      "name": "Сыктывкар",
+      "count": 34
+    },
+    {
+      "id": "chita",
+      "name": "Чита",
+      "count": 34
     },
     {
       "id": "nizhnevartovsk",
@@ -372,9 +362,14 @@
       "count": 33
     },
     {
-      "id": "himki",
-      "name": "Химки",
+      "id": "sochi",
+      "name": "Сочи",
       "count": 33
+    },
+    {
+      "id": "naberezhnye-chelny",
+      "name": "Набережные Челны",
+      "count": 31
     },
     {
       "id": "kurgan",
@@ -382,19 +377,14 @@
       "count": 29
     },
     {
-      "id": "pyatigorsk",
-      "name": "Пятигорск",
-      "count": 29
-    },
-    {
-      "id": "pskov",
-      "name": "Псков",
-      "count": 28
+      "id": "himki",
+      "name": "Химки",
+      "count": 27
     },
     {
       "id": "elista",
       "name": "Элиста",
-      "count": 28
+      "count": 27
     },
     {
       "id": "magnitogorsk",
@@ -402,8 +392,8 @@
       "count": 26
     },
     {
-      "id": "petropavlovsk-kamchatskiy",
-      "name": "Петропавловск-Камчатский",
+      "id": "pyatigorsk",
+      "name": "Пятигорск",
       "count": 26
     },
     {
@@ -412,24 +402,14 @@
       "count": 25
     },
     {
-      "id": "elec",
-      "name": "Елец",
-      "count": 25
-    },
-    {
-      "id": "komsomolsk-na-amure",
-      "name": "Комсомольск-на-Амуре",
+      "id": "petropavlovsk-kamchatskiy",
+      "name": "Петропавловск-Камчатский",
       "count": 24
     },
     {
-      "id": "abakan",
-      "name": "Абакан",
-      "count": 22
-    },
-    {
-      "id": "novorossiysk",
-      "name": "Новороссийск",
-      "count": 22
+      "id": "pskov",
+      "name": "Псков",
+      "count": 23
     },
     {
       "id": "hanty-mansiysk",
@@ -437,13 +417,28 @@
       "count": 22
     },
     {
-      "id": "herson",
-      "name": "Херсон",
-      "count": 22
+      "id": "abakan",
+      "name": "Абакан",
+      "count": 21
+    },
+    {
+      "id": "elec",
+      "name": "Елец",
+      "count": 21
+    },
+    {
+      "id": "komsomolsk-na-amure",
+      "name": "Комсомольск-на-Амуре",
+      "count": 21
     },
     {
       "id": "nazran",
       "name": "Назрань",
+      "count": 21
+    },
+    {
+      "id": "novorossiysk",
+      "name": "Новороссийск",
       "count": 21
     },
     {
@@ -457,29 +452,19 @@
       "count": 18
     },
     {
-      "id": "shahty",
-      "name": "Шахты",
-      "count": 18
-    },
-    {
       "id": "almetevsk",
       "name": "Альметьевск",
       "count": 17
     },
     {
-      "id": "ussuriysk",
-      "name": "Уссурийск",
-      "count": 17
+      "id": "herson",
+      "name": "Херсон",
+      "count": 16
     },
     {
       "id": "volzhskiy",
       "name": "Волжский",
-      "count": 16
-    },
-    {
-      "id": "michurinsk",
-      "name": "Мичуринск",
-      "count": 16
+      "count": 15
     },
     {
       "id": "obninsk",
@@ -487,19 +472,9 @@
       "count": 15
     },
     {
-      "id": "armavir",
-      "name": "Армавир",
-      "count": 14
-    },
-    {
-      "id": "derbent",
-      "name": "Дербент",
-      "count": 14
-    },
-    {
-      "id": "mineralnye-vody",
-      "name": "Минеральные Воды",
-      "count": 14
+      "id": "ussuriysk",
+      "name": "Уссурийск",
+      "count": 15
     },
     {
       "id": "tashkent",
@@ -507,14 +482,19 @@
       "count": 14
     },
     {
+      "id": "derbent",
+      "name": "Дербент",
+      "count": 13
+    },
+    {
       "id": "makeevka",
       "name": "Макеевка",
       "count": 13
     },
     {
-      "id": "birobidzhan",
-      "name": "Биробиджан",
-      "count": 12
+      "id": "michurinsk",
+      "name": "Мичуринск",
+      "count": 13
     },
     {
       "id": "dubna",
@@ -522,48 +502,23 @@
       "count": 12
     },
     {
-      "id": "magadan",
-      "name": "Магадан",
-      "count": 12
-    },
-    {
-      "id": "arzamas",
-      "name": "Арзамас",
-      "count": 11
-    },
-    {
-      "id": "balashiha",
-      "name": "Балашиха",
-      "count": 11
-    },
-    {
       "id": "gatchina",
       "name": "Гатчина",
       "count": 11
     },
     {
-      "id": "yuzhno-sahalinsk",
-      "name": "Южно-Сахалинск",
+      "id": "magadan",
+      "name": "Магадан",
       "count": 11
     },
     {
-      "id": "velikie-luki",
-      "name": "Великие Луки",
-      "count": 10
-    },
-    {
-      "id": "volgodonsk",
-      "name": "Волгодонск",
-      "count": 10
+      "id": "shahty",
+      "name": "Шахты",
+      "count": 11
     },
     {
       "id": "kovrov",
       "name": "Ковров",
-      "count": 10
-    },
-    {
-      "id": "norilsk",
-      "name": "Норильск",
       "count": 10
     },
     {
@@ -572,13 +527,23 @@
       "count": 10
     },
     {
-      "id": "dzerzhinsk",
-      "name": "Дзержинск",
+      "id": "arzamas",
+      "name": "Арзамас",
       "count": 9
     },
     {
-      "id": "murom",
-      "name": "Муром",
+      "id": "birobidzhan",
+      "name": "Биробиджан",
+      "count": 9
+    },
+    {
+      "id": "volgodonsk",
+      "name": "Волгодонск",
+      "count": 9
+    },
+    {
+      "id": "dzerzhinsk",
+      "name": "Дзержинск",
       "count": 9
     },
     {
@@ -587,38 +552,28 @@
       "count": 9
     },
     {
+      "id": "yuzhno-sahalinsk",
+      "name": "Южно-Сахалинск",
+      "count": 9
+    },
+    {
       "id": "apatity",
       "name": "Апатиты",
       "count": 8
     },
     {
-      "id": "zernograd",
-      "name": "Зерноград",
+      "id": "balashiha",
+      "name": "Балашиха",
       "count": 8
     },
     {
-      "id": "korolev",
-      "name": "Королёв",
+      "id": "murom",
+      "name": "Муром",
       "count": 8
     },
     {
-      "id": "nizhnekamsk",
-      "name": "Нижнекамск",
-      "count": 8
-    },
-    {
-      "id": "rybinsk",
-      "name": "Рыбинск",
-      "count": 8
-    },
-    {
-      "id": "syzran",
-      "name": "Сызрань",
-      "count": 8
-    },
-    {
-      "id": "taganrog",
-      "name": "Таганрог",
+      "id": "norilsk",
+      "name": "Норильск",
       "count": 8
     },
     {
@@ -632,8 +587,18 @@
       "count": 7
     },
     {
+      "id": "armavir",
+      "name": "Армавир",
+      "count": 7
+    },
+    {
       "id": "biysk",
       "name": "Бийск",
+      "count": 7
+    },
+    {
+      "id": "velikie-luki",
+      "name": "Великие Луки",
       "count": 7
     },
     {
@@ -642,13 +607,13 @@
       "count": 7
     },
     {
-      "id": "nevinnomyssk",
-      "name": "Невинномысск",
+      "id": "korolev",
+      "name": "Королёв",
       "count": 7
     },
     {
-      "id": "orsk",
-      "name": "Орск",
+      "id": "rybinsk",
+      "name": "Рыбинск",
       "count": 7
     },
     {
@@ -657,23 +622,23 @@
       "count": 7
     },
     {
+      "id": "syzran",
+      "name": "Сызрань",
+      "count": 7
+    },
+    {
+      "id": "taganrog",
+      "name": "Таганрог",
+      "count": 7
+    },
+    {
       "id": "tobolsk",
       "name": "Тобольск",
       "count": 7
     },
     {
-      "id": "angarsk",
-      "name": "Ангарск",
-      "count": 6
-    },
-    {
-      "id": "glazov",
-      "name": "Глазов",
-      "count": 6
-    },
-    {
-      "id": "kolomna",
-      "name": "Коломна",
+      "id": "zernograd",
+      "name": "Зерноград",
       "count": 6
     },
     {
@@ -682,8 +647,23 @@
       "count": 6
     },
     {
+      "id": "mineralnye-vody",
+      "name": "Минеральные Воды",
+      "count": 6
+    },
+    {
       "id": "mytischi",
       "name": "Мытищи",
+      "count": 6
+    },
+    {
+      "id": "nevinnomyssk",
+      "name": "Невинномысск",
+      "count": 6
+    },
+    {
+      "id": "nizhnekamsk",
+      "name": "Нижнекамск",
       "count": 6
     },
     {
@@ -697,23 +677,13 @@
       "count": 6
     },
     {
-      "id": "engels",
-      "name": "Энгельс",
-      "count": 6
-    },
-    {
       "id": "yalta",
       "name": "Ялта",
       "count": 6
     },
     {
-      "id": "anapa",
-      "name": "Анапа",
-      "count": 5
-    },
-    {
-      "id": "belovo",
-      "name": "Белово",
+      "id": "glazov",
+      "name": "Глазов",
       "count": 5
     },
     {
@@ -722,18 +692,38 @@
       "count": 5
     },
     {
+      "id": "kolomna",
+      "name": "Коломна",
+      "count": 5
+    },
+    {
       "id": "minsk",
       "name": "Минск",
       "count": 5
     },
     {
-      "id": "votkinsk",
-      "name": "Воткинск",
+      "id": "orsk",
+      "name": "Орск",
+      "count": 5
+    },
+    {
+      "id": "engels",
+      "name": "Энгельс",
+      "count": 5
+    },
+    {
+      "id": "angarsk",
+      "name": "Ангарск",
       "count": 4
     },
     {
-      "id": "dmitrov",
-      "name": "Дмитров",
+      "id": "belovo",
+      "name": "Белово",
+      "count": 4
+    },
+    {
+      "id": "votkinsk",
+      "name": "Воткинск",
       "count": 4
     },
     {
@@ -747,13 +737,13 @@
       "count": 4
     },
     {
-      "id": "lyubercy",
-      "name": "Люберцы",
+      "id": "lugansk",
+      "name": "Луганск",
       "count": 4
     },
     {
-      "id": "lugansk",
-      "name": "Луганск",
+      "id": "lyubercy",
+      "name": "Люберцы",
       "count": 4
     },
     {
@@ -767,21 +757,6 @@
       "count": 4
     },
     {
-      "id": "tara",
-      "name": "Тара",
-      "count": 4
-    },
-    {
-      "id": "essentuki",
-      "name": "Ессентуки",
-      "count": 3
-    },
-    {
-      "id": "lesosibirsk",
-      "name": "Лесосибирск",
-      "count": 3
-    },
-    {
       "id": "odincovo",
       "name": "Одинцово",
       "count": 3
@@ -792,9 +767,19 @@
       "count": 3
     },
     {
+      "id": "tara",
+      "name": "Тара",
+      "count": 3
+    },
+    {
       "id": "chistopol",
       "name": "Чистополь",
       "count": 3
+    },
+    {
+      "id": "anapa",
+      "name": "Анапа",
+      "count": 2
     },
     {
       "id": "borisoglebsk",
@@ -802,8 +787,18 @@
       "count": 2
     },
     {
-      "id": "murmansk",
-      "name": "Мурманск",
+      "id": "dmitrov",
+      "name": "Дмитров",
+      "count": 2
+    },
+    {
+      "id": "essentuki",
+      "name": "Ессентуки",
+      "count": 2
+    },
+    {
+      "id": "lesosibirsk",
+      "name": "Лесосибирск",
       "count": 2
     },
     {
@@ -824,6 +819,11 @@
     {
       "id": "kizlyar",
       "name": "Кизляр",
+      "count": 1
+    },
+    {
+      "id": "murmansk",
+      "name": "Мурманск",
       "count": 1
     }
   ]
