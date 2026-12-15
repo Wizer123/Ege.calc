@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ege-calc-v13';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './look.css', './look.js', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'ege-calc-v13-1';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './look.css', './look.js?v=b6275d87', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS.map(url => new Request(url, {cache: 'reload'}))))
   );
 });
 
@@ -20,7 +20,7 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
 
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, {cache: 'no-cache'})
       .then(res => {
         if (res && res.ok) {
           const clone = res.clone();
