@@ -18,19 +18,26 @@ function renderThreshold(key, score) {
   const targets = [
     ['Аттестат', {rus:24, math:27}[key]],
     ['Минимум ЕГЭ', minimums[key]],
-    ['Ориентир для вуза', subject.min]
+    ['Для вуза · ориентир', subject.min]
   ];
   const next = targets.find(([,limit])=>score < limit);
   const line = byId('certificate');
-  line.hidden = !next;
-  if (!next) {
-    line.textContent = '';
+  line.hidden = false;
+  if (next) {
+    const [name, limit] = next;
+    line.style.removeProperty('color');
+    line.textContent = `${name} ${limit} · ещё ${points(limit-score)}`;
     return;
   }
-  const [name, limit] = next;
-  const primary = subject.scale.findIndex(value=>value>=limit) - (state.primary[key] || 0);
-  line.textContent = `${name} · ${limit} · ещё ${points(limit-score)}`;
-  if (primary>0) line.textContent += ` (+${primary} перв.)`;
+
+  // Descriptive levels only. Admission depends on the program and total score.
+  const [label, color] = score === 100 ? ['Максимальный результат!', 'var(--mint)']
+    : score >= 90 ? ['Выдающийся результат', 'var(--mint)']
+    : score >= 80 ? ['Высокий балл', 'var(--mint)']
+    : score >= 60 ? ['Хороший уровень', 'var(--purple)']
+    : ['Базовый уровень', 'var(--text)'];
+  line.style.color = color;
+  line.textContent = label;
 }
 
 function renderHome() {
