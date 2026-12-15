@@ -520,12 +520,7 @@
         </div>
       </div>
       <h3 id="ringName"></h3>
-      <div class="status-badge st-good" id="statusBadge">Хороший балл</div>
-      <div id="certificate" aria-live="polite"></div>
-      <div class="next-pill" id="nextPill"></div>
-      <details class="limits"><summary>Пороги для аттестата</summary>
-      <p>Русский язык — от 24 тестовых баллов. По математике достаточно одного уровня: профильный — от 27 тестовых баллов, базовый — оценка от 3. Здесь рассчитывается профиль.</p>
-      <p>Предметы по выбору нужны для поступления. Уточни минимумы для своей программы в вузе.</p></details>
+      <div id="certificate" aria-live="polite" hidden></div>
       <div class="slider-head">
         <span>Первичные баллы</span>
         <b id="pbLabel">0 из 50</b>
@@ -579,6 +574,12 @@
         <span class="chev">▼</span>
       </div>
       <div class="section-body">
+        <details class="limits"><summary>Пороги ЕГЭ · 2026</summary>
+          <p>Для аттестата нужны русский язык (24) и математика (профиль — 27 баллов или база — оценка от 3).</p>
+          <p>Минимумы для поступления по Рособрнадзору</p>
+          <div id="examMinimums"></div>
+          <p>Вуз может установить более высокий порог. Уточни его для своей программы.</p>
+        </details>
         <div class="search-box" id="scaleSearchBox">
           <input type="text" id="scaleSubjInput" placeholder="Выбери предмет..." autocomplete="off" />
           <div class="search-dropdown hidden" id="scaleSubjDropdown"></div>
@@ -1329,30 +1330,11 @@
       fg.style.stroke = 'var(--purple)';
       fg.style.strokeDashoffset = CIRC * (1 - sec / 100);
 
-      const badge = document.getElementById('statusBadge');
-      if (sec === 100) { badge.textContent = 'Максимум!'; badge.className = 'status-badge st-max'; }
-      else if (sec >= 85) { badge.textContent = 'Отличный балл'; badge.className = 'status-badge st-great'; }
-      else if (sec >= 70) { badge.textContent = 'Хороший балл'; badge.className = 'status-badge st-good'; }
-      else if (sec >= s.min) { badge.textContent = 'Ориентир вуза достигнут'; badge.className = 'status-badge st-min'; }
-      else { badge.textContent = `Ориентир для вуза (${s.min})`; badge.className = 'status-badge st-bad'; }
-
       const range = document.getElementById('activeRange');
       range.max = s.max;
       range.value = p;
       range.style.accentColor = "var(--purple)";
       document.getElementById('pbLabel').textContent = `${p} из ${s.max}`;
-
-      const pill = document.getElementById('nextPill');
-      if (sec >= 100) pill.textContent = 'Высший результат (100 из 100)';
-      else if (sec < s.min) {
-        const idx = s.scale.findIndex(v => v >= s.min);
-        pill.textContent = `Для вуза · ориентир ${s.min} · ещё ${s.min-sec} тест. (+${Math.max(1, idx - p)} перв.)`;
-      } else {
-        const target = Math.min(100, sec + 5);
-        let idx = s.scale.findIndex((v, i) => i > p && v >= target);
-        if (idx === -1) idx = s.max;
-        pill.textContent = `До ${s.scale[idx]} баллов: ещё ${idx - p} перв.`;
-      }
 
       renderTasksPanel();
     }

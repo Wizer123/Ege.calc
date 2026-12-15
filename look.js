@@ -10,14 +10,27 @@ const words = (n, forms) => forms[n%100>=11 && n%100<=14 ? 2 : n%10===1 ? 0 : n%
 const points = n => n+' '+words(n,['балл','балла','баллов']);
 const targetScore = () => state.target || 90 * state.selected.length;
 
+// Рособрнадзор, «Учебные предметы и минимальные баллы ЕГЭ», 2026.
+const minimums = {rus:36, math:27, inf:40, phys:36, chem:36, bio:36,
+  soc:42, hist:32, eng:22, geo:37, lit:32};
 function renderThreshold(key, score) {
-  const threshold = {rus:24,math:27}[key];
+  const subject = SUBJECTS[key];
+  const targets = [
+    ['Аттестат', {rus:24, math:27}[key]],
+    ['Минимум ЕГЭ', minimums[key]],
+    ['Ориентир для вуза', subject.min]
+  ];
+  const next = targets.find(([,limit])=>score < limit);
   const line = byId('certificate');
-  line.hidden = !threshold;
-  if (!threshold) return;
-  const left = threshold - score;
-  line.classList.toggle('passed', left<=0);
-  line.textContent = `Аттестат · ${threshold} · ${left>0 ? 'ещё '+points(left) : 'порог пройден'}`;
+  line.hidden = !next;
+  if (!next) {
+    line.textContent = '';
+    return;
+  }
+  const [name, limit] = next;
+  const primary = subject.scale.findIndex(value=>value>=limit) - (state.primary[key] || 0);
+  line.textContent = `${name} · ${limit} · ещё ${points(limit-score)}`;
+  if (primary>0) line.textContent += ` (+${primary} перв.)`;
 }
 
 function renderHome() {
@@ -26,7 +39,8 @@ function renderHome() {
   byId('goalScore').innerHTML = `${score} <small>/ ${target}</small>`;
   byId('percent').textContent = pct+'%';
   byId('progress').style.width = pct+'%';
-  byId('remaining').textContent = score >= target ? 'Цель достигнута!' : 'До цели ещё '+points(target-score);
+  byId('remaining').hidden = score >= target;
+  byId('remaining').textContent = score >= target ? '' : 'До цели ещё '+points(target-score);
   const today = new Date();
   const midnight = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
   const next = state.selected.map(k=>SUBJECTS[k]).filter(s=>Date.parse(s.date)>=midnight)
@@ -116,6 +130,8 @@ async function restoreData(event){
   }
 }
 function initLook(){
+  byId('examMinimums').innerHTML = Object.entries(minimums).map(([key,n])=>
+    `<div>${SUBJECTS[key].name} <b>${n}</b></div>`).join('');
   if(!['light','dark','system'].includes(state.theme)) state.theme='dark';
   if(!Number.isInteger(state.accent)||!accents[state.accent]) state.accent=0;
   state.motion ??= !matchMedia('(prefers-reduced-motion: reduce)').matches;
