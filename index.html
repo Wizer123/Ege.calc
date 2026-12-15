@@ -448,7 +448,7 @@
     #program output { display:block; color:#d8b4fe; font-weight:700; }
     body:has(#program[open]) { overflow:hidden; }
 </style>
-<link rel="stylesheet" href="./look.css?v=9d0aeafa">
+<link rel="stylesheet" href="./look.css?v=73b174be">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
@@ -720,41 +720,41 @@
 
   <script>
     const SUBJECTS = {
-      rus:  { name: 'Русский язык', short: 'Рус', color: '#a855f7', max: 50, min: 40, date: '2027-06-04', dateLbl: '4 июня',
+      rus:  { name: 'Русский язык', short: 'Рус', max: 50, min: 40, date: '2027-06-04', dateLbl: '4 июня',
         tasks: [1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,22],
         taskLabels: { 27: '№27 • Сочинение' },
         scale: [0,3,5,8,10,12,15,17,20,22,24,27,29,32,34,36,37,39,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73,75,78,81,83,86,89,91,94,97,100] },
-      math: { name: 'Математика', short: 'Мат', color: '#3b82f6', max: 32, min: 40, date: '2027-06-07', dateLbl: '7 июня',
+      math: { name: 'Математика', short: 'Мат', max: 32, min: 40, date: '2027-06-07', dateLbl: '7 июня',
         tasks: [1,1,1,1,1,1,1,1,1,1,1,1,2,3,2,2,3,4,4],
         scale: [0,6,11,17,22,27,34,40,46,52,58,64,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100,100,100] },
-      inf:  { name: 'Информатика', short: 'Инф', color: '#10b981', max: 29, min: 46, date: '2027-06-18', dateLbl: '18 июня',
+      inf:  { name: 'Информатика', short: 'Инф', max: 29, min: 46, date: '2027-06-18', dateLbl: '18 июня',
         tasks: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2],
         scale: [0,7,14,20,27,34,40,43,46,48,51,54,56,59,62,64,67,70,72,75,78,80,83,85,88,90,93,95,98,100] },
-      phys: { name: 'Физика', short: 'Физ', color: '#06b6d4', max: 45, min: 41, date: '2027-06-10', dateLbl: '10 июня',
+      phys: { name: 'Физика', short: 'Физ', max: 45, min: 41, date: '2027-06-10', dateLbl: '10 июня',
         tasks: [1,1,1,1,2,2,1,1,2,2,1,1,1,2,2,1,2,2,1,1,3,2,2,3,3,4],
         scale: [0,4,8,12,16,20,24,28,32,36,39,41,42,44,45,47,49,51,53,55,57,59,61,62,64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100] },
-      chem: { name: 'Химия', short: 'Хим', color: '#f43f5e', max: 56, min: 40, date: '2027-06-01', dateLbl: '1 июня',
+      chem: { name: 'Химия', short: 'Хим', max: 56, min: 40, date: '2027-06-01', dateLbl: '1 июня',
         tasks: [1,1,1,1,1,2,2,2,1,1,1,1,1,2,2,1,1,1,1,1,1,2,2,2,1,1,1,1,2,2,4,5,3,4],
         taskLabels: { 32: '№32 • Органич. цепочка' },
         scale: [0,4,8,11,15,19,23,27,31,34,36,38,39,40,42,43,44,46,47,49,50,51,53,54,56,57,58,60,61,62,64,65,66,68,69,70,71,73,74,75,77,78,79,80,82,84,86,88,90,91,93,95,97,99,100,100,100] },
-      bio:  { name: 'Биология', short: 'Био', color: '#22c55e', max: 57, min: 40, date: '2027-06-15', dateLbl: '15 июня',
+      bio:  { name: 'Биология', short: 'Био', max: 57, min: 40, date: '2027-06-15', dateLbl: '15 июня',
         tasks: [1,2,1,1,1,2,2,2,1,2,2,2,1,2,2,2,2,2,2,2,2,3,3,3,3,3,3,3],
         scale: [0,3,6,9,11,14,17,20,23,26,29,31,33,34,36,38,40,42,43,45,46,48,49,51,52,54,55,57,58,60,61,63,64,66,67,69,70,72,73,75,77,79,80,82,84,86,88,90,91,93,95,96,98,99,100,100,100,100] },
-      soc:  { name: 'Обществознание', short: 'Общ', color: '#f59e0b', max: 58, min: 45, date: '2027-06-10', dateLbl: '10 июня',
+      soc:  { name: 'Обществознание', short: 'Общ', max: 58, min: 45, date: '2027-06-10', dateLbl: '10 июня',
         tasks: [1,2,1,2,2,2,2,2,1,2,2,1,2,2,2,2,2,2,3,3,3,4,3,4,6],
         taskLabels: { 25: '№25 • Развёрнутый ответ' },
         scale: [0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,45,47,48,49,51,52,53,55,56,57,59,60,61,63,64,66,68,70,72,73,75,77,79,81,82,84,86,88,90,92,94,96,98,99,100,100] },
-      hist: { name: 'История', short: 'Ист', color: '#fb923c', max: 42, min: 40, date: '2027-06-01', dateLbl: '1 июня',
+      hist: { name: 'История', short: 'Ист', max: 42, min: 40, date: '2027-06-01', dateLbl: '1 июня',
         tasks: [2,1,2,3,2,2,2,1,1,1,1,2,2,2,2,2,3,3,2,3,3],
         scale: [0,4,8,12,16,20,24,28,32,34,36,38,40,42,44,46,47,49,51,53,55,57,58,60,62,64,66,68,70,72,74,76,78,80,82,84,87,89,91,93,95,97,100] },
-      eng:  { name: 'Английский', short: 'Англ', color: '#6366f1', max: 82, min: 40, date: '2027-06-15', dateLbl: '15 июня',
+      eng:  { name: 'Английский', short: 'Англ', max: 82, min: 40, date: '2027-06-15', dateLbl: '15 июня',
         tasks: [2,3,1,1,1,1,1,1,1,3,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,6,14,1,4,5,10],
         taskLabels: { 37: '№37 • Письмо', 38: '№38 • Эссе', 39: 'У1 • Чтение', 40: 'У2 • Вопросы', 41: 'У3 • Интервью', 42: 'У4 • Монолог' },
         scale: Array.from({ length: 83 }, (_, i) => Math.round((i / 82) * 100)) },
-      geo:  { name: 'География', short: 'Гео', color: '#14b8a6', max: 38, min: 40, date: '2027-06-15', dateLbl: '15 июня',
+      geo:  { name: 'География', short: 'Гео', max: 38, min: 40, date: '2027-06-15', dateLbl: '15 июня',
         tasks: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2],
         scale: [0,4,7,11,15,19,22,26,30,34,37,39,40,42,43,45,46,48,50,51,53,55,56,58,60,62,64,66,68,70,73,76,79,82,86,90,94,97,100] },
-      lit:  { name: 'Литература', short: 'Лит', color: '#ec4899', max: 48, min: 40, date: '2027-06-01', dateLbl: '1 июня',
+      lit:  { name: 'Литература', short: 'Лит', max: 48, min: 40, date: '2027-06-01', dateLbl: '1 июня',
         tasks: [1,1,1,4,8,1,1,1,4,8,18],
         taskLabels: { 5: '№5 • Сопоставление', 10: '№10 • Сопоставление', 11: '№11 • Сочинение' },
         scale: [0,3,6,9,11,14,17,20,23,26,29,32,34,36,38,40,42,43,45,47,48,50,52,53,55,57,58,60,62,63,65,67,68,70,72,74,76,78,80,82,84,87,89,91,94,96,98,100] }
@@ -980,7 +980,7 @@
         // Цветная точка
         ctx.beginPath();
         ctx.arc(102, y + 44, 10, 0, Math.PI * 2);
-        ctx.fillStyle = s.color;
+        ctx.fillStyle = accents[state.accent][1];
         ctx.fill();
 
         // Название
@@ -995,7 +995,7 @@
         ctx.fill();
         if (sec > 0) {
           drawRoundRect(ctx, barX, barY, Math.max(16, (sec / 100) * barW), barH, 8);
-          ctx.fillStyle = s.color;
+          ctx.fillStyle = accents[state.accent][1];
           ctx.fill();
         }
 
@@ -1226,19 +1226,19 @@
         const customLbl = s.taskLabels && s.taskLabels[num];
         if (maxP > 4) {
           const isFull = val === maxP;
-          const st = val > 0 ? `border-color:${s.color}; background:${s.color}16;` : '';
+          const st = val > 0 ? `border-color:var(--purple); background:color-mix(in srgb,var(--purple) 9%,transparent);` : '';
           bigHtml += `<div class="task-big-row" style="${st}">
             <span class="task-big-lbl">${customLbl || `№${num}`}</span>
             <div class="task-big-ctrl">
               <button class="task-big-btn" onclick="stepBigTask(${i}, -1)">−</button>
               <span class="task-big-val">${val}/${maxP}</span>
               <button class="task-big-btn" onclick="stepBigTask(${i}, 1)">+</button>
-              <button class="tasks-mini-btn" style="${isFull ? `border-color:${s.color};color:#fff;` : ''}" onclick="toggleBigTaskMax(${i})">Макс</button>
+              <button class="tasks-mini-btn" style="${isFull ? `border-color:var(--purple);color:#fff;` : ''}" onclick="toggleBigTaskMax(${i})">Макс</button>
             </div>
           </div>`;
         } else {
           const on = val > 0;
-          const st = on ? `border-color:${s.color}; background:${s.color}26;` : '';
+          const st = on ? `border-color:var(--purple); background:color-mix(in srgb,var(--purple) 15%,transparent);` : '';
           const lbl = customLbl ? customLbl.split(' ')[0] : `№${num}`;
           const ptsTxt = maxP === 1 ? (on ? '✓ 1б' : '1б') : `${val}/${maxP}б`;
           gridHtml += `<div class="task-pill ${on ? 'on' : ''}" style="${st}" onclick="tapTask(${i})">
@@ -1272,11 +1272,9 @@
 
       document.getElementById('subjGrid').innerHTML = Object.entries(SUBJECTS).map(([k, s]) => {
         const act = state.selected.includes(k);
-        const st = act ? `border-color:${s.color}; background:${s.color}18;` : '';
-        const chkSt = act ? `background:${s.color}; border-color:${s.color};` : '';
-        return `<button type="button" aria-pressed="${act}" ${atLimit && !act ? 'disabled' : ''} class="subj-tile ${act ? 'active' : ''}" style="${st}" onclick="toggleSubj('${k}')">
-          <div class="subj-tile-left"><span class="dot" style="background:${s.color}"></span><span class="subj-name">${s.name}</span></div>
-          <div class="subj-check" style="${chkSt}">${act ? '✓' : ''}</div>
+        return `<button type="button" aria-pressed="${act}" ${atLimit && !act ? 'disabled' : ''} class="subj-tile ${act ? 'active' : ''}" onclick="toggleSubj('${k}')">
+          <div class="subj-tile-left">${subjectIcon(k)}<span class="subj-name">${k === "soc" ? "Общество&shy;знание" : k === "inf" ? "Инфор&shy;матика" : s.name}</span></div>
+          <div class="subj-check">${act ? '✓' : ''}</div>
         </button>`;
       }).join('');
     }
@@ -1311,9 +1309,7 @@
       document.getElementById('subjTabs').innerHTML = state.selected.map(k => {
         const sub = SUBJECTS[k];
         const act = k === activeSubj;
-        const st = act ? `border-color:${sub.color}; background:${sub.color}22;` : '';
-        return `<button class="subj-tab ${act ? 'active' : ''}" style="${st}" onclick="setActiveSubj('${k}')">
-          <span class="dot" style="background:${sub.color}"></span>
+        return `<button class="subj-tab ${act ? 'active' : ''}" onclick="setActiveSubj('${k}')">
           <span>${sub.short}</span>
           <span class="val">${getSec(k)}</span>
         </button>`;
@@ -1393,7 +1389,7 @@
         const diff = Math.ceil((new Date(s.date + 'T00:00:00') - now) / 86400000);
         const daysTxt = diff > 0 ? `${diff} дн.` : (diff === 0 ? 'Сегодня!' : 'Прошёл');
         return `<div class="timer-item">
-          <div class="timer-subj"><span class="dot" style="background:${s.color}"></span>${s.short}</div>
+          <div class="timer-subj">${subjectIcon(k)}${s.short}</div>
           <div class="timer-days">${daysTxt}</div>
           <div class="timer-date">${s.dateLbl}</div>
         </div>`;
@@ -1934,7 +1930,7 @@
       const grid = document.getElementById('mockInputsGrid');
       grid.style.gridTemplateColumns = `repeat(${Math.min(3, state.selected.length)}, minmax(0, 1fr))`;
       grid.innerHTML = state.selected.map(k =>
-        `<div class="mock-inp-card"><label style="color:${SUBJECTS[k].color}">${SUBJECTS[k].short}</label>
+        `<div class="mock-inp-card"><label style="color:var(--purple)">${SUBJECTS[k].short}</label>
          <input type="number" class="mock-subj-inp" data-subj="${k}" min="0" max="100" value="${getSec(k)}" oninput="clampInput100(this); updateMockPreview();" /></div>`
       ).join('');
       updateMockPreview();
@@ -1956,7 +1952,7 @@
     function delFullMock(id) { state.fullMocks = state.fullMocks.filter(m => m.id !== id); saveState(); renderFullMocks(); }
     function renderFullMocks() {
       const list = state.fullMocks;
-      drawChart(document.getElementById('mockChart'), list.map(m => ({ val: m.sum, d: m.d })), Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300), '#a855f7', 'Запиши от 2 пробников для графика');
+      drawChart(document.getElementById('mockChart'), list.map(m => ({ val: m.sum, d: m.d })), Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300), 'var(--purple)', 'Запиши от 2 пробников для графика');
       document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 ? m.sum - list[i - 1].sum : 0;
@@ -1972,7 +1968,7 @@
       const matches = Object.entries(SUBJECTS).filter(([k, s]) => s.name.toLowerCase().includes(q) || s.short.toLowerCase().includes(q));
       dd.innerHTML = matches.length ? matches.map(([k, s]) =>
         `<div class="search-opt ${k === curKey ? 'active' : ''}" onclick="${cbName}('${k}')">
-          <span style="display:flex;align-items:center;gap:7px;"><span style="width:7px;height:7px;border-radius:50%;background:${s.color};"></span>${s.name}</span>
+          <span style="display:flex;align-items:center;gap:7px;">${subjectIcon(k)}${s.name}</span>
         </div>`
       ).join('') : '<div class="search-opt" style="color:var(--muted);">Не найдено</div>';
       dd.classList.remove('hidden');
@@ -1995,7 +1991,7 @@
       if (document.activeElement !== singleMockInp) singleMockInp.value = SUBJECTS[singleMockSubjKey].name;
       const sObj = SUBJECTS[singleMockSubjKey];
       const list = state.singleMocks.filter(m => m.s === singleMockSubjKey);
-      drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, sObj.color, `Запиши от 2 пробников (${sObj.short})`);
+      drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, 'var(--purple)', `Запиши от 2 пробников (${sObj.short})`);
       document.getElementById('singleMockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 ? m.v - list[i - 1].v : 0;
@@ -2128,7 +2124,7 @@
       const tags = examCount ? [String(examCount), ...selected] : selected;
       byId('subjectTags').innerHTML = tags.map(id=>{
         const label = SUBJECTS[id]?.short || countLabel(Number(id));
-        return `<button type="button" style="--tone:${SUBJECTS[id]?.color || 'var(--purple)'}" data-remove="${id}" aria-label="Убрать ${SUBJECTS[id]?.name || label}">${label} ×</button>`;
+        return `<button type="button" style="--tone:var(--purple)" data-remove="${id}" aria-label="Убрать ${SUBJECTS[id]?.name || label}">${label} ×</button>`;
       }).join('');
     }
     byId('fromCalc').onclick = () => {
@@ -2190,7 +2186,7 @@
     });
 
   </script>
-  <script src="./look.js?v=b6275d87"></script>
+  <script src="./look.js?v=d675ff17"></script>
   <script>
     initLook();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -35,8 +35,8 @@ h3 {font-size:1.1rem}
 .track,.meter {display:block;border-radius:25px;background:#fff4;overflow:hidden;position:relative}
 .track {height:20px;margin:9px 0 12px}
 .track strong {position:absolute;inset:0 10px 0 auto;color:white;font-size:13px;line-height:20px;text-shadow:0 1px 3px #0009}
-#progress,.meter i {display:block;height:100%;background:#5ef1c5;border-radius:inherit;transition:width .45s ease}
-.light #progress {background:white}
+#progress,.meter i {display:block;height:100%;background:var(--purple);border-radius:inherit;transition:width .45s ease}
+#progress {background:white}
 #remaining {font-weight:600}
 .upcoming {color:inherit;text-align:left;flex-wrap:wrap;font-size:.99rem}
 .upcoming .glyph {color:var(--purple);width:32px;height:32px}
@@ -46,7 +46,7 @@ h3 {font-size:1.1rem}
 #overview {padding:0 15px}
 #overview button {width:100%;padding:16px 0;text-align:left;background:none;color:inherit;border:0;font-size:.98rem;font-weight:650}
 #overview button+button,#prefs label+label,#prefs .card>button+button {border-top:1px solid var(--border)}
-#overview button>i {width:14px;height:14px;border-radius:50%}
+#overview .subject-icon {color:var(--purple);width:23px}
 #overview button>span {flex:1}
 #overview b {font-size:1.3rem;margin-left:8px}
 #overview .glyph {width:16px}
@@ -153,7 +153,7 @@ body:has(#prefs[open]) {overflow:hidden}
 .light .task-pill.on {outline:1px solid var(--purple)}
 .light .subj-check {color:white}
 .light .city-chip button {color:var(--deep)}
-.light .hero .track strong {color:#26183c;text-shadow:none;background:#ffffffad;padding:0 4px;border-radius:5px}
+.hero .track strong {color:white;text-shadow:none;background:var(--deep);padding:0 5px;border-radius:12px;right:0}
 .light .hero {background:linear-gradient(120deg,var(--deep),color-mix(in srgb,var(--deep) 75%,var(--bright)))}
 #subjectTags button {font-size:.82rem;font-weight:650;border-radius:10px}
 .stats {display:grid;grid-template-columns:1fr .68fr 1.48fr;margin:15px 0;line-height:1.4}
@@ -179,3 +179,17 @@ body:has(#prefs[open]) {overflow:hidden}
 .light .chip-btn.fav-on,.light .chip-btn.pass-on,.light .chip-btn.all-on {border-color:var(--purple);background:var(--purple-soft)}
 .light .chart circle {stroke:var(--card)}
 .latest small.negative {color:var(--bad);background:var(--purple-soft)}
+
+#pickBtnText {background:var(--gradient)!important;color:white!important;border-color:var(--bright)}
+.subj-tile {padding:8px 6px;gap:3px;min-height:40px}
+.subj-tile-left {gap:4px;text-align:left}
+.subj-name {white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+.subject-icon {width:17px;height:17px;stroke-width:1.7}
+.subj-tile.active {border-color:var(--purple);background:color-mix(in srgb,var(--purple) 12%,var(--card))}
+.subj-tile.active .subject-icon,.timer-subj .subject-icon,.search-opt .subject-icon {color:var(--purple)}
+.subj-tile.active .subj-check {background:var(--gradient);border-color:transparent}
+@media(max-width:365px){
+  .subj-tile-left {font-size:.72rem}
+  .subj-check {width:15px;height:15px}
+}
+.hero .track.complete strong {background:white;color:var(--deep)}

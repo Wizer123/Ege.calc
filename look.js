@@ -6,6 +6,20 @@ const accents = [
 ];
 const systemTheme = matchMedia('(prefers-color-scheme: light)');
 const glyph = name => `<svg class="glyph" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const subjectPaths = {
+  rus:'M3 21 16 8M6 18C3 7 14 3 21 3c-1 5-2 9-5 12h-5l2 2q-3 2-7 1Z',
+  math:'M5 2h14v20H5ZM8 6h8v3H8ZM9 13h.5m5 0h.5M9 17h.5m5 0h.5',
+  inf:'m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18',
+  phys:'M12 12h.1M3 3C8-2 26 16 21 21S-2 8 3 3ZM3 21C-2 16 16-2 21 3S8 26 3 21Z',
+  chem:'M8 3h8m-6 0v7L4 20q0 1 1 1h14q1 0 1-1l-6-10V3M8 14h8',
+  bio:'M5 2c0 11 14 9 14 20M19 2c0 11-14 9-14 20M6 5h12M9 9h6M9 15h6M6 19h12',
+  soc:'M15 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 20v-2a6 5 0 0 1 12 0v2ZM5 6a3 3 0 0 0 0 6m14-6a3 3 0 0 1 0 6M2 19v-2q0-2 2-2m18 4v-2q0-2-2-2',
+  hist:'M2 8 12 3l10 5ZM5 11v6m5-6v6m4-6v6m5-6v6M3 20h18',
+  eng:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 2q-9 10 0 20 9-10 0-20ZM3 9h18M3 15h18',
+  geo:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM17 7l-3 7-7 3 3-7Z',
+  lit:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15'
+};
+const subjectIcon = key => `<svg class="glyph subject-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${subjectPaths[key]}"/></svg>`;
 const words = (n, forms) => forms[n%100>=11 && n%100<=14 ? 2 : n%10===1 ? 0 : n%10>=2 && n%10<=4 ? 1 : 2];
 const points = n => n+' '+words(n,['балл','балла','баллов']);
 const targetScore = () => state.target || 90 * state.selected.length;
@@ -46,6 +60,7 @@ function renderHome() {
   byId('goalScore').innerHTML = `${score} <small>/ ${target}</small>`;
   byId('percent').textContent = pct+'%';
   byId('progress').style.width = pct+'%';
+  byId('progress').parentElement.classList.toggle('complete',pct===100);
   byId('remaining').hidden = score >= target;
   byId('remaining').textContent = score >= target ? '' : 'До цели ещё '+points(target-score);
   const today = new Date();
@@ -58,7 +73,7 @@ function renderHome() {
     <strong>${days?'Через '+days+' '+words(days,['день','дня','дней']):'Сегодня'}</strong>` : 'Расписание экзаменов');
   byId('overview').innerHTML = state.selected.map(key=>{
     const item = SUBJECTS[key], value = getSec(key);
-    return `<button data-key="${key}"><i style="background:${item.color}"></i>
+    return `<button data-key="${key}">${subjectIcon(key)}
       <span>${item.name}<span class="meter"><i style="width:${value}%"></i></span></span>
       <b>${value}</b>${glyph('next')}</button>`;
   }).join('');
