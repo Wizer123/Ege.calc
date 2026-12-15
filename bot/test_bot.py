@@ -38,16 +38,28 @@ class Bot(unittest.TestCase):
         deliver(self.db,2000000000)
         api.assert_called_once_with("sendMessage",chat_id=1,text="Напоминание · Мой экзамен")
 
+    @patch("bot.main.api")
+    def test_commands(self,api):
+        from bot.main import register_commands,COMMANDS
+        items=[dict(command=k,description=v) for k,v in COMMANDS.items()]
+        api.side_effect=[True,items]*3
+        register_commands()
+        self.assertEqual(api.call_args_list[4].kwargs,dict(commands=items,scope={"type":"all_private_chats"},language_code="ru"))
+        self.assertEqual(self.reply("/"),self.reply("/help"))
+        for key in COMMANDS:
+            self.assertIn("/"+key+" —",self.reply("/help")["text"])
+
+    @patch("bot.main.register_commands")
     @patch("bot.main.database")
     @patch("bot.main.api")
-    def test_menu_error_does_not_block_start(self,api,db):
+    def test_menu_error_does_not_block_start(self,api,db,register):
         from bot.main import run
         from urllib.error import HTTPError
         from contextlib import redirect_stdout
         from io import StringIO
         db.return_value=self.db
         update={"update_id":123,"message":{"chat":{"id":42,"type":"private"},"text":"/start"}}
-        api.side_effect=[{"username":"EgeCalcBot"},True,
+        api.side_effect=[{"username":"EgeCalcBot"},
                          HTTPError("private-url",400,"private-message",{},None),
                          {"url":""},[update],True,KeyboardInterrupt()]
         log=StringIO()
@@ -56,5 +68,5 @@ class Bot(unittest.TestCase):
         self.assertIn("setChatMenuButton: HTTP 400",log.getvalue())
         self.assertNotIn("private",log.getvalue())
         self.assertIn("Reply sent",log.getvalue())
-        self.assertEqual(api.call_args_list[5].args,("sendMessage",))
-        self.assertEqual(api.call_args_list[6].kwargs["offset"],124)
+        self.assertEqual(api.call_args_list[4].args,("sendMessage",))
+        self.assertEqual(api.call_args_list[5].kwargs["offset"],124)

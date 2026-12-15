@@ -11,8 +11,20 @@ URL = "https://wizer123.github.io/Ege.calc/"
 MSK = timezone(timedelta(hours=3))
 SECTIONS = dict(calc="Баллы", universities="Вузы", profile="Мой прогресс",
                 progress="Пробники", favorites="Избранное", settings="Настройки")
-COMMANDS = dict(exam="Напоминания за неделю и за день", start="Открыть Ege.calc", **SECTIONS, remind="Добавить напоминание",
-                reminders="Мои напоминания", cancel="Удалить напоминание")
+COMMANDS = {
+    "start": "Открыть главное меню",
+    "calc": "Сложить баллы ЕГЭ · /calc 67 67 69",
+    "universities": "Подобрать вуз на бюджет или платное",
+    "favorites": "Посмотреть избранные направления",
+    "progress": "Записать пробник и посмотреть график",
+    "profile": "Посмотреть баллы и цель",
+    "exam": "Напомнить об экзамене за неделю и за день",
+    "remind": "Создать напоминание на дату и время",
+    "reminders": "Показать мои напоминания",
+    "cancel": "Удалить напоминание по номеру",
+    "settings": "Настроить приложение и уведомления",
+    "help": "Показать команды и примеры",
+}
 HELP = ("Для экзамена укажи проверенную дату, например /exam 04.06.2027 Русский язык. Напомню за неделю и за день в 10:00 МСК.\n\nЗадай дату и время по Москве, затем название события. Например,\n"
         "/remind 15.05.2027 09:00 Пробник по математике\n"
         "/reminders — список\n/cancel 1 — удалить напоминание №1")
@@ -45,6 +57,10 @@ def respond(db, msg, now):
     parts=msg.get("text","").strip().split(maxsplit=1)
     cmd=parts[0].split("@")[0].removeprefix("/") if parts else ""
     arg=parts[1] if len(parts)>1 else ""
+    if cmd=="help" or parts==["/"]:
+        commands="\n".join(f"/{name} — {label}" for name,label in COMMANDS.items())
+        return {"text":"Команды Ege.calc\n\n"+commands+"\n\n"+HELP,
+                "reply_markup":{"inline_keyboard":[[button("home")]]}}
     if cmd=="calc" and arg:
         scores=arg.split()
         if 1<=len(scores)<=5 and all(s.isdecimal() and len(s)<=3 and int(s)<=100 for s in scores):
@@ -122,6 +138,19 @@ def report(stage, exc):
     print(f"{stage}: {reason}", flush=True)
 
 
+def register_commands():
+    commands=[{"command":k,"description":v} for k,v in COMMANDS.items()]
+    for scope,lang in [("default",""),("all_private_chats",""),("all_private_chats","ru")]:
+        params={"scope":{"type":scope},"language_code":lang}
+        label=f"Commands {scope}/{lang or 'all'}"
+        try:
+            api("setMyCommands",commands=commands,**params)
+            saved=api("getMyCommands",**params)
+            print(label+(" verified" if saved==commands else " mismatch"),flush=True)
+        except (OSError,RuntimeError,ValueError) as exc:
+            report(label,exc)
+
+
 def run():
     print("Ege.calc bot starting", flush=True)
     try:
@@ -137,8 +166,8 @@ def run():
     if account["username"].lower()!="egecalcbot":
         raise SystemExit("Wrong BOT_TOKEN: expected @EgeCalcBot")
     print("Authenticated as @EgeCalcBot",flush=True)
+    register_commands()
     for method,params in [
-        ("setMyCommands",dict(commands=[{"command":k,"description":v} for k,v in COMMANDS.items()])),
         ("setChatMenuButton",dict(menu_button={"type":"web_app",**button("home")})),
         ("getWebhookInfo",{})
     ]:
