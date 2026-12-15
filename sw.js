@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ege-calc-v14-1';
-const ASSETS = ['./admission.js?v=26521a6a', './', './index.html', './manifest.json', './icon.svg', './look.css?v=d3e2e4db', './look.js?v=3023c13b', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'ege-calc-v15-1';
+const ASSETS = ['./admission.js?v=26521a6a', './', './index.html', './manifest.json', './icon.svg', './look.css?v=d3e2e4db', './look.js?v=154c7783', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();

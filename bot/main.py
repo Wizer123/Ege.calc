@@ -1,0 +1,143 @@
+"""Private-chat Telegram launcher. Single polling process, Python 3.11+."""
+import json
+import os
+import sqlite3
+import time
+import urllib.request
+from datetime import datetime, timezone, timedelta
+from urllib.error import HTTPError
+
+URL = "https://wizer123.github.io/Ege.calc/"
+MSK = timezone(timedelta(hours=3))
+SECTIONS = dict(calc="Баллы", universities="Вузы", profile="Мой прогресс",
+                progress="Пробники", favorites="Избранное", settings="Настройки")
+COMMANDS = dict(exam="Напоминания за неделю и за день", start="Открыть Ege.calc", **SECTIONS, remind="Добавить напоминание",
+                reminders="Мои напоминания", cancel="Удалить напоминание")
+HELP = ("Для экзамена укажи проверенную дату, например /exam 04.06.2027 Русский язык. Напомню за неделю и за день в 10:00 МСК.\n\nЗадай дату и время по Москве, затем название события. Например,\n"
+        "/remind 15.05.2027 09:00 Пробник по математике\n"
+        "/reminders — список\n/cancel 1 — удалить напоминание №1")
+
+
+def api(method, **payload):
+    request = urllib.request.Request("https://api.telegram.org/bot"+os.environ["BOT_TOKEN"]+"/"+method,
+                                     json.dumps(payload).encode(), {"Content-Type":"application/json"})
+    with urllib.request.urlopen(request,timeout=45) as response:
+        data = json.load(response)
+        if not data.get("ok"):
+            raise RuntimeError("Bot API error")
+        return data["result"]
+
+
+def button(section):
+    return {"text":SECTIONS.get(section,"Открыть Ege.calc"),
+            "web_app":{"url":URL+"?section="+section}}
+
+
+def database(path):
+    db=sqlite3.connect(path)
+    db.execute("CREATE TABLE IF NOT EXISTS reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, chat INTEGER, due INTEGER, note TEXT, msg INTEGER, UNIQUE(chat,msg))")
+    db.execute("CREATE TABLE IF NOT EXISTS cursor (id INTEGER PRIMARY KEY, value INTEGER)")
+    return db
+
+
+def respond(db, msg, now):
+    chat=msg["chat"]["id"]
+    parts=msg.get("text","").strip().split(maxsplit=1)
+    cmd=parts[0].split("@")[0].removeprefix("/") if parts else ""
+    arg=parts[1] if len(parts)>1 else ""
+    if cmd=="calc" and arg:
+        scores=arg.split()
+        if 1<=len(scores)<=5 and all(s.isdecimal() and len(s)<=3 and int(s)<=100 for s in scores):
+            return {"text":f"Сумма за ЕГЭ · {sum(map(int,scores))} из {100*len(scores)}"}
+        return {"text":"Введи до пяти тестовых баллов от 0 до 100. Например, /calc 72 86 64"}
+    if cmd=="exam":
+        try:
+            day,subject=arg.split(maxsplit=1)
+            exam=datetime.strptime(day,"%d.%m.%Y").replace(hour=10,tzinfo=MSK)
+            if len(subject)>120:
+                raise ValueError()
+        except ValueError:
+            return {"text":HELP}
+        times=[int((exam-timedelta(days=d)).timestamp()) for d in (7,1)]
+        times=[t for t in times if t>now]
+        if not times:
+            return {"text":"Срок напоминаний уже прошёл. Выбери время через /remind."}
+        if db.execute("SELECT count(*) FROM reminders WHERE chat=?",(chat,)).fetchone()[0]+len(times)>15:
+            return {"text":"Лимит — 15 напоминаний. Проверь /reminders."}
+        note=f"ЕГЭ · {subject} · {day}"
+        for due in times:
+            db.execute("INSERT OR IGNORE INTO reminders(chat,due,note,msg) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM reminders WHERE chat=? AND due=? AND note=?)",
+                       (chat,due,note,-(msg['message_id']*2+times.index(due)),chat,due,note))
+        dates=', '.join(datetime.fromtimestamp(t,MSK).strftime('%d.%m.%Y') for t in times)
+        return {"text":f"{note}\nНапомню {dates} в 10:00 МСК. Управление — /reminders."}
+    if cmd=="remind":
+        try:
+            date,hour,note=arg.split(maxsplit=2)
+            due=int(datetime.strptime(date+" "+hour,"%d.%m.%Y %H:%M").replace(tzinfo=MSK).timestamp())
+            if due<=now or len(note)>200:
+                raise ValueError()
+        except ValueError:
+            return {"text":"Нужны будущая дата и текст до 200 знаков. "+HELP}
+        if db.execute("SELECT count(*) FROM reminders WHERE chat=?",(chat,)).fetchone()[0]>=15:
+            return {"text":"Уже есть 15 напоминаний. Удали лишнее через /cancel."}
+        db.execute("INSERT OR IGNORE INTO reminders(chat,due,note,msg) VALUES (?,?,?,?)",(chat,due,note,msg["message_id"]))
+        return {"text":f"Напомню {date} в {hour} по Москве. {note}"}
+    if cmd=="reminders":
+        rows=db.execute("SELECT id,due,note FROM reminders WHERE chat=? ORDER BY due",(chat,))
+        return {"text":"\n".join(f"№{i} · {datetime.fromtimestamp(d,MSK):%d.%m.%Y %H:%M} МСК · {t}" for i,d,t in rows) or HELP}
+    if cmd=="cancel":
+        if not arg.isdecimal() or len(arg)>18:
+            return {"text":HELP}
+        deleted=db.execute("DELETE FROM reminders WHERE chat=? AND id=?",(chat,int(arg))).rowcount
+        return {"text":"Напоминание удалено." if deleted else "Такого напоминания нет."}
+    if cmd in SECTIONS:
+        note={"settings":HELP,"calc":"Быстрая сумма в чате — /calc 72 86 64"}.get(cmd,"Открой нужный раздел в Ege.calc.")
+        return {"text":note,"reply_markup":{"inline_keyboard":[[button(cmd)]]}}
+    return {"text":"Привет! Рассчитай баллы, подбери вузы и следи за подготовкой. Для напоминаний отправь /remind.",
+            "reply_markup":{"inline_keyboard":[[button("home")],[button("calc"),button("universities")],
+            [button("progress"),button("favorites")],[button("settings")]]}}
+
+
+def deliver(db, now):
+    for i,chat,note in db.execute("SELECT id,chat,note FROM reminders WHERE due<=? ORDER BY due LIMIT 20",(now,)).fetchall():
+        try:
+            api("sendMessage",chat_id=chat,text="Напоминание · "+note)
+        except HTTPError as err:
+            if err.code not in (400,403):
+                raise
+        with db:
+            db.execute("DELETE FROM reminders WHERE id=?",(i,))
+
+
+def run():
+    db=database(os.getenv("BOT_DB","reminders.sqlite3"))
+    if api("getMe")["username"].lower()!="egecalcbot":
+        raise RuntimeError("Wrong bot")
+    api("setMyCommands",commands=[{"command":k,"description":v} for k,v in COMMANDS.items()])
+    api("setChatMenuButton",menu_button={"type":"web_app",**button("home")})
+    while True:
+        try:
+            deliver(db,int(time.time()))
+            offset=db.execute("SELECT value FROM cursor WHERE id=1").fetchone()
+            for update in api("getUpdates",offset=offset[0] if offset else 0,timeout=20,allowed_updates=["message"]):
+                msg=update.get("message",{})
+                with db:
+                    if msg.get("chat",{}).get("type")=="private":
+                        try:
+                            api("sendMessage",chat_id=msg["chat"]["id"],**respond(db,msg,int(time.time())))
+                        except HTTPError as err:
+                            if err.code not in (400,403):
+                                raise
+                    db.execute("INSERT OR REPLACE INTO cursor VALUES (1,?)",(update["update_id"]+1,))
+        except (OSError,RuntimeError,ValueError,sqlite3.Error):
+            print("Polling interrupted. Retrying shortly.",flush=True)
+            time.sleep(10)
+
+
+if __name__=="__main__":
+    if not os.getenv("BOT_TOKEN"):
+        raise SystemExit("Set BOT_TOKEN in the private runtime environment.")
+    try:
+        run()
+    except Exception:
+        raise SystemExit("Startup failed. Check token, bot username, database and network.") from None

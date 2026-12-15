@@ -145,7 +145,9 @@ async function restoreData(event){
     const data=JSON.parse(await file.text(),(k,v)=>['__proto__','constructor','prototype'].includes(k)?undefined:v);
     if(!validBackup(data)) throw new Error();
     if(!confirm('Заменить текущие данные и настройки содержимым резервной копии?')) return;
-    localStorage.setItem('egeStateV2',JSON.stringify(data.state));
+    if(miniLaunch){
+      if(!mini || !await mini.restore(data.state)) throw Error();
+    }else localStorage.setItem('egeStateV2',JSON.stringify(data.state));
     location.reload();
   } catch {
     byId('message').textContent='Не удалось восстановить данные. Проверь файл Ege.calc и свободное место.';

@@ -4,6 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b0a12" />
+  <script>
+    const miniLaunch = new URLSearchParams(location.hash.slice(1)).has('tgWebAppData');
+    let mini = null;
+    const miniReady = miniLaunch && new Promise(resolve=>{
+      const sdk=document.createElement('script');
+      sdk.src='https://telegram.org/js/telegram-web-app.js?65';
+      sdk.onload=()=>resolve(window.Telegram?.WebApp);
+      sdk.onerror=()=>resolve(null);
+      setTimeout(()=>resolve(null),6000);
+      document.head.append(sdk);
+    });
+  </script>
   <title>Ege.calc 1.4 · Новые возможности · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -823,7 +835,7 @@
     function loadSavedState() {
       const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, tasks: {}, ids: [], idPts: 0, cities: ['kzn'], screen: 'Home', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
       try {
-        const raw = localStorage.getItem('egeStateV2');
+        const raw = !miniLaunch && localStorage.getItem('egeStateV2');
         if (!raw) return def;
         const parsed = JSON.parse(raw);
         const st = Object.assign(def, parsed || {});
@@ -874,7 +886,7 @@
       if (!skipScroll) window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
-    function saveState() { try { localStorage.setItem('egeStateV2', JSON.stringify(state)); } catch (e) {} }
+    function saveState() { if(miniLaunch){mini?.save();return} try { localStorage.setItem('egeStateV2', JSON.stringify(state)); } catch (e) {} }
     function getSec(k) {
       if (!SUBJECTS[k]) return 0;
       const p = Math.min(SUBJECTS[k].max, Math.max(0, Number(state.primary[k] || 0)));
@@ -2193,14 +2205,27 @@
     });
 
   </script>
-  <script src="./look.js?v=3023c13b"></script>
+  <script src="./look.js?v=154c7783"></script>
   <script src="./admission.js?v=26521a6a"></script>
   <script>
+    async function startApp(){
+    if(miniLaunch){
+      document.body.inert=true;
+      try {
+        const mod=await import('./telegram.js?v=151cd9bd');
+        mini=await mod.connect(await miniReady);
+      } catch {
+        document.querySelector('.brand').after('Telegram недоступен. Данные этой сессии не сохраняются.');
+      } finally {document.body.inert=false}
+    }
     initLook();
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if (!miniLaunch && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     switchScreen(state.screen, true);
     renderAll();
-    loadCities();
+    const loading=loadCities();
+    mini?.start(loading);
+    }
+    startApp();
   </script>
 </body>
 </html>
