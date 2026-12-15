@@ -6,6 +6,7 @@ from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from bs4 import BeautifulSoup
+from requirements_2026 import enrich
 
 BASE_URL = "https://www.postupashkin.ru"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.8)"}
@@ -25,31 +26,6 @@ SKIP_KEYWORDS = (
 
 def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[⭐★☆]", "", text or "")).strip()
-
-
-def guess_subjects(code: str) -> list:
-    prefix = code[:2]
-    if prefix in ("01", "02", "09", "10"):
-        return ["rus", "math", ["inf", "phys"]]
-    if prefix in ("03", "07", "08", "11", "12", "13", "14", "15", "16", "20", "21", "22", "24", "27"):
-        return ["rus", "math", ["phys", "inf"]]
-    if prefix in ("04", "18"):
-        return ["rus", "chem", ["math", "bio"]]
-    if prefix == "05":
-        return ["rus", "geo", ["math", "bio"]]
-    if prefix in ("06", "19"):
-        return ["rus", "bio", ["chem", "math"]]
-    if prefix in ("30", "31", "32", "33", "34"):
-        return ["rus", "chem", "bio"]
-    if prefix == "37":
-        return ["rus", "bio", ["soc", "math"]]
-    if prefix == "38":
-        return ["rus", "math", ["soc", "inf", "eng"]]
-    if prefix in ("39", "40", "41", "42", "43", "44"):
-        return ["rus", "soc", ["hist", "eng"]]
-    if prefix == "45":
-        return ["rus", "eng", ["hist", "soc", "lit"]]
-    return ["rus", "math", ["inf", "phys", "soc"]]
 
 
 def fetch_cities(session: requests.Session) -> list[tuple[str, str]]:
@@ -173,16 +149,26 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
                 entries[key] = {
                     "u": uni_name,
                     "p": prog,
-                    "s": guess_subjects(code),
+                    "s": [],
                     "b": score,
                     "l": uni_slug,
                 }
             elif score < entries[key]["b"]:
                 entries[key]["b"] = score
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[ERR SCORES] {uni_slug}: {exc}")
+        return []
 
-    return list(entries.values())
+    rows = list(entries.values())
+    if rows:
+        try:
+            response = session.get(f"{BASE_URL}/catalog/{uni_slug}", timeout=25)
+            response.raise_for_status()
+            enrich(rows, response.content.decode("utf-8"))
+        except Exception as exc:
+            print(f"[ERR SUBJECTS] {uni_slug}: {exc}")
+            enrich(rows, "")
+    return rows
 
 
 def process_city(city_slug: str, city_name: str) -> tuple[str, str, list[dict]]:
@@ -222,7 +208,12 @@ def main() -> None:
         print("Не удалось получить список городов.")
         return
 
-    cities_index: list[dict] = []
+    index_path = os.path.join(DATA_DIR, "cities.json")
+    old_index = {}
+    if os.path.isfile(index_path):
+        with open(index_path, encoding="utf-8") as file:
+            old_index = {city["id"]: city for city in json.load(file)["cities"]}
+    cities_index = dict(old_index)
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = {
             executor.submit(process_city, slug, name): (slug, name)
@@ -232,7 +223,22 @@ def main() -> None:
             city_slug, city_name, programs = future.result()
             city_path = os.path.join(DATA_DIR, f"{city_slug}.json")
 
+            previous = load_existing_city(city_path)
             if programs:
+                # Do not drop programs on a partial response. Retain documented
+                # requirements only for the same 2026 program, never legacy guesses.
+                merged = {(r["l"], r["p"]): r for r in programs}
+                for old in previous:
+                    if not old.get("l"):
+                        continue
+                    key = old["l"], old["p"]
+                    if key not in merged:
+                        merged[key] = old if old.get("source") else dict(old, s=[])
+                    elif old.get("source") and old.get("year") == 2026:
+                        new = merged[key]
+                        if not new["s"] and new["b"] <= 100 * (len(old["s"]) + len(old.get("dvi", []))) + 10:
+                            merged[key] = dict(old, b=new["b"], u=new["u"])
+                programs = list(merged.values())
                 programs.sort(key=lambda x: x["b"], reverse=True)
                 with open(city_path, "w", encoding="utf-8") as f:
                     json.dump(programs, f, ensure_ascii=False, separators=(",", ":"))
@@ -245,14 +251,14 @@ def main() -> None:
                     print(f"[CACHE] {city_name}: оставлено {final_count} спец.")
 
             if final_count:
-                cities_index.append({
+                cities_index[city_slug] = {
                     "id": city_slug,
                     "name": city_name,
                     "count": final_count,
-                })
+                }
 
     if cities_index:
-        cities_index.sort(key=lambda x: x["count"], reverse=True)
+        cities_index = sorted(cities_index.values(), key=lambda x: x["count"], reverse=True)
         payload = {
             "updated": datetime.now().strftime("%d.%m.%Y"),
             "cities": cities_index,
