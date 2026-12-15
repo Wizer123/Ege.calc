@@ -64,9 +64,15 @@ h3 {font-size:1.1rem}
 .ring-val {font-size:3.3rem;letter-spacing:-.04em}
 .ring-sub {font-size:.9rem;letter-spacing:0}
 #ringName {text-align:center;margin:0 0 9px;font-size:1.2rem}
-#certificate {text-align:center;color:#ffbc75;margin:5px auto;font-size:.85rem;font-weight:700}
 #ringName {margin-bottom:14px}
-#certificate {margin:-4px 0 14px;font-size:clamp(.74rem,3.3vw,.85rem)}
+#certificate {
+  width:fit-content; max-width:100%; margin:-4px auto 14px;
+  padding:5px 11px; border-radius:18px; text-align:center; text-wrap:balance;
+  font-size:clamp(.74rem,3.3vw,.85rem); font-weight:700; color:#ffbc75;
+  border:1px solid currentColor;
+  border-color:color-mix(in srgb,currentColor 48%,transparent);
+  background:color-mix(in srgb,currentColor 9%,transparent);
+}
 #examMinimums>div {display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)}
 .next-pill {font-size:.78rem;text-align:center;color:var(--text)}
 .task-card {padding:0 14px}
