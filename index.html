@@ -92,7 +92,7 @@
     .picker-wrap.hidden { display: none; }
     .picker-head { display: flex; justify-content: space-between; font-size: 0.76rem; color: var(--muted); margin-bottom: 8px; }
     .subj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-    .subj-tile {
+    .subj-tile { min-width: 0; font-family: inherit;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
       background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
       padding: 8px 9px; cursor: pointer; color: var(--muted);
@@ -105,6 +105,7 @@
       display: flex; align-items: center; justify-content: center; font-size: 0.7rem;
       font-weight: 800; color: #fff; flex-shrink: 0;
     }
+    .subj-tile:disabled { opacity: .45; cursor: not-allowed; }
     .subj-tile.active { color: var(--text); }
 
     /* Единый ряд вкладок-предметов */
@@ -419,8 +420,8 @@
       </div>
       <div class="picker-wrap hidden" id="pickerWrap">
         <div class="picker-head">
-          <span>Отметь, какие предметы сдаёшь</span>
-          <span id="pickerCount">3 выбрано</span>
+          <span id="pickerHint">Отметь, какие предметы сдаёшь</span>
+          <span id="pickerCount" style="white-space:nowrap" aria-live="polite">3 из 5</span>
         </div>
         <div class="subj-grid" id="subjGrid"></div>
       </div>
@@ -527,6 +528,10 @@
           <input type="text" id="customUniName" placeholder="Вуз (напр. КФУ)" />
           <input type="text" id="customProgName" placeholder="Направление" />
         </div>
+        <label class="muted" style="display:flex;gap:6px;align-items:center;margin-bottom:9px">
+          <input type="checkbox" id="customSubjects" style="width:auto">
+          <span id="customSubjectsLabel"></span>
+        </label>
         <div class="row-flex" style="margin-bottom:0;">
           <input type="number" id="customBudget" placeholder="Проходной балл" />
           <button class="btn" onclick="saveCustomUni()">Сохранить</button>
@@ -700,6 +705,7 @@
       });
     }
 
+    const MAX_SUBJECTS = 5;
     function loadSavedState() {
       const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, tasks: {}, ids: [], idPts: 0, cities: ['kzn'], screen: 'Calc', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
       try {
@@ -707,7 +713,10 @@
         if (!raw) return def;
         const parsed = JSON.parse(raw);
         const st = Object.assign(def, parsed || {});
-        if (!Array.isArray(st.selected) || !st.selected.length) st.selected = ['rus', 'math', 'inf'];
+        st.selected = Array.isArray(st.selected)
+          ? [...new Set(st.selected)].filter(k => Object.hasOwn(SUBJECTS, k)).slice(0, MAX_SUBJECTS)
+          : [];
+        if (!st.selected.length) st.selected = ['rus', 'math', 'inf'];
         if (!st.primary || typeof st.primary !== 'object') st.primary = { rus: 43, math: 17, inf: 29 };
         if (!st.tasks || typeof st.tasks !== 'object') st.tasks = {};
         if (!Array.isArray(st.cities) || !st.cities.length) {
@@ -1153,16 +1162,21 @@
       idTag.style.display = idPts > 0 ? 'inline-block' : 'none';
       idTag.textContent = `+${idPts} доп.`;
       document.getElementById('pickBtnText').textContent = `Предметы (${cnt}) ${hidden ? '⌄' : '⌃'}`;
-      document.getElementById('pickerCount').textContent = `${cnt} выбрано`;
+      document.getElementById('pickerCount').textContent = `${cnt} из ${MAX_SUBJECTS}`;
+      const atLimit = cnt >= MAX_SUBJECTS;
+      document.getElementById('pickerHint').textContent = atLimit
+        ? 'Чтобы заменить предмет, сними галочку' : 'Отметь, какие предметы сдаёшь';
+      document.getElementById('customSubjectsLabel').textContent =
+        'Экзамены направления — ' + state.selected.map(k => SUBJECTS[k].short).join(' + ');
 
       document.getElementById('subjGrid').innerHTML = Object.entries(SUBJECTS).map(([k, s]) => {
         const act = state.selected.includes(k);
         const st = act ? `border-color:${s.color}; background:${s.color}18;` : '';
         const chkSt = act ? `background:${s.color}; border-color:${s.color};` : '';
-        return `<div class="subj-tile ${act ? 'active' : ''}" style="${st}" onclick="toggleSubj('${k}')">
+        return `<button type="button" aria-pressed="${act}" ${atLimit && !act ? 'disabled' : ''} class="subj-tile ${act ? 'active' : ''}" style="${st}" onclick="toggleSubj('${k}')">
           <div class="subj-tile-left"><span class="dot" style="background:${s.color}"></span><span class="subj-name">${s.name}</span></div>
           <div class="subj-check" style="${chkSt}">${act ? '✓' : ''}</div>
-        </div>`;
+        </button>`;
       }).join('');
     }
 
@@ -1173,6 +1187,7 @@
           if (activeSubj === k) activeSubj = state.selected[0];
         }
       } else {
+        if (state.selected.length >= MAX_SUBJECTS) return;
         state.selected.push(k);
         if (state.primary[k] == null) state.primary[k] = Math.round(SUBJECTS[k].max * 0.7);
         activeSubj = k;
@@ -1536,6 +1551,8 @@
         if (q.trim() && !matchesUniQuery(item, q)) return false;
 
         const requirements = item.s;
+        // Each alternative group counts as one required exam.
+        if (onlyMatch && requirements?.length !== scores.size) return false;
         if (!requirements?.length) {
           evaluations.set(item, { score: null, reason: 'Предметы не указаны' });
           return true;
@@ -1578,9 +1595,15 @@
       document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length}. Наборы предметов и расчёты ориентировочные. Сверь условия с вузом.`;
       const listEl = document.getElementById('uniList');
       if (!filtered.length) {
+        if (onlyMatch) {
+          const n = scores.size;
+          const noun = n === 1 ? 'предмет' : n < 5 ? 'предмета' : 'предметов';
+          listEl.innerHTML = `<div class="status-msg">Нет совпадений с точным набором (${n} ${noun}). Измени выбор или отключи «Мои предметы», чтобы снять ограничение.</div>`;
+          return;
+        }
         listEl.innerHTML = onlyFav
           ? '<div class="status-msg">В выбранных городах избранных направлений нет. Добавь звёздочкой ★ или нажми «🌍 Вся РФ».</div>'
-          : '<div class="status-msg">Ничего не найдено. Попробуй выключить «Мои предметы» или изменить запрос.</div>';
+          : '<div class="status-msg">Ничего не найдено. Измени запрос или выбери другой город.</div>';
         return;
       }
 
@@ -1648,7 +1671,15 @@
       const p = document.getElementById('customProgName').value.trim();
       const b = parseInt(document.getElementById('customBudget').value, 10);
       if (!u || !p || !b) return;
-      state.customUnis.unshift({ city: state.cities[0] || 'kzn', u, p, s: [], b, c: null });
+      const checkbox = document.getElementById('customSubjects');
+      const s = checkbox.checked ? [...state.selected] : [];
+      state.customUnis.unshift({ city: state.cities[0] || 'kzn', u, p, s, b, c: null });
+      checkbox.checked = false;
+      if (!s.length && onlyMatch) {
+        onlyMatch = false;
+        document.getElementById('btnOnlyMatch').classList.remove('on');
+        document.getElementById('btnOnlyMatch').textContent = 'Мои предметы';
+      }
       saveState();
       document.getElementById('addUniForm').style.display = 'none';
       renderUnis(true);
