@@ -320,12 +320,12 @@
     .search-opt.active { background: var(--purple-soft); color: #fff; }
 
     /* Вузы */
-    #examCount {
-      width: 100%; padding: 10px; margin-bottom: 10px; color: var(--text);
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 11px; font: inherit; font-size: .83rem;
-    }
-    .uni-source { display: inline-block; margin-top: 6px; color: #c4b5fd; font-size: .76rem; }
+    #subjectOptions { max-height:min(32dvh,220px); overscroll-behavior:contain; }
+    #subjectOptions .search-opt { min-height:42px; }
+    #subjectOptions [aria-selected=true], #subjectOptions .search-opt:hover { background:var(--purple-soft); }
+    #subjectTags { display:flex; gap:6px; flex-wrap:wrap; }
+    #subjectTags:not(:empty) { margin-bottom:9px; }
+    #subjectTags button { color:#eee1ff; background:var(--purple-soft); border:1px solid var(--purple); }
     .uni-actions {
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-auto-rows: 1fr; gap: 8px; margin-bottom: 10px;
@@ -567,12 +567,14 @@
         <button class="btn-sec" type="button" id="clearOffers">Сбросить фильтры</button>
       </details>
       <dialog id="program" aria-labelledby="programTitle"></dialog>
-      <select id="examCount" aria-label="Всего испытаний с учётом ДВИ">
-        <option value="0">Любое число испытаний</option>
-        <option value="3">3 испытания (ЕГЭ + ДВИ)</option>
-        <option value="4">4 испытания (ЕГЭ + ДВИ)</option>
-        <option value="5">5 испытаний (ЕГЭ + ДВИ)</option>
-      </select>
+      <label for="subjectQuery" class="field-lbl">Предметы · ЕГЭ + ДВИ</label>
+      <div class="search-box">
+        <input id="subjectQuery" type="text" role="combobox" aria-controls="subjectOptions"
+          aria-expanded="false" aria-autocomplete="list" autocomplete="off" enterkeyhint="done"
+          placeholder="Например, математика или 3">
+        <div class="search-dropdown" id="subjectOptions" role="listbox" hidden></div>
+      </div>
+      <div id="subjectTags"></div>
       <div class="uni-actions">
         <button class="chip-btn on" id="btnOnlyMatch">✓ Мои предметы</button>
         <button class="chip-btn" id="btnSortPass">↓ Куда прохожу</button>
@@ -1678,7 +1680,6 @@
       const mode = byId('extraMode').value, order = byId('offerSort').value;
       const count = [seats,price,pass,mode,order].filter(Boolean).length;
       byId('filterCount').textContent = count ? '· ' + count : '';
-      const examCount = Number(document.getElementById('examCount').value);
       const scores = new Map(state.selected.map(k => [k, getSec(k)]));
       const bonus = getIdPts();
       const combinations = new Map();
@@ -1696,6 +1697,7 @@
         const extra = item.dvi?.length || 0;
         if (mode === 'yes' && !extra) return false;
         if (mode === 'no' && (extra || !requirements.length)) return false;
+        if (chosen.size && !fitsSubjects(requirements)) return false;
         if (examCount && requirements.length + extra !== examCount) return false;
         // Each alternative group counts as one required exam.
         if (onlyMatch && requirements.length + extra !== scores.size) return false;
@@ -1766,7 +1768,7 @@
         if (onlyMatch) {
           const n = scores.size;
           const noun = n === 1 ? 'предмет' : n < 5 ? 'предмета' : 'предметов';
-          listEl.innerHTML = `<div class="status-msg">Нет совпадений с точным набором (${n} ${noun}). Проверь фильтры. Для поиска по общему числу испытаний выбери его над кнопками.</div>`;
+          listEl.innerHTML = `<div class="status-msg">Нет совпадений с точным набором (${n} ${noun}). Проверь фильтры. Введи количество в поле «Предметы».</div>`;
           return;
         }
         listEl.innerHTML = onlyFav
@@ -2008,7 +2010,7 @@
     });
     byId('clearOffers').onclick = () => {
       byId('advanced').querySelectorAll('input,select').forEach(el=>el.value='');
-      byId('examCount').value='0';
+      resetSubjects();
       renderUnis(true);
     };
     document.getElementById('btnAllRussia').addEventListener('click', e => {
@@ -2023,14 +2025,90 @@
         loadSelectedCities();
       }
     });
-    document.getElementById('examCount').addEventListener('change', e => {
-      // Browse by total exams independently of the user's current EGE set.
-      if (Number(e.target.value) && onlyMatch) document.getElementById('btnOnlyMatch').click();
+    const picker = byId('subjectQuery');
+    const options = byId('subjectOptions');
+    const chosen = new Set();
+    let examCount = 0;
+    const countLabel = n => n + (n === 5 ? ' предметов' : ' предмета');
+    const choices = [
+      {id:'any', label:'Любое число предметов'},
+      ...[3,4,5].map(n=>({id:String(n), label:countLabel(n), alias:['','','','три','четыре','пять'][n]})),
+      ...Object.entries(SUBJECTS).map(([id,s])=>({id,label:s.name,alias:s.short}))
+    ];
+    let suggestions = [], highlighted = -1;
+    function hideSubjects() {
+      options.hidden = true;
+      picker.setAttribute('aria-expanded','false');
+      picker.removeAttribute('aria-activedescendant');
+    }
+    function suggestSubjects() {
+      const q = picker.value.trim().toLowerCase().replace(/ё/g,'е');
+      suggestions = choices.filter(c=>!chosen.has(c.id) &&
+        (c.label+' '+(c.alias||'')).toLowerCase().replace(/ё/g,'е').includes(q));
+      highlighted = -1;
+      picker.removeAttribute('aria-activedescendant');
+      options.innerHTML = suggestions.map((c,i)=>
+        `<div role="option" id="subjectOpt${i}" data-option="${i}" class="search-opt">${c.label}</div>`
+      ).join('') || '<div class="search-opt">Нет совпадений</div>';
+      options.hidden = false;
+      options.scrollTop = 0;
+      picker.setAttribute('aria-expanded','true');
+    }
+    function resetSubjects() {
+      chosen.clear();
+      examCount = 0;
+      picker.value = '';
+      hideSubjects();
+      byId('subjectTags').replaceChildren();
+    }
+    function applySubject(id) {
+      if (id === 'any') resetSubjects();
+      else if (Number(id)) examCount = examCount === Number(id) ? 0 : Number(id);
+      else if (chosen.has(id)) chosen.delete(id);
+      else chosen.add(id);
+      picker.value = '';
+      hideSubjects();
+      picker.blur();
+      byId('subjectTags').innerHTML = choices.filter(c=>chosen.has(c.id) || Number(c.id)===examCount)
+        .map(c=>`<button type="button" class="city-chip" data-remove="${c.id}" aria-label="Убрать ${c.label}">${c.label} ×</button>`).join('');
+      if (onlyMatch) byId('btnOnlyMatch').click();
       else renderUnis(true);
-    });
+    }
+    picker.onfocus = picker.oninput = picker.onclick = suggestSubjects;
+    picker.onblur = () => { hideSubjects(); picker.value = ''; };
+    options.onmousedown = e => e.preventDefault();
+    options.onclick = e => {
+      const choice = suggestions[e.target.dataset.option];
+      if (choice) applySubject(choice.id);
+    };
+    byId('subjectTags').onclick = e => {
+      if (e.target.dataset.remove) applySubject(e.target.dataset.remove);
+    };
+    picker.onkeydown = e => {
+      if (e.key === 'Escape') return picker.blur();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const choice = suggestions[Math.max(0,highlighted)];
+        if (choice) applySubject(choice.id);
+      }
+      if (!['ArrowDown','ArrowUp'].includes(e.key) || !suggestions.length) return;
+      e.preventDefault();
+      highlighted = (highlighted + (e.key==='ArrowDown' ? 1 : -1) + suggestions.length) % suggestions.length;
+      const active = options.children[highlighted];
+      for (const node of options.children) node.setAttribute('aria-selected',String(node===active));
+      picker.setAttribute('aria-activedescendant',active.id);
+      active.scrollIntoView({block:'nearest'});
+    };
+    // Two chosen alternatives cannot satisfy a single admission slot.
+    function fitsSubjects(slots) {
+      if (!chosen.size) return true;
+      const available = slots.map(slot=>[slot].flat());
+      const matches = [...chosen].map(key=>available.flatMap((group,i)=>group.includes(key)?[i]:[]));
+      return bestExamSum(matches,new Map(slots.map((_,i)=>[i,0]))) !== null;
+    }
     document.getElementById('btnOnlyMatch').addEventListener('click', e => {
       onlyMatch = !onlyMatch;
-      if (onlyMatch) document.getElementById('examCount').value = '0';
+      if (onlyMatch) resetSubjects();
       e.target.classList.toggle('on', onlyMatch);
       e.target.textContent = onlyMatch ? '✓ Мои предметы' : 'Мои предметы';
       renderUnis(true);
