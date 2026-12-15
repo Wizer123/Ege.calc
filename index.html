@@ -325,14 +325,27 @@
     #subjectOptions [aria-selected=true], #subjectOptions .search-opt:hover { background:var(--purple-soft); }
     #subjectTags { display:flex; gap:6px; flex-wrap:wrap; }
     #subjectTags:not(:empty) { margin-bottom:9px; }
-    #subjectTags button { color:#eee1ff; background:var(--purple-soft); border:1px solid var(--purple); }
+    #subjectTags button {
+      color:var(--text); background:var(--purple-soft); border:1px solid var(--tone);
+      background:color-mix(in srgb,var(--tone) 14%,var(--card));
+      border-radius:16px; padding:6px 10px; font:inherit; font-size:.78rem; cursor:pointer;
+    }
+    .subject-modes {
+      display:grid; grid-template-columns: 1.4fr 1fr; padding:3px; gap:3px;
+      background:#0e0d16; border:1px solid var(--border); border-radius:13px; margin-bottom:9px;
+    }
+    .subject-modes button {
+      border:none; background:transparent; border-radius:10px; color:var(--muted);
+      min-height:36px; font-size:.8rem; font-weight:600; cursor:pointer;
+    }
+    .subject-modes [aria-pressed=true] { background:#392451; color:#f3e8ff; }
     .uni-actions {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-rows: 1fr; gap: 8px; margin-bottom: 10px;
+      display: grid; grid-template-columns: minmax(0,1.22fr) minmax(0,1.08fr) minmax(0,1fr);
+      grid-auto-rows: 1fr; gap: 5px; margin-bottom: 10px;
     }
     .uni-actions > button {
       min-width: 0; min-height: 42px; margin: 0; padding: 8px 4px;
-      border-radius: 11px; font-size: 0.8rem; line-height: 1.25;
+      border-radius: 11px; font-size: clamp(.7rem,3.1vw,.8rem); line-height: 1.25;
       white-space: normal; overflow-wrap: anywhere; text-align: center;
     }
     .uni-estimate { margin-top: 5px; font-size: 0.76rem; color: #ddd6fe; }
@@ -567,16 +580,19 @@
         <button class="btn-sec" type="button" id="clearOffers">Сбросить фильтры</button>
       </details>
       <dialog id="program" aria-labelledby="programTitle"></dialog>
-      <label for="subjectQuery" class="field-lbl">Предметы · ЕГЭ + ДВИ</label>
-      <div class="search-box">
-        <input id="subjectQuery" type="text" role="combobox" aria-controls="subjectOptions"
+      <div class="field-lbl">Предметы · ЕГЭ + ДВИ</div>
+      <div class="subject-modes" role="group" aria-label="Выбор предметов">
+        <button id="fromCalc" aria-pressed="true">Из калькулятора</button>
+        <button id="manualMode" aria-pressed="false">Вручную</button>
+      </div>
+      <div id="subjectTags"></div>
+      <div class="search-box" id="manualBox" hidden>
+        <input aria-label="Название или количество предметов" id="subjectQuery" type="text" role="combobox" aria-controls="subjectOptions"
           aria-expanded="false" aria-autocomplete="list" autocomplete="off" enterkeyhint="done"
           placeholder="Например, математика или 3">
         <div class="search-dropdown" id="subjectOptions" role="listbox" hidden></div>
       </div>
-      <div id="subjectTags"></div>
       <div class="uni-actions">
-        <button class="chip-btn on" id="btnOnlyMatch">✓ Мои предметы</button>
         <button class="chip-btn" id="btnSortPass">↓ Куда прохожу</button>
         <button class="chip-btn" id="btnOnlyFav">★ Избранное</button>
         <button class="btn" id="btnToggleAdd">+ Свой вуз</button>
@@ -1655,6 +1671,7 @@
 
     function renderUnis(resetLimit = false) {
       if (resetLimit) uniLimit = 60;
+      renderSubjectMode();
       if (state.screen !== 'Unis') return;
       renderFavPlanPanel();
       if (allRussia && allRussiaLoading) return;
@@ -1768,7 +1785,7 @@
         if (onlyMatch) {
           const n = scores.size;
           const noun = n === 1 ? 'предмет' : n < 5 ? 'предмета' : 'предметов';
-          listEl.innerHTML = `<div class="status-msg">Нет совпадений с точным набором (${n} ${noun}). Проверь фильтры. Введи количество в поле «Предметы».</div>`;
+          listEl.innerHTML = `<div class="status-msg">Нет совпадений с точным набором (${n} ${noun}). Проверь фильтры. Выбери «Вручную», чтобы изменить набор.</div>`;
           return;
         }
         listEl.innerHTML = onlyFav
@@ -1846,10 +1863,9 @@
       const s = checkbox.checked ? [...state.selected] : [];
       state.customUnis.unshift({ city: state.cities[0] || 'kzn', u, p, s, b, c: null });
       checkbox.checked = false;
-      if (!s.length && onlyMatch) {
+      if (!s.length) {
         onlyMatch = false;
-        document.getElementById('btnOnlyMatch').classList.remove('on');
-        document.getElementById('btnOnlyMatch').textContent = 'Мои предметы';
+        resetSubjects();
       }
       saveState();
       document.getElementById('addUniForm').style.display = 'none';
@@ -2062,6 +2078,10 @@
       byId('subjectTags').replaceChildren();
     }
     function applySubject(id) {
+      if (onlyMatch) {
+        onlyMatch = false;
+        state.selected.forEach(key=>chosen.add(key));
+      }
       if (id === 'any') resetSubjects();
       else if (Number(id)) examCount = examCount === Number(id) ? 0 : Number(id);
       else if (chosen.has(id)) chosen.delete(id);
@@ -2069,11 +2089,29 @@
       picker.value = '';
       hideSubjects();
       picker.blur();
-      byId('subjectTags').innerHTML = choices.filter(c=>chosen.has(c.id) || Number(c.id)===examCount)
-        .map(c=>`<button type="button" class="city-chip" data-remove="${c.id}" aria-label="Убрать ${c.label}">${c.label} ×</button>`).join('');
-      if (onlyMatch) byId('btnOnlyMatch').click();
-      else renderUnis(true);
+      renderUnis(true);
     }
+    function renderSubjectMode() {
+      byId('fromCalc').setAttribute('aria-pressed', String(onlyMatch));
+      byId('manualMode').setAttribute('aria-pressed', String(!onlyMatch));
+      byId('manualBox').hidden = onlyMatch;
+      const selected = onlyMatch ? state.selected : [...chosen];
+      const tags = examCount ? [String(examCount), ...selected] : selected;
+      byId('subjectTags').innerHTML = tags.map(id=>{
+        const label = SUBJECTS[id]?.name || countLabel(Number(id));
+        return `<button type="button" style="--tone:${SUBJECTS[id]?.color || 'var(--purple)'}" data-remove="${id}" aria-label="Убрать ${label}">${label} ×</button>`;
+      }).join('');
+    }
+    byId('fromCalc').onclick = () => {
+      onlyMatch = true;
+      resetSubjects();
+      renderUnis(true);
+    };
+    byId('manualMode').onclick = () => {
+      onlyMatch = false;
+      renderUnis(true);
+      picker.focus();
+    };
     picker.onfocus = picker.oninput = picker.onclick = suggestSubjects;
     picker.onblur = () => { hideSubjects(); picker.value = ''; };
     options.onmousedown = e => e.preventDefault();
@@ -2106,13 +2144,6 @@
       const matches = [...chosen].map(key=>available.flatMap((group,i)=>group.includes(key)?[i]:[]));
       return bestExamSum(matches,new Map(slots.map((_,i)=>[i,0]))) !== null;
     }
-    document.getElementById('btnOnlyMatch').addEventListener('click', e => {
-      onlyMatch = !onlyMatch;
-      if (onlyMatch) resetSubjects();
-      e.target.classList.toggle('on', onlyMatch);
-      e.target.textContent = onlyMatch ? '✓ Мои предметы' : 'Мои предметы';
-      renderUnis(true);
-    });
     document.getElementById('btnSortPass').addEventListener('click', e => {
       byId('offerSort').value='';
       sortByPass = !sortByPass;
