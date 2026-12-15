@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import requests
 from bs4 import BeautifulSoup
 from requirements_2026 import enrich
+from offers import prices, merge_rows, write_bundle
 
 BASE_URL = "https://www.postupashkin.ru"
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; EgeCalcBot/2.8)"}
@@ -120,16 +121,21 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
         if not table:
             return []
 
+        headers = [th.get_text(strip=True) for th in table.select("tr:first-child th")]
+        seats = headers.index("Мест") if "Мест" in headers else None
         for tr in table.find_all("tr")[1:]:
             tds = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
             if len(tds) < 6 or "Очная" not in tds[1]:
                 continue
 
             score_str = tds[-1].strip()
-            if not score_str.isdigit():
+            places = None
+            if seats is not None and seats < len(tds) and tds[seats].isdecimal():
+                places = int(tds[seats])
+            score = int(score_str) if score_str.isdecimal() else None
+            if score is None and (not places or score_str not in ("—", "-", "")):
                 continue
-            score = int(score_str)
-            if not (115 <= score <= 510):
+            if score is not None and not (115 <= score <= 510):
                 continue
 
             row_meta = " ".join(tds[1:-1]).lower()
@@ -141,11 +147,13 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
                 continue
 
             code = m.group(1)
+            if code[3:5] not in ("03", "05") and score is None:
+                continue
             title = clean_text(re.sub(r"В план поступления.*", "", m.group(2)))
             prog = f"{title} ({code})"
             key = (uni_name, prog)
 
-            if key not in entries:
+            if key not in entries or (score is not None and score < (entries[key]["b"] or 511)):
                 entries[key] = {
                     "u": uni_name,
                     "p": prog,
@@ -153,21 +161,29 @@ def parse_uni(session: requests.Session, uni_slug: str, fallback_name: str) -> l
                     "b": score,
                     "l": uni_slug,
                 }
-            elif score < entries[key]["b"]:
-                entries[key]["b"] = score
+                # Same admission group as the minimum historical score.
+                if places is not None:
+                    entries[key]["places"] = places
     except Exception as exc:
         print(f"[ERR SCORES] {uni_slug}: {exc}")
         return []
 
     rows = list(entries.values())
     if rows:
+        cards = None
         try:
             response = session.get(f"{BASE_URL}/catalog/{uni_slug}", timeout=25)
             response.raise_for_status()
-            enrich(rows, response.content.decode("utf-8"))
+            cards = enrich(rows, response.content.decode("utf-8"))
         except Exception as exc:
             print(f"[ERR SUBJECTS] {uni_slug}: {exc}")
             enrich(rows, "")
+        try:
+            response = session.get(f"{BASE_URL}/catalog/{uni_slug}/stoimost", timeout=25)
+            response.raise_for_status()
+            prices(rows, response.content.decode("utf-8"), uni_slug, cards)
+        except Exception as exc:
+            print(f"[ERR TUITION] {uni_slug}: {exc}")
     return rows
 
 
@@ -225,21 +241,7 @@ def main() -> None:
 
             previous = load_existing_city(city_path)
             if programs:
-                # Do not drop programs on a partial response. Retain documented
-                # requirements only for the same 2026 program, never legacy guesses.
-                merged = {(r["l"], r["p"]): r for r in programs}
-                for old in previous:
-                    if not old.get("l"):
-                        continue
-                    key = old["l"], old["p"]
-                    if key not in merged:
-                        merged[key] = old if old.get("source") else dict(old, s=[])
-                    elif old.get("source") and old.get("year") == 2026:
-                        new = merged[key]
-                        if not new["s"] and new["b"] <= 100 * (len(old["s"]) + len(old.get("dvi", []))) + 10:
-                            merged[key] = dict(old, b=new["b"], u=new["u"])
-                programs = list(merged.values())
-                programs.sort(key=lambda x: x["b"], reverse=True)
+                programs = merge_rows(previous, programs)
                 with open(city_path, "w", encoding="utf-8") as f:
                     json.dump(programs, f, ensure_ascii=False, separators=(",", ":"))
                 final_count = len(programs)
@@ -265,6 +267,7 @@ def main() -> None:
         }
         with open(os.path.join(DATA_DIR, "cities.json"), "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
+        write_bundle(DATA_DIR, cities_index)
         print(f"Готово! Собрано городов: {len(cities_index)} ({payload['updated']})")
     else:
         print("Программы не найдены, cities.json не перезаписан.")

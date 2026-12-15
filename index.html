@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b0a12" />
-  <title>ЕГЭ Калькулятор 2026–2027</title>
+  <title>Ege.calc 1.2 · Умный подбор · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -403,7 +403,38 @@
     .muted { color: var(--muted); font-size: 0.77rem; }
     .status-msg { text-align: center; padding: 16px; color: var(--muted); font-size: 0.82rem; }
     svg.chart { width: 100%; height: 140px; background: #0e0d16; border-radius: 12px; border: 1px solid var(--border); margin-top: 8px; }
-  </style>
+      #advanced, #program {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; font-size: .86rem;
+    }
+    #advanced { margin: 0 0 10px; padding: 10px 12px; }
+    #advanced summary { color: #d8b4fe; font-weight: 650; cursor: pointer; }
+    #advanced select, #advanced input { margin-top: 5px; min-width: 0; }
+    #advanced select { width:100%; background: #10101a; color: inherit; padding: 9px; border-radius: 10px; border:1px solid var(--border); }
+    .filter-grid, .metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0; }
+    .filter-grid label { min-width:0; font-size:.78rem; }
+    .uni-card { display:block; cursor:pointer; padding:14px; margin-bottom:12px; border-radius:18px; }
+    .uni-card:hover, .uni-card:focus-within { border-color:#8559b5; }
+    .uni-head, .uni-foot, .sheet-head { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+    .uni-head .fav-btn.active { color:#facc15; }
+    .uni-head .fav-btn { flex:none; font-size:1.45rem; width:40px; height:40px; color:#928ca8; }
+    .uni-title { font-size:.98rem; line-height:1.3; }
+    .uni-prog { font-size:.88rem; color:#e0dcef; margin-bottom:10px; overflow-wrap:anywhere; }
+    .uni-foot { border-top:1px solid var(--border); padding-top:9px; flex-wrap:wrap; }
+    .uni-foot button, .sheet-head button { color:#d8b4fe; font-weight:700; border:none; background:none; padding:7px 0; cursor:pointer; }
+    .metrics > div { background:#12111c; padding:9px; border-radius:12px; min-width:0; overflow-wrap:anywhere; }
+    .metrics small { display:block; color:var(--muted); font-size:.72rem; margin-bottom:3px; }
+    .metrics strong { font-size:.87rem; font-variant-numeric:tabular-nums; }
+    #program { margin:auto; width:min(94vw,500px); max-height:88dvh; padding:18px; overscroll-behavior:contain; line-height:1.5; overflow-wrap:anywhere; }
+    #program::backdrop { background:#05030bcc; backdrop-filter:blur(4px); }
+    #program h2 { font-size:1.12rem; margin:10px 0 4px; }
+    #program p { margin:9px 0; }
+    #program input { margin:4px 0 10px; font-size:16px; }
+    #program .btn { width:100%; margin-top:10px; padding:12px; }
+    #program a { margin-right:12px; }
+    #program output { display:block; color:#d8b4fe; font-weight:700; }
+    body:has(#program[open]) { overflow:hidden; }
+</style>
 </head>
 <body>
 
@@ -513,7 +544,7 @@
       <div class="search-box" id="citySearchBox">
         <label class="field-lbl" id="cityLabel">Города</label>
         <div class="city-row">
-          <input type="text" id="cityInput" placeholder="Добавить город (Казань, Москва...)" autocomplete="off" />
+          <input type="text" id="cityInput" placeholder="Добавить город" autocomplete="off" />
           <button class="chip-btn" id="btnAllRussia">🌍 Вся РФ</button>
         </div>
         <div class="city-chips" id="cityChips"></div>
@@ -521,8 +552,21 @@
       </div>
       <div style="margin-bottom:9px;">
         <label class="field-lbl">Поиск</label>
-        <input type="text" id="uniSearch" placeholder="Вуз, аббревиатура (ПГУПС, КФУ) или специальность..." />
+        <input type="text" id="uniSearch" placeholder="Вуз, код или направление" />
       </div>
+      <details id="advanced">
+        <summary>Фильтры и сортировка <span id="filterCount"></span></summary>
+        <div class="filter-grid">
+          <label>Бюджетных мест от<input type="number" inputmode="numeric" min="1" placeholder="Любое" id="minSeats"></label>
+          <label>₽ в год до<input type="number" inputmode="numeric" min="1" placeholder="Без лимита" id="maxPrice"></label>
+          <label>Балл на бюджет до<input type="number" inputmode="numeric" min="1" max="510" placeholder="Любой" id="maxPass"></label>
+          <label>ДВИ<select id="extraMode"><option value="">Все</option><option value="yes">Есть ДВИ</option><option value="no">ДВИ не указаны</option></select></label>
+        </div>
+        <label>Сортировка<select id="offerSort"><option value="">Обычная</option><option value="tuition">Сначала дешевле</option><option value="places">Больше мест</option><option value="b">Ниже проходной</option></select></label>
+        <p class="muted" style="margin:10px 0">При ограничении цены учитываем минимальную стоимость. Записи без нужных данных скрываются.</p>
+        <button class="btn-sec" type="button" id="clearOffers">Сбросить фильтры</button>
+      </details>
+      <dialog id="program" aria-labelledby="programTitle"></dialog>
       <select id="examCount" aria-label="Всего испытаний с учётом ДВИ">
         <option value="0">Любое число испытаний</option>
         <option value="3">3 испытания (ЕГЭ + ДВИ)</option>
@@ -696,25 +740,17 @@
         .join('');
     }
 
-    function matchesUniQuery(item, rawQuery) {
-      const tokens = rawQuery.trim().toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean);
-      if (!tokens.length) return true;
-      const uNorm = String(item.u || '').toLowerCase().replace(/ё/g, 'е');
-      const pNorm = String(item.p || '').toLowerCase().replace(/ё/g, 'е');
-      const cNorm = String(item._cname || '').toLowerCase().replace(/ё/g, 'е');
-      const full = `${uNorm} ${pNorm} ${cNorm}`;
-      const abbr1 = getAbbr(uNorm);
-      const abbr2 = getAbbr(uNorm.replace(/\([^)]*\)/g, ' '));
-      const slugClean = String(item.l || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-
-      return tokens.every(t => {
-        if (full.includes(t)) return true;
-        const tClean = t.replace(/[^а-яa-z0-9]/g, '');
-        if (!tClean) return true;
-        if (abbr1.includes(tClean) || abbr2.includes(tClean)) return true;
-        if (slugClean && slugClean.includes(ruToLat(tClean))) return true;
-        return false;
-      });
+    const searchIndex = new WeakMap();
+    function matchesUniQuery(item, tokens) {
+      let entry = searchIndex.get(item);
+      if (!entry) {
+        const name = item.u.toLowerCase().replace(/ё/g,'е');
+        const full = [name,item.p,item._cname,getAbbr(name),getAbbr(name.replace(/\([^)]*\)/g,' '))]
+          .join(' ').toLowerCase().replace(/ё/g,'е');
+        entry = { full, slug: (item.l || '').replace(/[^a-z0-9]/g,'') };
+        searchIndex.set(item, entry);
+      }
+      return tokens.every(([word,latin]) => entry.full.includes(word) || (latin && entry.slug.includes(latin)));
     }
 
     const MAX_SUBJECTS = 5;
@@ -765,6 +801,7 @@
         document.getElementById('screen' + n).classList.toggle('active', n === name);
         document.getElementById('nav' + n).classList.toggle('active', n === name);
       });
+      if (name === 'Unis' && !skipScroll) renderUnis();
       if (!skipScroll) window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -1412,14 +1449,14 @@
       const missing = state.cities.filter(id => !cityCache[id]);
       if (missing.length) {
         document.getElementById('uniList').innerHTML = '<div class="status-msg">Загрузка направлений...</div>';
-        await Promise.all(missing.map(id => fetchOneCity(id).catch(() => { cityCache[id] = []; })));
+        await Promise.all(missing.map(id => fetchOneCity(id).catch(() => {})));
       }
       renderUnis(true);
     }
 
     async function loadAllRussiaData() {
       if (allRussiaLoading) return;
-      const missing = citiesList.filter(c => !cityCache[c.id]);
+      let missing = citiesList.filter(c => !cityCache[c.id]);
       if (!missing.length) { renderUnis(true); return; }
 
       allRussiaLoading = true;
@@ -1431,11 +1468,29 @@
       infoEl.textContent = `Загрузка базы РФ: ${done} / ${total}...`;
       listEl.innerHTML = `<div class="status-msg">Загружаем вузы по всей России (${done} из ${total})...</div>`;
 
+      if (missing.length > 15 && 'DecompressionStream' in window) {
+        try {
+          const response = await fetch('./data/russia.json.gz', { cache: 'no-store' });
+          if (!response.ok) throw new Error('Bundle unavailable');
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          const body = new Blob([bytes]).stream();
+          const json = await new Response(bytes[0] === 31
+            ? body.pipeThrough(new DecompressionStream('gzip')) : body).json();
+          for (const city of missing) {
+            const rows = json[city.id];
+            if (!Array.isArray(rows) || rows.length !== city.count) continue;
+            rows.forEach(it => { it._cid = city.id; it._cname = cleanTitle(city.name); });
+            cityCache[city.id] = rows;
+          }
+        } catch (error) { console.warn('Загрузка по городам', error); }
+        missing = missing.filter(city => !cityCache[city.id]);
+        done = total - missing.length;
+      }
       const BATCH = 12;
       for (let i = 0; i < missing.length; i += BATCH) {
         if (!allRussia) break;
         const chunk = missing.slice(i, i + BATCH);
-        await Promise.all(chunk.map(c => fetchOneCity(c.id).catch(() => { cityCache[c.id] = []; })));
+        await Promise.all(chunk.map(c => fetchOneCity(c.id).catch(() => {})));
         done += chunk.length;
         if (allRussia) {
           infoEl.textContent = `Загрузка базы РФ: ${done} / ${total}...`;
@@ -1472,7 +1527,7 @@
     }
 
     function getPassRank(item, myScore) {
-      if (myScore === null) return [4, 0];
+      if (myScore === null || (!item.b && !item.c)) return [4, 0];
       const b = Number(item.b || 0), c = Number(item.c || 0);
       if (b > 0 && myScore >= b) return [0, -b];
       if (b > 0 && myScore >= b - 10) return [1, b];
@@ -1506,7 +1561,7 @@
       }).join('');
 
       const uniChips = Array.from(uniCounts.entries()).map(([name, cnt]) =>
-        `<span class="plan-uni-chip">${name}${cnt > 1 ? ` (${cnt})` : ''}</span>`
+        `<span class="plan-uni-chip">${safe(name)}${cnt > 1 ? ` (${cnt})` : ''}</span>`
       ).join('');
 
       panel.innerHTML = `
@@ -1532,8 +1587,73 @@
       renderUnis(false);
     }
 
+    const byId = id => document.getElementById(id);
+    const safe = s => String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+    const amount = n => n.toLocaleString('ru-RU').replaceAll('\u00a0',' ');
+    const dviKey = item => JSON.stringify([item._cid, item.l, item.p, item.year, item.dvi]);
+    const savedDvi = item => state.dviResults?.[dviKey(item)] || [];
+    const validDvi = n => Number.isInteger(n) && n >= 0 && n <= 100;
+    const tuitionLabel = item => !item.tuition ? 'Нет данных'
+      : amount(item.tuition) + (item.tuitionMax ? '–' + amount(item.tuitionMax) : '') + ' ₽';
+    const metrics = item => `<div class="metrics">
+      <div><small>Бюджетных мест</small><strong>${item.places ?? 'Нет данных'}</strong></div>
+      <div><small>За год · 2026/27</small><strong>${tuitionLabel(item)}</strong></div></div>`;
+    let displayed = [];
+    function openProgram(index) {
+      const item = displayed[index];
+      if (!item) return;
+      const dialog = byId('program');
+      const requirements = item.l && !item.source ? [] : item.s || [];
+      const sum = requirements.length ? bestExamSum(requirements, new Map(state.selected.map(k => [k,getSec(k)]))) : null;
+      const exams = item.dvi || [];
+      const saved = savedDvi(item);
+      const base = sum === null ? null : sum + getIdPts();
+      const catalog = item.l && /^[a-z0-9-]+$/.test(item.l) ? 'https://www.postupashkin.ru/catalog/' + item.l : '';
+      const link = (url,label) => /^https:\/\//.test(url || '') ? `<a class="uni-source" href="${safe(url)}" target="_blank" rel="noopener">${label} ↗</a>` : '';
+      dialog.innerHTML = `<div class="sheet-head"><span class="city-tag">${safe(item._cname)}</span><button type="button" id="dismiss">Закрыть ×</button></div>
+        <h2 id="programTitle">${safe(item.p)}</h2><p>${safe(item.u)}</p>
+        ${metrics(item)}
+        <p>Проходной на бюджет${catalog ? ' · 2026' : ''} <b>${item.b || '—'}</b></p>
+        ${catalog ? '<p class="muted">Очная форма. Места указаны для одной конкурсной группы. Цены могут отличаться по профилям.</p>' : ''}
+        <p>ЕГЭ · ${requirements.length ? safe(formatSubjTags(requirements)) : 'Уточни в вузе'}</p>
+        ${sum === null ? '' : `<p>ЕГЭ ${sum} + достижения ${getIdPts()}</p>`}
+        <form id="dviForm">${exams.length ? '<b>Дополнительные испытания</b><p class="muted">Введи от 0 до 100 баллов. Очисти поле, чтобы убрать результат.</p>' : ''}
+        ${exams.map((name,i)=>`<label>${safe(name)}<input type="number" inputmode="numeric" min="0" max="100" step="1" placeholder="Не указано" value="${validDvi(saved[i]) ? saved[i] : ''}"></label>`).join('')}
+        <output id="prediction"></output>
+        ${exams.length ? '<button class="btn">Сохранить баллы ДВИ</button>' : ''}</form>
+        <p class="muted">Сравнение с прошлым набором не гарантирует поступление.</p>
+        ${link(item.source,'Требования')}${catalog ? link(catalog+'/priem-2026/prikazy','Приказы')+link(catalog+'/stoimost','Стоимость') : ''}`;
+      const form = byId('dviForm');
+      const values = () => Array.from(form.querySelectorAll('input'), el => el.value === '' ? null : el.valueAsNumber);
+      function preview() {
+        const nums = values();
+        const total = base + nums.reduce((acc,n)=>acc+(n||0),0);
+        byId('prediction').textContent = base === null ? 'Для расчёта нужны все обязательные ЕГЭ'
+          : !nums.every(validDvi) ? 'Укажи результаты всех ДВИ для сравнения'
+          : !item.b ? `Конкурсный балл ${total} · нет данных для сравнения`
+          : item.b > (requirements.length+exams.length)*100+10 ? 'Уточни состав испытаний в вузе'
+          : `Конкурсный балл ${total} · ${total>=item.b ? '+' : ''}${total-item.b} к проходному`;
+      }
+      form.oninput = preview;
+      form.onsubmit = event => {
+        event.preventDefault();
+        state.dviResults ||= {};
+        const nums = values();
+        if (nums.every(n=>n===null)) delete state.dviResults[dviKey(item)];
+        else state.dviResults[dviKey(item)] = nums;
+        saveState();
+        dialog.close();
+        renderUnis();
+      };
+      byId('dismiss').onclick = () => dialog.close();
+      preview();
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    }
+
     function renderUnis(resetLimit = false) {
       if (resetLimit) uniLimit = 60;
+      if (state.screen !== 'Unis') return;
       renderFavPlanPanel();
       if (allRussia && allRussiaLoading) return;
 
@@ -1549,10 +1669,15 @@
         });
 
       for (const id of activeIds) {
-        if (cityCache[id]) all = all.concat(cityCache[id]);
+        if (cityCache[id]) all.push(...cityCache[id]);
       }
 
-      const q = document.getElementById('uniSearch').value;
+      const tokens = byId('uniSearch').value.trim().toLowerCase().replace(/ё/g,'е').split(/\s+/)
+        .filter(Boolean).map(t=>[t, ruToLat(t.replace(/[^а-яa-z0-9]/g,''))]);
+      const [seats,price,pass] = ['minSeats','maxPrice','maxPass'].map(id=>Math.max(0,Number(byId(id).value)));
+      const mode = byId('extraMode').value, order = byId('offerSort').value;
+      const count = [seats,price,pass,mode,order].filter(Boolean).length;
+      byId('filterCount').textContent = count ? '· ' + count : '';
       const examCount = Number(document.getElementById('examCount').value);
       const scores = new Map(state.selected.map(k => [k, getSec(k)]));
       const bonus = getIdPts();
@@ -1561,11 +1686,16 @@
       const filtered = all.filter(item => {
         const key = `${item._cid || item.city || state.cities[0]}|${item.u || ''}|${item.p || ''}`;
         if (onlyFav && !state.favs.includes(key)) return false;
-        if (q.trim() && !matchesUniQuery(item, q)) return false;
+        if (seats && !(item.places >= seats)) return false;
+        if (price && (!item.tuition || item.tuition > price)) return false;
+        if (pass && (!item.b || item.b > pass)) return false;
+        if (tokens.length && !matchesUniQuery(item, tokens)) return false;
 
         // Old offline snapshots may contain inferred subjects without a source.
         const requirements = item.l && !item.source ? [] : (item.s || []);
         const extra = item.dvi?.length || 0;
+        if (mode === 'yes' && !extra) return false;
+        if (mode === 'no' && (extra || !requirements.length)) return false;
         if (examCount && requirements.length + extra !== examCount) return false;
         // Each alternative group counts as one required exam.
         if (onlyMatch && requirements.length + extra !== scores.size) return false;
@@ -1580,6 +1710,11 @@
         const sum = combinations.get(signature);
         if (onlyMatch && sum === null) return false;
         if (extra) {
+          const results = savedDvi(item);
+          if (sum !== null && results.length === extra && results.every(validDvi)) {
+            evaluations.set(item, { score: sum + bonus + results.reduce((a,b)=>a+b,0) });
+            return true;
+          }
           const reason = sum === null ? 'Не хватает выбранных ЕГЭ'
             : `ЕГЭ и достижения: ${sum + bonus} · без баллов ДВИ`;
           evaluations.set(item, { score: null, reason });
@@ -1595,7 +1730,10 @@
         return true;
       });
 
-      if (sortByPass) {
+      if (order) {
+        const rank = row => row[order] ? (order === 'places' ? -row[order] : row[order]) : Infinity;
+        filtered.sort((a,b)=>rank(a)-rank(b));
+      } else if (sortByPass) {
         filtered.sort((a, b) => {
           const [ra, sa] = getPassRank(a, evaluations.get(a).score);
           const [rb, sb] = getPassRank(b, evaluations.get(b).score);
@@ -1614,7 +1752,15 @@
         filtered.sort((a, b) => (Number(b.b || b.c || 0)) - (Number(a.b || a.c || 0)));
       }
 
-      document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length}. Приём 2026. Сверь условия с вузом. «Мои предметы» сверяет число испытаний и набор ЕГЭ. ДВИ сдают отдельно.`;
+      document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length}. Приём 2026 · Сверь условия с вузом.`;
+      const unavailable = activeIds.filter(id=>!cityCache[id]).length;
+      if (unavailable) {
+        const retry = document.createElement('button');
+        retry.className = 'btn-sec';
+        retry.textContent = `Не загружено городов: ${unavailable}. Повторить`;
+        retry.onclick = allRussia ? loadAllRussiaData : loadSelectedCities;
+        byId('uniCountInfo').append(retry);
+      }
       const listEl = document.getElementById('uniList');
       if (!filtered.length) {
         if (onlyMatch) {
@@ -1630,7 +1776,8 @@
       }
 
       const visible = filtered.slice(0, uniLimit);
-      let html = visible.map(item => {
+      displayed = visible;
+      let html = visible.map((item,index) => {
         const uStr = String(item.u || ''), pStr = String(item.p || '');
         const bVal = Number(item.b || 0), cVal = Number(item.c || 0);
         const itemCityId = item._cid || item.city || state.cities[0];
@@ -1638,7 +1785,7 @@
         const isFav = state.favs.includes(key);
         const curPrio = state.favPriorities[key] || 0;
 
-        let budgetHtml = '';
+        let budgetHtml = '<span class="muted">Нет балла на бюджет</span>';
         const { score: myScore, reason } = evaluations.get(item);
         const estimate = myScore !== null ? `Твой балл ≈ ${myScore}` : reason;
         if (bVal && myScore === null) {
@@ -1649,35 +1796,27 @@
           budgetHtml = `<div><span class="score-pill ${pillCls}">Бюджет: ${bVal}${diffTxt}</span></div>`;
         }
         const paidHtml = cVal ? `<div><span class="score-pill pill-paid">Платное: ${cVal}</span></div>` : '';
-        const titleHtml = item.l
-          ? `<a class="uni-link" href="https://www.postupashkin.ru/catalog/${escAttr(item.l)}" target="_blank" rel="noopener">${cleanTitle(uStr)} ↗</a>`
-          : cleanTitle(uStr);
+        const titleHtml = safe(cleanTitle(uStr));
         const documented = item.year === 2026 && /^https:\/\/(www\.postupashkin\.ru|cpk\.msu\.ru|gnesin-academy\.ru|ufaart\.ru)\//.test(item.source);
         const exams = item.s?.length && (!item.l || documented)
           ? 'ЕГЭ: ' + formatSubjTags(item.s) : (item.l ? 'Уточни экзамены в вузе' : 'Свой вуз');
-        const dvi = item.dvi?.length ? `<div class="uni-estimate">ДВИ: ${item.dvi.join(' · ')}</div>` : '';
-        const source = documented
-          ? `<a class="uni-source" href="${escAttr(item.source)}" target="_blank" rel="noopener">${item.source.includes('postupashkin.ru/') ? 'Каталог' : 'Документ вуза'} · 2026 ↗</a>` : '';
+        const dvi = item.dvi?.length ? `<div class="uni-estimate">ДВИ: ${safe(item.dvi.join(' · '))}</div>` : '';
         const cityBadge = multiCity && item._cname ? `<span class="city-tag">📍 ${item._cname}</span>` : '';
         const prioHtml = onlyFav ? `<div class="prio-row"><span class="prio-lbl">Приоритет:</span>${[1,2,3,4,5].map(n =>
-          `<button class="prio-btn ${curPrio === n ? 'active' : ''}" onclick="setFavPriority('${escAttr(key)}', ${n})">${n}</button>`
+          `<button class="prio-btn ${curPrio === n ? 'active' : ''}" data-priority="${n}">${n}</button>`
         ).join('')}</div>` : '';
 
-        return `<div class="uni-card">
-          <div>
-            <div class="uni-title">${titleHtml}</div>
-            <div class="uni-prog">${cleanTitle(pStr)}</div>
-            <div class="uni-tags">${cityBadge}<span>${exams}</span></div>
-            ${dvi}
-            <div class="uni-estimate">${estimate}</div>
-            ${source}
-            ${prioHtml}
-          </div>
-          <div class="uni-right">
-            ${budgetHtml}${paidHtml}
-            <div><button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav('${escAttr(key)}')">★</button></div>
-          </div>
-        </div>`;
+        return `<article class="uni-card" data-index="${index}">
+          <div class="uni-head"><div class="uni-title">${titleHtml}</div>
+            <button aria-label="Избранное" aria-pressed="${isFav}" class="fav-btn ${isFav ? 'active' : ''}">★</button></div>
+          <div class="uni-prog">${safe(cleanTitle(pStr))}</div>
+          <div class="uni-tags">${cityBadge}<span>${safe(exams)}</span></div>
+          ${dvi}
+          ${metrics(item)}
+          <div class="uni-foot"><div>${budgetHtml}${paidHtml}<div class="uni-estimate">${estimate}</div></div>
+            <button type="button">${item.dvi?.length ? 'ДВИ и детали' : 'Подробнее'} →</button>
+          </div>${prioHtml}
+        </article>`;
       }).join('');
 
       if (filtered.length > uniLimit) {
@@ -1843,7 +1982,35 @@
       renderUnis(true); renderMockInputs(); renderFullMocks(); renderSingleMocks(); renderScale();
     }
 
-    document.getElementById('uniSearch').addEventListener('input', () => renderUnis(true));
+    byId('uniList').addEventListener('click',event=>{
+      const card = event.target.closest('[data-index]');
+      if (!card) return;
+      const index = Number(card.dataset.index);
+      const row = displayed[index];
+      const key = `${row._cid}|${row.u}|${row.p}`;
+      if (event.target.closest('.fav-btn')) toggleFav(key);
+      else if (event.target.dataset.priority) setFavPriority(key,Number(event.target.dataset.priority));
+      else openProgram(index);
+    });
+    let searchTimer;
+    const delayedSearch = () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(()=>renderUnis(true),130);
+    };
+    byId('uniSearch').addEventListener('input',delayedSearch);
+    byId('advanced').addEventListener('input',e=>{
+      if (e.target.id === 'offerSort' && e.target.value) {
+        sortByPass = false;
+        byId('btnSortPass').classList.remove('pass-on');
+      }
+      if (e.target.tagName === 'SELECT') renderUnis(true);
+      else delayedSearch();
+    });
+    byId('clearOffers').onclick = () => {
+      byId('advanced').querySelectorAll('input,select').forEach(el=>el.value='');
+      byId('examCount').value='0';
+      renderUnis(true);
+    };
     document.getElementById('btnAllRussia').addEventListener('click', e => {
       allRussia = !allRussia;
       e.target.classList.toggle('all-on', allRussia);
@@ -1869,6 +2036,7 @@
       renderUnis(true);
     });
     document.getElementById('btnSortPass').addEventListener('click', e => {
+      byId('offerSort').value='';
       sortByPass = !sortByPass;
       e.target.classList.toggle('pass-on', sortByPass);
       renderUnis(true);

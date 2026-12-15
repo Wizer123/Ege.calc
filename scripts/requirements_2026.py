@@ -148,6 +148,7 @@ def enrich(rows, html):
         if not slots or any(other != slots for other, _ in cards):
             continue
         # A higher score indicates incomplete data, never a guessed extra exam.
-        if row["b"] > len(slots) * 100 + 10:
+        if (row["b"] or 0) > len(slots) * 100 + 10:
             continue
         row.update(s=slots, year=2026, source=f"https://www.postupashkin.ru/catalog/{slug}/program/{pid}")
+    return groups
