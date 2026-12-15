@@ -319,6 +319,25 @@
     .search-opt.active { background: var(--purple-soft); color: #fff; }
 
     /* Вузы */
+    .uni-actions {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: 1fr; gap: 8px; margin-bottom: 10px;
+    }
+    .uni-actions > button {
+      min-width: 0; min-height: 42px; margin: 0; padding: 8px 4px;
+      border-radius: 11px; font-size: 0.8rem; line-height: 1.25;
+      white-space: normal; overflow-wrap: anywhere; text-align: center;
+    }
+    .uni-estimate { margin-top: 5px; font-size: 0.76rem; color: #ddd6fe; }
+    .uni-card > :first-child { min-width: 0; overflow-wrap: anywhere; }
+    @media (max-width: 420px) {
+      .uni-card { flex-direction: column; }
+      .uni-card .uni-right {
+        display: flex; align-items: center; gap: 6px; flex-wrap: wrap; width: 100%;
+      }
+      .uni-right > :last-child { margin-left: auto; }
+      .uni-right .score-pill { margin-bottom: 0; }
+    }
     .uni-card {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 14px;
       padding: 11px; margin-bottom: 8px; display: flex;
@@ -497,11 +516,11 @@
         <label class="field-lbl">Поиск</label>
         <input type="text" id="uniSearch" placeholder="Вуз, аббревиатура (ПГУПС, КФУ) или специальность..." />
       </div>
-      <div class="row-flex">
+      <div class="uni-actions">
         <button class="chip-btn on" id="btnOnlyMatch">✓ Мои предметы</button>
         <button class="chip-btn" id="btnSortPass">↓ Куда прохожу</button>
         <button class="chip-btn" id="btnOnlyFav">★ Избранное</button>
-        <button class="btn" id="btnToggleAdd" style="flex:0 0 auto; min-width:auto;">+ Свой</button>
+        <button class="btn" id="btnToggleAdd">+ Свой вуз</button>
       </div>
       <div id="addUniForm" style="display:none; background:#0e0d16; padding:10px; border-radius:12px; border:1px solid var(--border); margin-bottom:9px;">
         <div class="row-flex">
@@ -1401,14 +1420,32 @@
       renderUnis(true);
     }
 
-    function hasRequiredSubjects(subjList) {
-      return subjList.every(item => Array.isArray(item) ? item.some(k => state.selected.includes(k)) : state.selected.includes(item));
+    // Each exam may fill only one slot, even when alternatives overlap.
+    function bestExamSum(requirements, scores) {
+      const used = new Set();
+      let best = null;
+      function visit(index, sum) {
+        if (index === requirements.length) {
+          best = best === null ? sum : Math.max(best, sum);
+          return;
+        }
+        const slot = requirements[index];
+        for (const key of Array.isArray(slot) ? slot : [slot]) {
+          if (!scores.has(key) || used.has(key)) continue;
+          used.add(key);
+          visit(index + 1, sum + scores.get(key));
+          used.delete(key);
+        }
+      }
+      visit(0, 0);
+      return best;
     }
     function formatSubjTags(subjList) {
       return subjList.map(it => Array.isArray(it) ? it.map(k => SUBJECTS[k]?.short || k).join('/') : (SUBJECTS[it]?.short || it)).join(' + ');
     }
 
     function getPassRank(item, myScore) {
+      if (myScore === null) return [4, 0];
       const b = Number(item.b || 0), c = Number(item.c || 0);
       if (b > 0 && myScore >= b) return [0, -b];
       if (b > 0 && myScore >= b - 10) return [1, b];
@@ -1489,31 +1526,40 @@
       }
 
       const q = document.getElementById('uniSearch').value;
-      const cnt = state.selected.length;
-      const myScore = getTotalUserScore();
-
+      const scores = new Map(state.selected.map(k => [k, getSec(k)]));
+      const bonus = getIdPts();
+      const combinations = new Map();
+      const evaluations = new Map();
       const filtered = all.filter(item => {
-        const uStr = String(item.u || ''), pStr = String(item.p || '');
-        const bVal = Number(item.b || 0), cVal = Number(item.c || 0);
-        const refVal = bVal || cVal;
-        const isCustom = !item.s || !item.s.length;
-        const itemCityId = item._cid || item.city || state.cities[0];
-        const key = `${itemCityId}|${uStr}|${pStr}`;
-        if (!isCustom && refVal) {
-          if (cnt <= 3 && refVal > 310) return false;
-          if (cnt === 4 && (refVal <= 310 || refVal > 410)) return false;
-          if (cnt >= 5 && refVal <= 410) return false;
-        }
+        const key = `${item._cid || item.city || state.cities[0]}|${item.u || ''}|${item.p || ''}`;
         if (onlyFav && !state.favs.includes(key)) return false;
         if (q.trim() && !matchesUniQuery(item, q)) return false;
-        if (onlyMatch && !isCustom && !hasRequiredSubjects(item.s)) return false;
+
+        const requirements = item.s;
+        if (!requirements?.length) {
+          evaluations.set(item, { score: null, reason: 'Предметы не указаны' });
+          return true;
+        }
+        const signature = JSON.stringify(requirements);
+        if (!combinations.has(signature)) {
+          combinations.set(signature, bestExamSum(requirements, scores));
+        }
+        const sum = combinations.get(signature);
+        if (onlyMatch && sum === null) return false;
+        const incomplete = Math.max(item.b || 0, item.c || 0) > requirements.length * 100 + 10;
+        if (incomplete || sum === null) {
+          evaluations.set(item, { score: null, reason: incomplete
+            ? 'Уточни вступительные испытания в вузе' : 'Не хватает выбранных предметов' });
+        } else {
+          evaluations.set(item, { score: sum + bonus });
+        }
         return true;
       });
 
       if (sortByPass) {
         filtered.sort((a, b) => {
-          const [ra, sa] = getPassRank(a, myScore);
-          const [rb, sb] = getPassRank(b, myScore);
+          const [ra, sa] = getPassRank(a, evaluations.get(a).score);
+          const [rb, sb] = getPassRank(b, evaluations.get(b).score);
           return ra !== rb ? ra - rb : sa - sb;
         });
       } else if (onlyFav) {
@@ -1529,7 +1575,7 @@
         filtered.sort((a, b) => (Number(b.b || b.c || 0)) - (Number(a.b || a.c || 0)));
       }
 
-      document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length} • Твой балл: ${myScore}`;
+      document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length}. Наборы предметов и расчёты ориентировочные. Сверь условия с вузом.`;
       const listEl = document.getElementById('uniList');
       if (!filtered.length) {
         listEl.innerHTML = onlyFav
@@ -1548,7 +1594,11 @@
         const curPrio = state.favPriorities[key] || 0;
 
         let budgetHtml = '';
-        if (bVal) {
+        const { score: myScore, reason } = evaluations.get(item);
+        const estimate = myScore !== null ? `Твой балл ≈ ${myScore}` : reason;
+        if (bVal && myScore === null) {
+          budgetHtml = `<div><span class="score-pill muted">Бюджет: ${bVal}</span></div>`;
+        } else if (bVal) {
           const pillCls = myScore >= bVal ? 'pill-ok' : (myScore >= bVal - 10 ? 'pill-warn' : 'pill-bad');
           const diffTxt = myScore >= bVal ? ` (+${myScore - bVal})` : ` (${myScore - bVal})`;
           budgetHtml = `<div><span class="score-pill ${pillCls}">Бюджет: ${bVal}${diffTxt}</span></div>`;
@@ -1567,6 +1617,7 @@
             <div class="uni-title">${titleHtml}</div>
             <div class="uni-prog">${cleanTitle(pStr)}</div>
             <div class="uni-tags">${cityBadge}<span>${item.s && item.s.length ? formatSubjTags(item.s) : 'Свой вуз'}</span></div>
+            <div class="uni-estimate">${estimate}</div>
             ${prioHtml}
           </div>
           <div class="uni-right">
