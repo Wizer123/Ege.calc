@@ -49,10 +49,11 @@ class Bot(unittest.TestCase):
         for key in COMMANDS:
             self.assertIn("/"+key+" —",self.reply("/help")["text"])
 
+    @patch("bot.main.configure_profile")
     @patch("bot.main.register_commands")
     @patch("bot.main.database")
     @patch("bot.main.api")
-    def test_menu_error_does_not_block_start(self,api,db,register):
+    def test_menu_error_does_not_block_start(self,api,db,register,profile):
         from bot.main import run
         from urllib.error import HTTPError
         from contextlib import redirect_stdout
@@ -68,5 +69,24 @@ class Bot(unittest.TestCase):
         self.assertIn("setChatMenuButton: HTTP 400",log.getvalue())
         self.assertNotIn("private",log.getvalue())
         self.assertIn("Reply sent",log.getvalue())
-        self.assertEqual(api.call_args_list[4].args,("sendMessage",))
+        self.assertEqual(api.call_args_list[4].args,("sendPhoto",))
         self.assertEqual(api.call_args_list[5].kwargs["offset"],124)
+
+    @patch("bot.main.api")
+    def test_banner_fallback(self,api):
+        from urllib.error import HTTPError
+        from bot.main import send_reply
+        msg={"chat":{"id":1},"from":{"first_name":"<Саша>"},"text":"/start"}
+        data=respond(self.db,msg,0)
+        self.assertIn("&lt;Саша&gt;",data["text"])
+        api.side_effect=[HTTPError("",400,"",{},None),True]
+        send_reply(1,data)
+        self.assertEqual(api.call_args_list[-1].args,("sendMessage",))
+        self.assertEqual(api.call_args_list[0].kwargs["reply_markup"],api.call_args_list[1].kwargs["reply_markup"])
+
+    @patch("bot.main.api")
+    def test_profile(self,api):
+        from bot.main import configure_profile
+        configure_profile()
+        self.assertLessEqual(len(api.call_args_list[0].kwargs["short_description"]),120)
+        self.assertLessEqual(len(api.call_args_list[1].kwargs["description"]),512)

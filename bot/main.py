@@ -1,5 +1,8 @@
 """Private-chat Telegram launcher. Single polling process, Python 3.11+."""
 import json
+from html import escape
+from pathlib import Path
+import secrets
 import os
 import sqlite3
 import time
@@ -31,8 +34,20 @@ HELP = ("Для экзамена укажи проверенную дату, н�
 
 
 def api(method, **payload):
+    if method=="sendPhoto":
+        boundary=secrets.token_hex(16)
+        fields=[]
+        for key,value in payload.items():
+            text=value if isinstance(value,str) else json.dumps(value,ensure_ascii=False)
+            fields.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{text}\r\n'.encode())
+        fields.append(f'--{boundary}\r\nContent-Disposition: form-data; name="photo"; filename="banner.png"\r\nContent-Type: image/png\r\n\r\n'.encode())
+        body=b"".join(fields)+Path(__file__).with_name("banner.png").read_bytes()+f"\r\n--{boundary}--\r\n".encode()
+        content_type="multipart/form-data; boundary="+boundary
+    else:
+        body=json.dumps(payload).encode()
+        content_type="application/json"
     request = urllib.request.Request("https://api.telegram.org/bot"+os.environ["BOT_TOKEN"].strip()+"/"+method,
-                                     json.dumps(payload).encode(), {"Content-Type":"application/json"})
+                                     body, {"Content-Type":content_type})
     with urllib.request.urlopen(request,timeout=45) as response:
         data = json.load(response)
         if not data.get("ok"):
@@ -41,7 +56,8 @@ def api(method, **payload):
 
 
 def button(section):
-    return {"text":SECTIONS.get(section,"Открыть Ege.calc"),
+    icons=dict(calc="🧮",universities="🏛",favorites="⭐",progress="📈",settings="⚙️",profile="🎯")
+    return {"text":icons.get(section,"🚀")+" "+SECTIONS.get(section,"Открыть Ege.calc"),
             "web_app":{"url":URL+"?section="+section}}
 
 
@@ -64,7 +80,15 @@ def respond(db, msg, now):
     if cmd=="calc" and arg:
         scores=arg.split()
         if 1<=len(scores)<=5 and all(s.isdecimal() and len(s)<=3 and int(s)<=100 for s in scores):
-            return {"text":f"Сумма за ЕГЭ · {sum(map(int,scores))} из {100*len(scores)}"}
+            numbers=list(map(int,scores))
+            total=sum(numbers)
+            avg=total/len(numbers)
+            bars=round(avg/10)
+            scale="▰"*bars+"▱"*(10-bars)
+            text=(f"🧮 <b>Баллы ЕГЭ</b>\n\n{' + '.join(map(str,numbers))}\n"
+                  f"<b>{total} из {100*len(numbers)}</b>\n"
+                  f"<code>{scale}</code>  {avg:.1f}%\n\nСредний балл · {avg:.1f}").replace(".",",")
+            return {"text":text,"parse_mode":"HTML","reply_markup":{"inline_keyboard":[[button("calc"),button("universities")]]}}
         return {"text":"Введи до пяти тестовых баллов от 0 до 100. Например, /calc 72 86 64"}
     if cmd=="exam":
         try:
@@ -109,9 +133,37 @@ def respond(db, msg, now):
     if cmd in SECTIONS:
         note={"settings":HELP,"calc":"Быстрая сумма в чате — /calc 72 86 64"}.get(cmd,"Открой нужный раздел в Ege.calc.")
         return {"text":note,"reply_markup":{"inline_keyboard":[[button(cmd)]]}}
-    return {"text":"Привет! Рассчитай баллы, подбери вузы и следи за подготовкой. Для напоминаний отправь /remind.",
+    name=" ".join(msg.get("from",{}).get("first_name","").split())[:48]
+    greeting="Привет"+(", "+escape(name) if name else "")+"! 👋"
+    return {"text":f"<b>{greeting}</b>\n\nЗдесь можно посчитать баллы ЕГЭ, подобрать вузы и следить за результатами пробников.\n\nБыстрый расчёт в чате — <code>/calc 67 67 69</code>\nВсе команды — /help",
+            "parse_mode":"HTML","banner":cmd=="start",
             "reply_markup":{"inline_keyboard":[[button("home")],[button("calc"),button("universities")],
-            [button("progress"),button("favorites")],[button("settings")]]}}
+            [button("progress"),button("favorites")],[button("profile"),button("settings")]]}}
+
+
+def send_reply(chat,reply):
+    if reply.pop("banner",False):
+        try:
+            return api("sendPhoto",chat_id=chat,caption=reply["text"],parse_mode="HTML",reply_markup=reply["reply_markup"])
+        except HTTPError as exc:
+            if exc.code!=400:
+                raise
+            report("Banner",exc)
+        except (FileNotFoundError,RuntimeError) as exc:
+            report("Banner",exc)
+    return api("sendMessage",chat_id=chat,**reply)
+
+
+def configure_profile():
+    fields=[
+        ("setMyShortDescription","short_description","🎓 Калькулятор ЕГЭ, подбор вузов и трекер пробников. Бюджет и платное обучение в одном приложении."),
+        ("setMyDescription","description","🎓 Ege.calc помогает подготовиться к ЕГЭ и выбрать вуз.\n\n🧮 Переводи первичные баллы в тестовые.\n🏛 Сравнивай направления, проходные баллы и стоимость обучения.\n📈 Отслеживай прогресс по пробникам.\n🔔 Создавай напоминания об экзаменах.\n\nНажми «Старт», чтобы открыть меню.")
+    ]
+    for method,key,value in fields:
+        try:
+            api(method,**{key:value})
+        except (OSError,RuntimeError,ValueError) as exc:
+            report(method,exc)
 
 
 def deliver(db, now):
@@ -167,6 +219,7 @@ def run():
         raise SystemExit("Wrong BOT_TOKEN: expected @EgeCalcBot")
     print("Authenticated as @EgeCalcBot",flush=True)
     register_commands()
+    configure_profile()
     for method,params in [
         ("setChatMenuButton",dict(menu_button={"type":"web_app",**button("home")})),
         ("getWebhookInfo",{})
@@ -196,7 +249,7 @@ def run():
                     if msg.get("chat",{}).get("type")=="private":
                         try:
                             stage="sendMessage"
-                            api("sendMessage",chat_id=msg["chat"]["id"],**respond(db,msg,int(time.time())))
+                            send_reply(msg["chat"]["id"],respond(db,msg,int(time.time())))
                             print("Reply sent",flush=True)
                         except HTTPError as err:
                             report(stage,err)
