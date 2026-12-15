@@ -19,7 +19,7 @@ HELP = ("Для экзамена укажи проверенную дату, н�
 
 
 def api(method, **payload):
-    request = urllib.request.Request("https://api.telegram.org/bot"+os.environ["BOT_TOKEN"]+"/"+method,
+    request = urllib.request.Request("https://api.telegram.org/bot"+os.environ["BOT_TOKEN"].strip()+"/"+method,
                                      json.dumps(payload).encode(), {"Content-Type":"application/json"})
     with urllib.request.urlopen(request,timeout=45) as response:
         data = json.load(response)
@@ -109,35 +109,83 @@ def deliver(db, now):
             db.execute("DELETE FROM reminders WHERE id=?",(i,))
 
 
+def report(stage, exc):
+    # Never log exception messages, request URLs or update payloads.
+    reason = type(exc).__name__
+    if isinstance(exc, HTTPError):
+        hint = {401:"check BOT_TOKEN", 404:"check BOT_TOKEN format",
+                409:"check webhook or duplicate polling instances",
+                429:"rate limited", 403:"access forbidden"}.get(exc.code, "request rejected")
+        reason = f"HTTP {exc.code} ({hint})"
+    elif isinstance(exc, sqlite3.Error):
+        reason = getattr(exc, "sqlite_errorname", "SQLite error") + " (check /data write permissions)"
+    print(f"{stage}: {reason}", flush=True)
+
+
 def run():
-    db=database(os.getenv("BOT_DB","reminders.sqlite3"))
-    if api("getMe")["username"].lower()!="egecalcbot":
-        raise RuntimeError("Wrong bot")
-    api("setMyCommands",commands=[{"command":k,"description":v} for k,v in COMMANDS.items()])
-    api("setChatMenuButton",menu_button={"type":"web_app",**button("home")})
+    print("Ege.calc bot starting", flush=True)
+    try:
+        db=database(os.getenv("BOT_DB","reminders.sqlite3"))
+    except sqlite3.Error as exc:
+        report("Database",exc)
+        raise SystemExit(1) from None
+    try:
+        account=api("getMe")
+    except Exception as exc:
+        report("getMe",exc)
+        raise SystemExit(1) from None
+    if account["username"].lower()!="egecalcbot":
+        raise SystemExit("Wrong BOT_TOKEN: expected @EgeCalcBot")
+    print("Authenticated as @EgeCalcBot",flush=True)
+    for method,params in [
+        ("setMyCommands",dict(commands=[{"command":k,"description":v} for k,v in COMMANDS.items()])),
+        ("setChatMenuButton",dict(menu_button={"type":"web_app",**button("home")})),
+        ("getWebhookInfo",{})
+    ]:
+        try:
+            result=api(method,**params)
+            if method=="getWebhookInfo" and result.get("url"):
+                raise SystemExit("Webhook active: polling unavailable. Check existing integration.")
+        except (OSError,RuntimeError,ValueError) as exc:
+            report(method,exc)
+    print("Polling started",flush=True)
+    connected=False
     while True:
         try:
+            stage="reminders"
             deliver(db,int(time.time()))
             offset=db.execute("SELECT value FROM cursor WHERE id=1").fetchone()
-            for update in api("getUpdates",offset=offset[0] if offset else 0,timeout=20,allowed_updates=["message"]):
+            stage="getUpdates"
+            updates=api("getUpdates",offset=offset[0] if offset else 0,timeout=20,allowed_updates=["message"])
+            if not connected:
+                print("Polling connected",flush=True)
+                connected=True
+            for update in updates:
+                stage="handle update"
                 msg=update.get("message",{})
                 with db:
                     if msg.get("chat",{}).get("type")=="private":
                         try:
+                            stage="sendMessage"
                             api("sendMessage",chat_id=msg["chat"]["id"],**respond(db,msg,int(time.time())))
+                            print("Reply sent",flush=True)
                         except HTTPError as err:
+                            report(stage,err)
                             if err.code not in (400,403):
                                 raise
                     db.execute("INSERT OR REPLACE INTO cursor VALUES (1,?)",(update["update_id"]+1,))
-        except (OSError,RuntimeError,ValueError,sqlite3.Error):
+        except (OSError,RuntimeError,ValueError,sqlite3.Error) as exc:
+            report(stage,exc)
+            connected=False
             print("Polling interrupted. Retrying shortly.",flush=True)
             time.sleep(10)
 
 
 if __name__=="__main__":
-    if not os.getenv("BOT_TOKEN"):
+    if not os.getenv("BOT_TOKEN","").strip():
         raise SystemExit("Set BOT_TOKEN in the private runtime environment.")
     try:
         run()
-    except Exception:
-        raise SystemExit("Startup failed. Check token, bot username, database and network.") from None
+    except Exception as exc:
+        report("Fatal",exc)
+        raise SystemExit(1) from None

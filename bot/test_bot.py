@@ -37,3 +37,24 @@ class Bot(unittest.TestCase):
         deliver(self.db,2000000000)
         deliver(self.db,2000000000)
         api.assert_called_once_with("sendMessage",chat_id=1,text="Напоминание · Мой экзамен")
+
+    @patch("bot.main.database")
+    @patch("bot.main.api")
+    def test_menu_error_does_not_block_start(self,api,db):
+        from bot.main import run
+        from urllib.error import HTTPError
+        from contextlib import redirect_stdout
+        from io import StringIO
+        db.return_value=self.db
+        update={"update_id":123,"message":{"chat":{"id":42,"type":"private"},"text":"/start"}}
+        api.side_effect=[{"username":"EgeCalcBot"},True,
+                         HTTPError("private-url",400,"private-message",{},None),
+                         {"url":""},[update],True,KeyboardInterrupt()]
+        log=StringIO()
+        with redirect_stdout(log),self.assertRaises(KeyboardInterrupt):
+            run()
+        self.assertIn("setChatMenuButton: HTTP 400",log.getvalue())
+        self.assertNotIn("private",log.getvalue())
+        self.assertIn("Reply sent",log.getvalue())
+        self.assertEqual(api.call_args_list[5].args,("sendMessage",))
+        self.assertEqual(api.call_args_list[6].kwargs["offset"],124)
