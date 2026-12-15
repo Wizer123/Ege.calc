@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b0a12" />
-  <title>Ege.calc 1.3 · Новый облик · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 1.4 · Новые возможности · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -448,11 +448,11 @@
     #program output { display:block; color:#d8b4fe; font-weight:700; }
     body:has(#program[open]) { overflow:hidden; }
 </style>
-<link rel="stylesheet" href="./look.css?v=73b174be">
+<link rel="stylesheet" href="./look.css?v=d3e2e4db">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>1.3</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>1.4</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
 <main class="screen" id="screenHome">
   <h1>Мой прогресс</h1>
@@ -479,7 +479,7 @@
     <button onclick="byId('restore').click()"><svg class="glyph" aria-hidden="true"><use href="#i-restore"/></svg>Восстановить</button>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 1.3 · Новый облик</center>
+  <center class="muted">Ege.calc 1.4 · Новые возможности</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -602,16 +602,31 @@
         <div class="city-chips" id="cityChips"></div>
         <div class="search-dropdown hidden" id="cityDropdown"></div>
       </div>
+      <div class="subject-modes" id="funding" role="group" aria-label="Основа обучения">
+          <button data-fund="" aria-pressed="true">Все</button><button data-fund="b" aria-pressed="false">Бюджет</button><button data-fund="c" aria-pressed="false">Платное</button>
+        </div>
+        <div id="paidNotice" class="muted"></div>
+        <button id="showCompare" class="btn-sec" hidden></button>
+        <dialog id="comparison" aria-label="Сравнение направлений"></dialog>
       <details id="advanced">
         <summary>Фильтры и сортировка <span id="filterCount"></span></summary>
         <div class="filter-grid">
           <label>Бюджетных мест от<input type="number" inputmode="numeric" min="1" placeholder="Любое" id="minSeats"></label>
           <label>₽ в год до<input type="number" inputmode="numeric" min="1" placeholder="Без лимита" id="maxPrice"></label>
           <label>Балл на бюджет до<input type="number" inputmode="numeric" min="1" max="510" placeholder="Любой" id="maxPass"></label>
+          <label>Платных мест от<input type="number" min="1" id="paidSeats" placeholder="Любое"></label>
+          <label>Балл на платное до<input type="number" min="1" max="510" id="paidLimit" placeholder="Любой"></label>
+          <label>Форма<select id="studyForm"><option value="">Любая</option><option value="0">Очная</option><option value="1">Очно-заочная</option><option value="2">Заочная</option></select></label>
           <label>ДВИ<select id="extraMode"><option value="">Все</option><option value="yes">Есть ДВИ</option><option value="no">ДВИ не указаны</option></select></label>
         </div>
-        <label>Сортировка<select id="offerSort"><option value="">Обычная</option><option value="tuition">Сначала дешевле</option><option value="places">Больше мест</option><option value="b">Ниже проходной</option></select></label>
-        <p class="muted" style="margin:10px 0">При ограничении цены учитываем минимальную стоимость. Записи без нужных данных скрываются.</p>
+        <div class="conditions">
+          <label><input type="checkbox" id="known"> Известен проходной балл</label>
+          <label><input type="checkbox" id="above"> Набираю проходной на платное</label>
+          <label><input type="checkbox" id="gov"> Государственный вуз</label>
+          <label><input type="checkbox" id="dorm"> Есть общежитие</label>
+        </div>
+        <label>Сортировка<select id="offerSort"><option value="">Обычная</option><option value="tuition">Сначала дешевле</option><option value="places">Больше бюджетных мест</option><option value="b">Ниже балл на бюджет</option><option value="c">Ниже балл на платное</option><option value="paidSeats">Больше платных мест</option></select></label>
+        <p class="muted" style="margin:10px 0">Цена — от минимальной за год. Ограничения бюджета и платного действуют вместе. Записи без нужных данных скрываются.</p>
         <button class="btn-sec" type="button" id="clearOffers">Сбросить фильтры</button>
       </details>
       <dialog id="program" aria-labelledby="programTitle"></dialog>
@@ -642,7 +657,9 @@
           <span id="customSubjectsLabel"></span>
         </label>
         <div class="row-flex" style="margin-bottom:0;">
-          <input type="number" id="customBudget" placeholder="Проходной балл" />
+          <input type="number" id="customBudget" placeholder="Балл на бюджет" />
+          <input type="number" id="customPaid" placeholder="Балл на платное" />
+          <input type="number" id="customPrice" placeholder="Стоимость в год, ₽" />
           <button class="btn" onclick="saveCustomUni()">Сохранить</button>
         </div>
       </div>
@@ -794,7 +811,7 @@
       let entry = searchIndex.get(item);
       if (!entry) {
         const name = item.u.toLowerCase().replace(/ё/g,'е');
-        const full = [name,item.p,item._cname,getAbbr(name),getAbbr(name.replace(/\([^)]*\)/g,' '))]
+        const full = [name,item.p,item._cname,...(item.orders||[]).map(x=>x[3]),...(item.profiles||[]).map(x=>x[0]),getAbbr(name),getAbbr(name.replace(/\([^)]*\)/g,' '))]
           .join(' ').toLowerCase().replace(/ё/g,'е');
         entry = { full, slug: (item.l || '').replace(/[^a-z0-9]/g,'') };
         searchIndex.set(item, entry);
@@ -1398,6 +1415,7 @@
 
     async function loadCities() {
       try {
+        const paidReady = loadPaid();
         const res = await fetch('./data/cities.json', { cache: 'no-store' });
         if (!res.ok) throw new Error();
         const data = await res.json();
@@ -1408,7 +1426,7 @@
         if (!state.cities.length && citiesList.length) state.cities = [citiesList[0].id];
         saveState();
         renderCityChips();
-        await loadSelectedCities();
+        await Promise.all([loadSelectedCities(),paidReady]);
       } catch (e) { document.getElementById('uniCountInfo').textContent = 'Не удалось загрузить города'; }
     }
 
@@ -1562,12 +1580,10 @@
     }
 
     function getPassRank(item, myScore) {
-      if (myScore === null || (!item.b && !item.c)) return [4, 0];
-      const b = Number(item.b || 0), c = Number(item.c || 0);
-      if (b > 0 && myScore >= b) return [0, -b];
-      if (b > 0 && myScore >= b - 10) return [1, b];
-      if (c > 0 && myScore >= c) return [2, -c];
-      return [3, b || c || 999];
+      const cuts = (funding?[item[funding]]:[item.b,item.c]).filter(Boolean);
+      if(myScore===null || !cuts.length)return [3,0];
+      const gap=myScore-Math.min(...cuts);
+      return [gap>=0?0:gap>=-10?1:2,-gap];
     }
 
     function renderFavPlanPanel() {
@@ -1630,9 +1646,6 @@
     const validDvi = n => Number.isInteger(n) && n >= 0 && n <= 100;
     const tuitionLabel = item => !item.tuition ? 'Нет данных'
       : amount(item.tuition) + (item.tuitionMax ? '–' + amount(item.tuitionMax) : '') + ' ₽';
-    const metrics = item => `<div class="metrics">
-      <div><small>Бюджетных мест</small><strong>${item.places ?? 'Нет данных'}</strong></div>
-      <div><small>За год · 2026/27</small><strong>${tuitionLabel(item)}</strong></div></div>`;
     let displayed = [];
     function openProgram(index) {
       const item = displayed[index];
@@ -1647,9 +1660,7 @@
       const link = (url,label) => /^https:\/\//.test(url || '') ? `<a class="uni-source" href="${safe(url)}" target="_blank" rel="noopener">${label} ↗</a>` : '';
       dialog.innerHTML = `<div class="sheet-head"><span class="city-tag">${safe(item._cname)}</span><button type="button" id="dismiss">Закрыть ×</button></div>
         <h2 id="programTitle">${safe(item.p)}</h2><p>${safe(item.u)}</p>
-        ${metrics(item)}
-        <p>Проходной на бюджет${catalog ? ' · 2026' : ''} <b>${item.b || '—'}</b></p>
-        ${catalog ? '<p class="muted">Очная форма. Места указаны для одной конкурсной группы. Цены могут отличаться по профилям.</p>' : ''}
+        <div id="detailSummary"></div>${facts(item)}
         <p>ЕГЭ · ${requirements.length ? safe(formatSubjTags(requirements)) : 'Уточни в вузе'}</p>
         ${sum === null ? '' : `<p>ЕГЭ ${sum} + достижения ${getIdPts()}</p>`}
         <form id="dviForm">${exams.length ? '<b>Дополнительные испытания</b><p class="muted">Введи от 0 до 100 баллов. Очисти поле, чтобы убрать результат.</p>' : ''}
@@ -1658,16 +1669,17 @@
         ${exams.length ? '<button class="btn">Сохранить баллы ДВИ</button>' : ''}</form>
         <p class="muted">Сравнение с прошлым набором не гарантирует поступление.</p>
         ${link(item.source,'Требования')}${catalog ? link(catalog+'/priem-2026/prikazy','Приказы')+link(catalog+'/stoimost','Стоимость') : ''}`;
+      wireCost(item);
       const form = byId('dviForm');
       const values = () => Array.from(form.querySelectorAll('input'), el => el.value === '' ? null : el.valueAsNumber);
       function preview() {
         const nums = values();
         const total = base + nums.reduce((acc,n)=>acc+(n||0),0);
+        const valid=base!==null && nums.every(validDvi) && Math.max(item.b||0,item.c||0)<=(requirements.length+exams.length)*100+10;
+        byId('detailSummary').innerHTML=summary(item,valid?total:null);
         byId('prediction').textContent = base === null ? 'Для расчёта нужны все обязательные ЕГЭ'
           : !nums.every(validDvi) ? 'Укажи результаты всех ДВИ для сравнения'
-          : !item.b ? `Конкурсный балл ${total} · нет данных для сравнения`
-          : item.b > (requirements.length+exams.length)*100+10 ? 'Уточни состав испытаний в вузе'
-          : `Конкурсный балл ${total} · ${total>=item.b ? '+' : ''}${total-item.b} к проходному`;
+          : valid ? `Конкурсный балл · ${total}` : 'Уточни состав испытаний в вузе';
       }
       form.oninput = preview;
       form.onsubmit = event => {
@@ -1705,20 +1717,23 @@
         });
 
       for (const id of activeIds) {
-        if (cityCache[id]) all.push(...cityCache[id]);
+        if (cityCache[id]) all.push(...expanded(id,cityCache[id]));
       }
 
       const tokens = byId('uniSearch').value.trim().toLowerCase().replace(/ё/g,'е').split(/\s+/)
         .filter(Boolean).map(t=>[t, ruToLat(t.replace(/[^а-яa-z0-9]/g,''))]);
       const [seats,price,pass] = ['minSeats','maxPrice','maxPass'].map(id=>Math.max(0,Number(byId(id).value)));
       const mode = byId('extraMode').value, order = byId('offerSort').value;
-      const count = [seats,price,pass,mode,order].filter(Boolean).length;
+      const accept=admissionFilter();
+      const count = [...byId('advanced').querySelectorAll('input,select')].filter(e=>e.type==='checkbox'?e.checked:e.value).length;
       byId('filterCount').textContent = count ? '· ' + count : '';
       const scores = new Map(state.selected.map(k => [k, getSec(k)]));
       const bonus = getIdPts();
       const combinations = new Map();
       const evaluations = new Map();
-      const filtered = all.filter(item => {
+      const minPaid=numeric('paidSeats'), maxPaid=numeric('paidLimit');
+      const candidates=minPaid||maxPaid?all.map(r=>paidGroup(r,minPaid,maxPaid)):all;
+      const filtered = candidates.filter(item => {
         const key = `${item._cid || item.city || state.cities[0]}|${item.u || ''}|${item.p || ''}`;
         if (onlyFav && !state.favs.includes(key)) return false;
         if (seats && !(item.places >= seats)) return false;
@@ -1764,10 +1779,10 @@
           evaluations.set(item, { score: sum + bonus });
         }
         return true;
-      });
+      }).filter(row=>accept(row,evaluations.get(row).score));
 
       if (order) {
-        const rank = row => row[order] ? (order === 'places' ? -row[order] : row[order]) : Infinity;
+        const rank = row => row[order] ? (['places','paidSeats'].includes(order) ? -row[order] : row[order]) : Infinity;
         filtered.sort((a,b)=>rank(a)-rank(b));
       } else if (sortByPass) {
         filtered.sort((a, b) => {
@@ -1788,7 +1803,7 @@
         filtered.sort((a, b) => (Number(b.b || b.c || 0)) - (Number(a.b || a.c || 0)));
       }
 
-      document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length}. Приём 2026 · Сверь условия с вузом.`;
+      document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length}. Приём 2026 · Разница с проходным, без гарантии зачисления.`;
       const unavailable = activeIds.filter(id=>!cityCache[id]).length;
       if (unavailable) {
         const retry = document.createElement('button');
@@ -1815,21 +1830,14 @@
       displayed = visible;
       let html = visible.map((item,index) => {
         const uStr = String(item.u || ''), pStr = String(item.p || '');
-        const bVal = Number(item.b || 0), cVal = Number(item.c || 0);
+
         const itemCityId = item._cid || item.city || state.cities[0];
         const key = `${itemCityId}|${uStr}|${pStr}`;
         const isFav = state.favs.includes(key);
         const curPrio = state.favPriorities[key] || 0;
 
-        let budgetHtml = '';
         const { score: myScore, reason } = evaluations.get(item);
         const estimate = myScore !== null ? `Твой балл ≈ ${myScore}` : reason;
-        if (bVal && myScore !== null) {
-          const diff = myScore - bVal;
-          const pillCls = diff >= 0 ? 'pill-ok' : diff >= -10 ? 'pill-warn' : 'pill-bad';
-          budgetHtml = `<span class="score-pill ${pillCls}">${diff >= 0 ? '+' : '−'}${points(Math.abs(diff))}</span>`;
-        }
-        const paidHtml = cVal ? `<div><span class="score-pill pill-paid">Платное: ${cVal}</span></div>` : '';
         const titleHtml = safe(cleanTitle(uStr));
         const documented = item.year === 2026 && /^https:\/\/(www\.postupashkin\.ru|cpk\.msu\.ru|gnesin-academy\.ru|ufaart\.ru)\//.test(item.source);
         const exams = item.s?.length && (!item.l || documented)
@@ -1846,14 +1854,10 @@
           <div class="uni-prog">${safe(cleanTitle(pStr))}</div>
           <div class="uni-tags">${cityBadge}<span>${safe(exams)}</span></div>
           ${dvi}
-          <div class="stats">
-            <div><small>Проходной</small><b>${bVal || '—'}</b></div>
-            <div><small>Мест</small><b>${item.places ?? '—'}</b></div>
-            <div><small>За год</small><b>${item.tuition ? (item.tuitionMax?'от ':'')+amount(item.tuition)+' ₽' : '—'}</b></div>
-          </div>
-          <div class="uni-foot"><div>${budgetHtml}${paidHtml}<div class="uni-estimate">${estimate}</div></div>
+          ${summary(item,myScore)}
+          <div class="uni-foot"><div><div class="uni-estimate">${estimate}</div></div>
             <button type="button">${item.dvi?.length ? 'ДВИ и детали' : 'Подробнее'} →</button>
-          </div>${prioHtml}
+          </div><button class="compare-choice" aria-pressed="${compared.has(key)}" ${compared.size>=5&&!compared.has(key)?'disabled':''}>${compared.has(key)?'✓ В сравнении':'＋ Сравнить'}</button>${prioHtml}
         </article>`;
       }).join('');
 
@@ -1877,10 +1881,11 @@
       const u = document.getElementById('customUniName').value.trim();
       const p = document.getElementById('customProgName').value.trim();
       const b = parseInt(document.getElementById('customBudget').value, 10);
-      if (!u || !p || !b) return;
+      const c=numeric('customPaid')||null,tuition=numeric('customPrice')||0;
+      if(!u||!p||!(b||c||tuition)||![b||0,c||0,tuition].every(n=>Number.isInteger(n)&&n>=0)||b>510||c>510||tuition>10000000)return;
       const checkbox = document.getElementById('customSubjects');
       const s = checkbox.checked ? [...state.selected] : [];
-      state.customUnis.unshift({ city: state.cities[0] || 'kzn', u, p, s, b, c: null });
+      state.customUnis.unshift({ city: state.cities[0] || 'kzn', u, p, s, b:b||0, c, tuition });
       checkbox.checked = false;
       if (!s.length) {
         onlyMatch = false;
@@ -2031,7 +2036,8 @@
       const index = Number(card.dataset.index);
       const row = displayed[index];
       const key = `${row._cid}|${row.u}|${row.p}`;
-      if (event.target.closest('.fav-btn')) toggleFav(key);
+      if(event.target.closest('.compare-choice')) compareToggle(row);
+      else if (event.target.closest('.fav-btn')) toggleFav(key);
       else if (event.target.dataset.priority) setFavPriority(key,Number(event.target.dataset.priority));
       else openProgram(index);
     });
@@ -2046,11 +2052,12 @@
         sortByPass = false;
         byId('btnSortPass').classList.remove('pass-on');
       }
-      if (e.target.tagName === 'SELECT') renderUnis(true);
+      if (e.target.tagName === 'SELECT' || e.target.type==='checkbox') renderUnis(true);
       else delayedSearch();
     });
     byId('clearOffers').onclick = () => {
-      byId('advanced').querySelectorAll('input,select').forEach(el=>el.value='');
+      byId('advanced').querySelectorAll('input,select').forEach(el=>{if(el.type==='checkbox')el.checked=false;else el.value=''});
+      chooseFunding('');
       resetSubjects();
       renderUnis(true);
     };
@@ -2186,7 +2193,8 @@
     });
 
   </script>
-  <script src="./look.js?v=d675ff17"></script>
+  <script src="./look.js?v=3023c13b"></script>
+  <script src="./admission.js?v=26521a6a"></script>
   <script>
     initLook();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

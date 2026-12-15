@@ -132,7 +132,7 @@ function validBackup(data){
     && list(st.singleMocks,m=>mock(m)&&subject(m.s)&&int(m.v))
     && list(st.ids,string)&&int(st.idPts,10)&&list(st.cities,city)
     && list(st.customUnis,u=>dict(u)&&string(u.u)&&string(u.p)&&city(u.city)&&int(u.b,10000)
-      && (u.c===null || int(u.c,10000)) && list(u.s,subject) && Object.keys(u).every(k=>['u','p','city','b','c','s'].includes(k)))
+      && (u.tuition===undefined || int(u.tuition,10000000)) && (u.c===null || int(u.c,10000)) && list(u.s,subject) && Object.keys(u).every(k=>['u','p','city','b','c','s','tuition'].includes(k)))
     && list(st.favs,string)&&dict(st.favPriorities)&&Object.values(st.favPriorities).every(x=>int(x,5))
     && (!st.dviResults || dict(st.dviResults)&&Object.values(st.dviResults).every(a=>list(a,x=>x===null||int(x))))
     && (st.target===undefined || int(st.target,510)&&st.target>0);

@@ -274,4 +274,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    from fetch_paid import main as update_paid
     main()
+    update_paid()

@@ -1,130 +1,139 @@
-import glob
+"""2026 paid admissions supplement. Never infer a cutoff from applications."""
+from concurrent.futures import ThreadPoolExecutor
 import json
-import os
+from pathlib import Path
 import re
-import shutil
-import time
-from urllib.parse import quote_plus
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import os
 import requests
 from bs4 import BeautifulSoup
+from requirements_2026 import norm, parse_slots
 
-VUZOPEDIA_URL = "https://vuzopedia.ru"
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36",
-    "Accept-Language": "ru-RU,ru;q=0.9",
-}
-DATA_DIR = "data"
-OUT_FILE = os.path.join(DATA_DIR, "paid.json")
-MAX_WORKERS = 4
+ROOT = "https://www.postupashkin.ru/catalog/"
+FORMS = ["очная", "очно-заочная", "заочная"]
+CODE = r"\d{2}\.(?:03|05)\.\d{2}"
 
 
-def clean_text(text: str) -> str:
-    return re.sub(r"\s+", " ", text or "").strip()
+def read(kind, slug):
+    cache = os.getenv("CATALOG_CACHE")
+    if cache:
+        f = Path(cache, kind, slug)
+        return f.read_text(errors="ignore") if f.exists() else ""
+    path = {"maps": "city/" + slug + "/karta", "meta": slug, "cost": slug + "/stoimost"}
+    try:
+        response = requests.get(ROOT + path[kind], timeout=20)
+        response.raise_for_status()
+        return response.content.decode()
+    except (requests.RequestException, UnicodeError):
+        return ""
 
 
-def collect_unis() -> list[str]:
-    unis = set()
-    for path in glob.glob(os.path.join(DATA_DIR, "*.json")):
-        name = os.path.basename(path)
-        if name in ("cities.json", "paid.json"):
+def parse(slug, meta, cost):
+    info, offers, exams = {}, {}, {}
+    doc = BeautifulSoup(meta, "html.parser")
+    if 'Учредитель: гос.' in meta:
+        info["gov"] = True
+    if "У организации есть общежитие" in meta:
+        info["dorm"] = True
+    for a in doc.select("a.pc[href]"):
+        e, y = a.select_one(".pc__ege[title]"), a.select_one(".pc__yr")
+        if e and y and y.get_text(strip=True) == "2026":
+            exams[a["href"]] = parse_slots(e["title"])
+
+    def record(name, form):
+        return offers.setdefault((name, form), [name, FORMS.index(form), [], []])
+
+    fees = BeautifulSoup(cost, "html.parser")
+    has_seats = any("Платных мест" in th.text for th in fees.select("th"))
+    if fees.title and "2026/27" in fees.title.text:
+        for tr in fees.select("tr"):
+            cols = tr.find_all("td")
+            if len(cols) < 4 or not has_seats:
+                continue
+            a, code = cols[0].find("a", href=True), cols[0].find("span")
+            form, price = norm(cols[1].text), cols[2].get("data-price", "")
+            if not a or not code or form not in FORMS or not price.isdecimal() or not 30000 <= int(price) <= 3000000:
+                continue
+            pid = re.fullmatch(rf"/catalog/{re.escape(slug)}/program/(\d+)", a["href"])
+            if not pid or not re.fullmatch(CODE, code.text.strip()):
+                continue
+            name = " ".join(a.stripped_strings) + " (" + code.text.strip() + ")"
+            seats = "".join(cols[3].text.split())
+            if seats == '0':
+                continue
+            x = [int(price), int(seats) if seats.isdecimal() else None, int(pid[1])]
+            row = record(name, form)
+            if x not in row[2]:
+                row[2].append(x)
+    for tr in doc.select("tr"):
+        cols = tr.find_all("td")
+        if len(cols) != 6:
             continue
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            if isinstance(data, list):
-                for item in data:
-                    u = item.get("u")
-                    if u:
-                        unis.add(u)
-        except Exception:
-            pass
-    return sorted(unis)
+        form = norm(cols[1].text).split(" · ")
+        if len(form) != 2 or form[0] not in FORMS or form[1] != "платные места":
+            continue
+        a = cols[0].find("a", href=True)
+        if not a:
+            continue
+        link = re.fullmatch(rf"/catalog/{re.escape(slug)}/priem-2026/list/(\d+)", a["href"])
+        name = re.fullmatch(rf"({CODE}) (.+)", " ".join(a.text.replace("→","").split()))
+        score = re.fullmatch(r"(\d+) приказ", " ".join(cols[-1].stripped_strings))
+        if not link or not name or not score or not 1 <= int(score[1]) <= 510:
+            continue
+        seats = "".join(cols[2].text.split())
+        profile = " ".join(x.get_text(" ",strip=True) for x in cols[0].select("span")[1:])
+        line = [int(score[1]),int(seats) if seats.isdecimal() else None,int(link[1]),profile]
+        row = record(f"{name[2]} ({name[1]})", form[0])
+        if line not in row[3]:
+            row[3].append(line)
+    for row in offers.values():
+        ids = {r[2] for r in row[2]}
+        if len(ids) == 1 and slug not in {"mgu","ros-akademiya-muzyki-im-gnesinyh","ufimskiy-gosudarstvennyy-institut-iskusstv-imeni-z"}:
+            slots = exams.get(f"/catalog/{slug}/program/{next(iter(ids))}")
+            if slots:
+                row.append(slots)
+    return info, list(offers.values())
 
 
-def fetch_uni_paid(uni_name: str) -> tuple[str, dict[str, int]]:
-    paid_map: dict[str, int] = {}
-    with requests.Session() as session:
-        session.headers.update(HEADERS)
-        try:
-            q = quote_plus(uni_name[:60])
-            r = session.get(f"{VUZOPEDIA_URL}/search?q={q}", timeout=12)
-            if r.status_code != 200:
-                return uni_name, {}
-
-            soup = BeautifulSoup(r.text, "html.parser")
-            vuz_href = None
-            for a in soup.find_all("a", href=True):
-                m = re.match(r"^(/vuz/\d+)/?$", a["href"].strip())
-                if m:
-                    vuz_href = m.group(1)
-                    break
-            if not vuz_href:
-                return uni_name, {}
-
-            time.sleep(0.2)
-            r2 = session.get(f"{VUZOPEDIA_URL}{vuz_href}/spec", timeout=12)
-            if r2.status_code != 200:
-                return uni_name, {}
-
-            soup2 = BeautifulSoup(r2.text, "html.parser")
-            for block in soup2.find_all(["div", "tr", "li"]):
-                txt = clean_text(block.get_text(" ", strip=True))
-                if len(txt) < 25 or len(txt) > 900:
-                    continue
-                code_m = re.search(r"\b(\d{2}\.\d{2}\.\d{2})\b", txt)
-                if not code_m:
-                    continue
-                code = code_m.group(1)
-
-                m_paid = re.search(
-                    r"(?:платн\w*[^\d]{0,25}(\d{3})|(\d{3})\s*(?:б\.|балл\w*)?\s*[^\d]{0,15}платн)",
-                    txt,
-                    re.IGNORECASE,
-                )
-                if not m_paid:
-                    continue
-                score = int(m_paid.group(1) or m_paid.group(2))
-                if 115 <= score <= 400:
-                    if code not in paid_map or score < paid_map[code]:
-                        paid_map[code] = score
-        except Exception:
-            pass
-    return uni_name, paid_map
-
-
-def main() -> None:
-    unis = collect_unis()
-    if not unis:
-        print("Не найдены файлы в папке data/. Запусти скрипт из корня репозитория.")
-        return
-
-    print(f"Найдено уникальных вузов: {len(unis)}. Начинаю сбор платки...", flush=True)
-    result: dict[str, dict[str, int]] = {}
-    done = 0
-    found_specs = 0
-
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        futures = {executor.submit(fetch_uni_paid, u): u for u in unis}
-        for future in as_completed(futures):
-            done += 1
-            uni_name, paid_map = future.result()
-            if paid_map:
-                result[uni_name] = paid_map
-                found_specs += len(paid_map)
-            if done % 20 == 0 or done == len(unis):
-                print(f"[{done}/{len(unis)}] Вузов с платкой: {len(result)}, направлений: {found_specs}", flush=True)
-
-    with open(OUT_FILE, "w", encoding="utf-8") as f:
-        json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
-
-    # Копируем в Загрузки телефона, чтобы легко залить на GitHub через браузер
-    dl_dir = "/sdcard/Download"
-    if os.path.isdir(dl_dir):
-        shutil.copy(OUT_FILE, os.path.join(dl_dir, "paid.json"))
-        print(f"Готово! Файл скопирован в Загрузки телефона: {dl_dir}/paid.json")
-    else:
-        print(f"Готово! Файл сохранён в {OUT_FILE}")
+def main():
+    path = Path("data/paid.json")
+    old = json.loads(path.read_text()) if path.exists() else {}
+    cities = json.loads(Path("data/cities.json").read_text())["cities"]
+    def city_data(city):
+        cid = city["id"]
+        unis = {r["l"]: [r["u"],False] for r in json.loads(Path(f"data/{cid}.json").read_text())}
+        soup = BeautifulSoup(read("maps",cid), "html.parser")
+        for a in soup.select('a.km-item[data-k="v"][href]'):
+            m = re.fullmatch(r"/catalog/([a-z0-9-]+)", a["href"])
+            if m and a.b:
+                unis.setdefault(m[1],[a.b.get_text(strip=True),False])[1] = a.get("data-h") == "1"
+        return cid, unis
+    def university(job):
+        cid, slug, name, dorm = job
+        meta, cost = read("meta",slug), read("cost",slug)
+        info, rows = parse(slug,meta,cost)
+        if dorm:
+            info["dorm"] = True
+        previous = old.get(cid,{}).get(slug,{})
+        if previous:
+            merged = {(r[0],r[1]):r for r in rows}
+            for r in previous["rows"]:
+                current = merged.setdefault((r[0],r[1]),r)
+                for i in (2,3):
+                    if not current[i]:
+                        current[i] = r[i]
+                if len(current)==4 and len(r)==5 and r[2]==current[2]:
+                    current.append(r[4])
+            rows = list(merged.values())
+            if not meta:
+                info = {**previous,**info}
+        return cid, slug, dict(info,u=name,rows=rows)
+    with ThreadPoolExecutor(6) as pool:
+        jobs = [(cid,l,u,d) for cid,unis in pool.map(city_data,cities) for l,(u,d) in unis.items()]
+        for cid,slug,data in pool.map(university,jobs):
+            if data["rows"] or data.get("gov") or data.get("dorm"):
+                old.setdefault(cid,{})[slug] = data
+    if old:
+        path.write_text(json.dumps(old,ensure_ascii=False,separators=(",",":"))+"\n")
 
 
 if __name__ == "__main__":
