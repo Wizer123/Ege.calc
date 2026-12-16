@@ -941,21 +941,26 @@
       canvas.height = H;
       const ctx = canvas.getContext('2d');
 
+      const theme = getComputedStyle(document.documentElement);
+      const color = name => theme.getPropertyValue(name).trim();
+      const accent = color('--purple');
+
       // Фон
       const bgGrad = ctx.createRadialGradient(W * 0.5, 0, 40, W * 0.5, H * 0.35, W);
-      bgGrad.addColorStop(0, '#2a1647');
-      bgGrad.addColorStop(0.55, '#110f1a');
-      bgGrad.addColorStop(1, '#0b0a12');
+      ctx.fillStyle = color('--bg');
+      ctx.fillRect(0, 0, W, H);
+      bgGrad.addColorStop(0, accent + '35');
+      bgGrad.addColorStop(0.65, accent + '00');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
       // Шапка
-      ctx.fillStyle = '#c084fc';
+      ctx.fillStyle = accent;
       ctx.font = '700 30px system-ui, -apple-system, sans-serif';
       ctx.fillText('ЕГЭ КАЛЬКУЛЯТОР 2026–2027', 72, 92);
 
       const todayStr = new Date().toLocaleDateString('ru-RU');
-      ctx.fillStyle = '#8e8aa8';
+      ctx.fillStyle = color('--muted');
       ctx.font = '600 28px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText(todayStr, W - 72, 92);
@@ -967,22 +972,22 @@
       const idPts = getIdPts();
 
       drawRoundRect(ctx, 60, 132, W - 120, 220, 36);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.fillStyle = accent + '12';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(168, 85, 247, 0.35)';
+      ctx.strokeStyle = accent + '59';
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      ctx.fillStyle = '#a19db8';
+      ctx.fillStyle = color('--muted');
       ctx.font = '600 30px system-ui, -apple-system, sans-serif';
       ctx.fillText(`Сумма баллов (${subjs.length} предм.)`, 104, 192);
 
-      ctx.fillStyle = '#f8fafc';
+      ctx.fillStyle = color('--text');
       ctx.font = '800 116px system-ui, -apple-system, sans-serif';
       ctx.fillText(String(total), 100, 314);
       const numW = ctx.measureText(String(total)).width;
 
-      ctx.fillStyle = '#8e8aa8';
+      ctx.fillStyle = color('--muted');
       ctx.font = '700 44px system-ui, -apple-system, sans-serif';
       ctx.fillText(`/ ${maxTotal}`, 118 + numW, 310);
 
@@ -991,9 +996,9 @@
         ctx.font = '700 30px system-ui, -apple-system, sans-serif';
         const tw = ctx.measureText(tagTxt).width + 38;
         drawRoundRect(ctx, W - 104 - tw, 256, tw, 54, 27);
-        ctx.fillStyle = 'rgba(168, 85, 247, 0.22)';
+        ctx.fillStyle = accent + '38';
         ctx.fill();
-        ctx.fillStyle = '#e9d5ff';
+        ctx.fillStyle = accent;
         ctx.fillText(tagTxt, W - 104 - tw + 19, 293);
       }
 
@@ -1004,36 +1009,36 @@
         const sec = getSec(k);
 
         drawRoundRect(ctx, 60, y, W - 120, 88, 24);
-        ctx.fillStyle = '#171524';
+        ctx.fillStyle = color('--card');
         ctx.fill();
-        ctx.strokeStyle = '#28243b';
+        ctx.strokeStyle = color('--border');
         ctx.lineWidth = 2;
         ctx.stroke();
 
         // Цветная точка
         ctx.beginPath();
         ctx.arc(102, y + 44, 10, 0, Math.PI * 2);
-        ctx.fillStyle = accents[state.accent][1];
+        ctx.fillStyle = accent;
         ctx.fill();
 
         // Название
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = color('--text');
         ctx.font = '700 32px system-ui, -apple-system, sans-serif';
         ctx.fillText(s.name, 130, y + 54);
 
         // Прогресс-бар
         const barX = 480, barW = 360, barY = y + 36, barH = 16;
         drawRoundRect(ctx, barX, barY, barW, barH, 8);
-        ctx.fillStyle = '#252236';
+        ctx.fillStyle = color('--track');
         ctx.fill();
         if (sec > 0) {
           drawRoundRect(ctx, barX, barY, Math.max(16, (sec / 100) * barW), barH, 8);
-          ctx.fillStyle = accents[state.accent][1];
+          ctx.fillStyle = accent;
           ctx.fill();
         }
 
         // Балл
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = color('--text');
         ctx.font = '800 36px system-ui, -apple-system, sans-serif';
         ctx.textAlign = 'right';
         ctx.fillText(`${sec}`, W - 96, y + 56);
@@ -1046,9 +1051,9 @@
       if (hasMocks) {
         y += 16;
         drawRoundRect(ctx, 60, y, W - 120, 210, 28);
-        ctx.fillStyle = '#151322';
+        ctx.fillStyle = color('--card');
         ctx.fill();
-        ctx.strokeStyle = '#28243b';
+        ctx.strokeStyle = color('--border');
         ctx.lineWidth = 2;
         ctx.stroke();
 
@@ -1056,22 +1061,22 @@
         const diff = mocks.length >= 2 ? lastM.sum - firstM.sum : 0;
         const diffStr = diff > 0 ? `+${diff}` : String(diff);
 
-        ctx.fillStyle = '#a19db8';
+        ctx.fillStyle = color('--muted');
         ctx.font = '600 28px system-ui, -apple-system, sans-serif';
         ctx.fillText(`Прогресс по пробникам (${mocks.length} шт.)`, 96, y + 52);
 
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = color('--text');
         ctx.font = '800 42px system-ui, -apple-system, sans-serif';
         if (mocks.length >= 2) {
           ctx.fillText(`${firstM.sum} → ${lastM.sum} б.`, 96, y + 112);
-          ctx.fillStyle = diff >= 0 ? '#86efac' : '#fca5a5';
+          ctx.fillStyle = diff >= 0 ? color('--mint') : (document.documentElement.classList.contains('light') ? '#b91c1c' : '#fca5a5');
           ctx.font = '700 32px system-ui, -apple-system, sans-serif';
           ctx.fillText(`${diffStr} б. с первого пробника`, 96, y + 162);
 
           // Мини-график справа
           const gx = 590, gy = y + 44, gw = 380, gh = 122;
           const maxV = Math.max(maxTotal, ...mocks.map(m => m.sum), 300);
-          ctx.strokeStyle = '#a855f7';
+          ctx.strokeStyle = accent;
           ctx.lineWidth = 6;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
@@ -1088,7 +1093,7 @@
             const py = gy + gh - (m.sum / maxV) * gh;
             ctx.beginPath();
             ctx.arc(px, py, 8, 0, Math.PI * 2);
-            ctx.fillStyle = '#c084fc';
+            ctx.fillStyle = accent;
             ctx.fill();
           });
         } else {
@@ -1097,7 +1102,7 @@
       }
 
       // Футер
-      ctx.fillStyle = '#6b6785';
+      ctx.fillStyle = color('--muted');
       ctx.font = '600 24px system-ui, -apple-system, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Сгенерировано в ЕГЭ Калькуляторе', W / 2, H - 30);
