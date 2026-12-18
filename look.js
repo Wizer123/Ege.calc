@@ -65,12 +65,11 @@ function renderHome() {
   byId('remaining').textContent = score >= target ? '' : 'До цели ещё '+points(target-score);
   const today = new Date();
   const midnight = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
-  const next = state.selected.map(k=>SUBJECTS[k]).filter(s=>Date.parse(s.date)>=midnight)
-    .sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const next = selectedExams().find(s => Date.parse(s.date) + (s.flexible && !s.day ? 86400000 : 0) >= midnight);
   const days = next && (Date.parse(next.date)-midnight)/86400000;
   byId('upcoming').innerHTML = glyph('date') + (next ?
     `<span><small>Ближайший экзамен · ${next.dateLbl}</small><b>${next.name}</b></span>
-    <strong>${days?'Через '+days+' '+words(days,['день','дня','дней']):'Сегодня'}</strong>` : 'Расписание экзаменов');
+    <strong>${next.flexible && !next.day ? 'Выбери дату' : days?'Через '+days+' '+words(days,['день','дня','дней']):'Сегодня'}</strong>` : 'Расписание экзаменов');
   byId('overview').innerHTML = state.selected.map(key=>{
     const item = SUBJECTS[key], value = getSec(key);
     return `<button data-key="${key}">${subjectIcon(key)}

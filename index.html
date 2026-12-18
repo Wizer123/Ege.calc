@@ -714,6 +714,8 @@
         <span class="muted">Основная волна</span>
       </div>
       <div class="timer-grid" id="timerGrid"></div>
+      <p class="muted">8 и 9 июля можно пересдать один предмет по желанию. День зависит от предмета.</p>
+      <a class="uni-source" target="_blank" rel="noopener" href="https://edu.gov.ru/press/12546/minprosvescheniya-rf-i-rosobrnadzor-utverdili-raspisanie-ege-oge-i-gve-na-2027-god/">Расписание ЕГЭ 2027 · Минпросвещения ↗</a>
     </div>
 
   </div>
@@ -1420,16 +1422,51 @@
       renderUnis(true);
     }
 
+    function selectedExams() {
+      const exams = [];
+      for (const key of state.selected) {
+        const subject = SUBJECTS[key];
+        if (!subject) continue;
+        if (key !== 'inf') {
+          const part = key === 'eng' ? ' · письм.' : '';
+          exams.push({ ...subject, key, name: subject.name + part, short: subject.short + part });
+          if (key !== 'eng') continue;
+        }
+        const day = state.examDays?.[key];
+        const assigned = day === 18 || day === 19;
+        const part = key === 'eng' ? ' · устн.' : '';
+        exams.push({
+          key, name: subject.name + part, short: subject.short + part,
+          date: '2027-06-' + (assigned ? day : 18),
+          dateLbl: assigned ? day + ' июня' : '18 или 19 июня',
+          flexible: true, day: assigned ? day : null
+        });
+      }
+      return exams.sort((a,b) => a.date.localeCompare(b.date));
+    }
+
+    function setExamDay(key, value) {
+      state.examDays = { ...state.examDays, [key]: Number(value) };
+      saveState();
+      renderTimers();
+      renderHome();
+    }
+
     function renderTimers() {
-      const now = new Date(); now.setHours(0, 0, 0, 0);
-      document.getElementById('timerGrid').innerHTML = state.selected.map(k => {
-        const s = SUBJECTS[k]; if (!s) return '';
-        const diff = Math.ceil((new Date(s.date + 'T00:00:00') - now) / 86400000);
+      const now = new Date();
+      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      document.getElementById('timerGrid').innerHTML = selectedExams().map(s => {
+        const diff = (Date.parse(s.date) - today) / 86400000;
         const daysTxt = diff > 0 ? `${diff} дн.` : (diff === 0 ? 'Сегодня!' : 'Прошёл');
+        const date = s.flexible ? `<select aria-label="Дата экзамена — ${s.name}" style="width:100%;padding:5px 0;font-size:.73rem" onchange="setExamDay('${s.key}',this.value)">
+          <option value="0">18 или 19 июня</option>
+          <option value="18" ${s.day === 18 ? 'selected' : ''}>18 июня</option>
+          <option value="19" ${s.day === 19 ? 'selected' : ''}>19 июня</option>
+        </select>` : s.dateLbl;
         return `<div class="timer-item">
-          <div class="timer-subj">${subjectIcon(k)}${s.short}</div>
-          <div class="timer-days">${daysTxt}</div>
-          <div class="timer-date">${s.dateLbl}</div>
+          <div class="timer-subj">${subjectIcon(s.key)}${s.short}</div>
+          <div class="timer-days">${s.flexible && !s.day && diff >= -1 ? '<small style="font-size:.77rem">Выбери дату</small>' : daysTxt}</div>
+          <div class="timer-date">${date}</div>
         </div>`;
       }).join('');
     }
@@ -2214,7 +2251,7 @@
     });
 
   </script>
-  <script src="./look.js?v=154c7783"></script>
+  <script src="./look.js?v=exam27"></script>
   <script src="./admission.js?v=26521a6a"></script>
   <script>
     async function startApp(){
