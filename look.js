@@ -60,22 +60,21 @@ function renderHome() {
   const pct = score >= target ? 100 : Math.min(99,Math.round(score*100/target));
   byId('goalScore').innerHTML = `${score} <small>/ ${target}</small>`;
   byId('percent').textContent = pct+'%';
-  byId('progress').style.width = pct+'%';
-  byId('progress').parentElement.classList.toggle('complete',pct===100);
-  byId('remaining').hidden = score >= target;
-  byId('remaining').textContent = score >= target ? '' : 'До цели ещё '+points(target-score);
+  byId('goalArc').setAttribute('stroke-dasharray',pct+' 100');
+  byId('goalArc').style.opacity=pct?1:0;
+  byId('remaining').textContent = score >= target ? 'Цель достигнута' : 'До цели ещё '+points(target-score);
   const today = new Date();
   const midnight = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
   const next = selectedExams().find(s => Date.parse(s.date) + (s.flexible && !s.day ? 86400000 : 0) >= midnight);
   const days = next && (Date.parse(next.date)-midnight)/86400000;
   byId('upcoming').innerHTML = glyph('date') + (next ?
-    `<span><small>Ближайший экзамен · ${next.dateLbl}</small><b>${next.name}</b></span>
+    `<span><small>ЕГЭ · ${next.dateLbl}</small><b>${next.name}</b></span>
     <strong>${next.flexible && !next.day ? 'Выбери дату' : days?'Через '+days+' '+words(days,['день','дня','дней']):'Сегодня'}</strong>` : 'Расписание экзаменов');
   byId('overview').innerHTML = state.selected.map(key=>{
     const item = SUBJECTS[key], value = getSec(key);
-    return `<button data-key="${key}">${subjectIcon(key)}
-      <span>${item.name}<span class="meter"><i style="width:${value}%"></i></span></span>
-      <b>${value}</b>${glyph('next')}</button>`;
+    return `<button data-key="${key}" aria-label="${item.name}, ${points(value)}">
+      <span><span class="score-short">${item.short}</span><span class="score-full">${item.name}</span></span>
+      <b>${value}</b><span class="meter"><i style="width:${value}%"></i></span></button>`;
   }).join('');
 }
 function openMock(){

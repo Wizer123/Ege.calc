@@ -21,3 +21,47 @@
 #strategyBox {padding:12px;background:var(--card);border-radius:14px;margin:12px 0}
 #tier {width:100%;font:inherit;padding:10px;margin:9px 0;background:var(--card-2);color:var(--text);border:1px solid var(--border);border-radius:10px}
 #basis {color:var(--purple)}
+
+/* Главная */
+#screenHome .hero {display:flex;align-items:center;justify-content:space-between;gap:6px;isolation:isolate;background:radial-gradient(ellipse at 98% 0%,#fff2,transparent 60%),linear-gradient(115deg,var(--deep),color-mix(in srgb,var(--deep) 65%,#201139));padding:19px 20px;margin-bottom:10px;border:0}
+.hero-content {display:grid;gap:2px;text-align:left}
+.hero-label {display:flex;align-items:center;gap:3px;font-size:.89rem;font-weight:600}
+.hero-label .glyph {width:15px;height:15px}
+#screenHome #goalScore {font-size:clamp(2.25rem,11vw,3.3rem);font-variant-numeric:tabular-nums}
+#goalScore small {font-size:.54em;letter-spacing:-.025em}
+#screenHome #remaining {font-weight:500;font-size:.85rem}
+.score-dial {position:relative;width:30%;max-width:110px;display:grid;place-items:center;flex:none}
+.score-dial svg {width:100%;display:block}
+.score-dial strong {position:absolute;font-size:clamp(1rem,5vw,1.45rem)}
+#screenHome #overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(30%,98px),1fr));gap:8px;padding:0;margin-bottom:14px}
+#screenHome #overview button {background:var(--card);border:1px solid var(--border);border-radius:15px;display:grid;gap:4px;min-width:0;padding:12px}
+#overview button>span:first-child {font-size:.77rem;color:var(--muted);font-weight:550;overflow-wrap:anywhere}
+#screenHome #overview b {margin:0;font-size:1.52rem;line-height:1.25}
+#screenHome #overview .meter {width:100%;height:5px;margin:5px 0 0;background:var(--track)}
+#screenHome #overview .meter i {background:var(--purple)}
+#screenHome #upcoming {flex-wrap:nowrap;gap:10px}
+#screenHome #upcoming span {min-width:0}
+#screenHome #upcoming strong {white-space:nowrap;margin:0}
+#upcoming small {font-size:.8rem}
+#upcoming b {overflow-wrap:anywhere}
+#studyPanel #todayButton {display:flex;gap:8px;justify-content:start;cursor:pointer}
+#todayButton::-webkit-details-marker {display:none}
+#todayButton b {font-size:1rem;margin:0}
+#todayButton #runCount {display:block;color:var(--muted);background:none;padding:0;font-weight:500;margin-top:3px}
+#todayCount {margin-left:auto;background:var(--purple-soft);color:var(--purple);padding:5px 9px;border-radius:9px;white-space:nowrap;font-size:.81rem}
+#todayButton .glyph {color:var(--muted);width:17px;transform:rotate(90deg)}
+#studyPanel[open] #todayButton .glyph {transform:rotate(-90deg)}
+#screenHome h2 {font-size:1.24rem}
+#focusTabs {margin-top:0}
+@media(max-width:370px){
+  #screenHome #overview button {padding:9px}
+  #overview button>span:first-child {font-size:.7rem}
+  #screenHome .hero {padding:14px}
+  #screenHome #upcoming {font-size:.85rem;gap:6px}
+}
+#screenHome #overview button {container-type:inline-size}
+.score-full {display:none}
+@container (min-width: 8em) {
+  .score-full {display:inline}
+  .score-short {display:none}
+}

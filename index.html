@@ -490,7 +490,7 @@
 </style>
 <link rel="stylesheet" href="./look.css?v=d3e2e4db">
 <link rel="stylesheet" href="./study.css?v=19">
-<link rel="stylesheet" href="./smart.css?v=20">
+<link rel="stylesheet" href="./smart.css?v=21ui">
 <style>
 #syncPanel {font-size:.88rem;line-height:1.5}
 #syncPanel button,#syncCode {display:block;width:100%;margin:10px 0;padding:12px}
@@ -508,19 +508,29 @@
   <div id="storageNotice" role="alert" class="card" hidden></div>
 <main class="screen" id="screenHome">
   <h1>Мой прогресс</h1>
-  <button class="hero" onclick="openSettings(true)">
-    <svg class="waves" aria-hidden="true" viewBox="0 0 200 180"><path d="M210 -20C110 30 205 60 55 110S60 190 -10 210"/><path d="M220 -20C125 30 220 60 64 110S70 190 -10 210"/><path d="M230 -20C140 30 235 60 73 110S80 190 -10 210"/><path d="M240 -20C155 30 250 60 82 110S90 190 -10 210"/><path d="M250 -20C170 30 265 60 91 110S100 190 -10 210"/><path d="M260 -20C185 30 280 60 100 110S110 190 -10 210"/><path d="M270 -20C200 30 295 60 109 110S120 190 -10 210"/><path d="M280 -20C215 30 310 60 118 110S130 190 -10 210"/><path d="M290 -20C230 30 325 60 127 110S140 190 -10 210"/></svg>
-    <b>Сумма баллов и цель</b><div id="goalScore"></div>
-    <div class="track"><div id="progress"></div><strong id="percent"></strong></div>
-    <div id="remaining"></div>
+  <button class="hero" onclick="openSettings(true)" aria-label="Изменить цель" aria-describedby="goalScore remaining">
+    <span class="hero-content">
+      <span class="hero-label">Цель на ЕГЭ <svg aria-hidden="true" class="glyph"><use href="#i-next"/></svg></span>
+      <span id="goalScore"></span><span id="remaining"></span>
+    </span>
+    <span class="score-dial">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff38" stroke-width="8"/>
+        <circle id="goalArc" cx="50" cy="50" r="43" fill="none" stroke="white" stroke-linecap="round" stroke-width="8" pathLength="100" transform="rotate(-90 50 50)"/>
+      </svg>
+      <strong id="percent"></strong>
+    </span>
   </button>
+  <div id="overview" aria-label="Мои предметы"></div>
   <button class="card upcoming" id="upcoming" onclick="switchScreen('Mocks'); byId('timerGrid').scrollIntoView({block:'center'})"></button>
-  <button class="card" id="todayButton"><span>Занятия сегодня<b id="todayCount"></b></span><span id="runCount"></span></button>
-  <details class="card study" id="studyPanel" ontoggle="if(this.open)renderStudy()"><summary>План подготовки</summary><div id="studyBody"></div></details>
+  <details class="card study" id="studyPanel" ontoggle="if(this.open){studyDay=studyToday();renderStudy()}">
+    <summary id="todayButton"><span><b>План на сегодня</b><small id="runCount"></small></span><span id="todayCount"></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></summary>
+    <div id="studyBody"></div>
+  </details>
   <h2>Динамика пробников</h2>
   <section class="card study result"><div id="focusTabs"></div><div id="insight"></div><button class="btn-sec" id="focusAction"></button></section>
   <details class="card study"><summary>Достижения <span id="awardCount"></span></summary><div id="awards"></div></details>
-  <h2>Мои предметы</h2><div id="overview" class="card"></div>
+
 </main>
 <dialog id="prefs">
   <div class="heading"><button class="square" aria-label="Назад" onclick="byId('prefs').close()"><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button><h1>Настройки</h1></div>
@@ -2487,10 +2497,10 @@
     });
 
   </script>
-  <script src="./look.js?v=20"></script>
+  <script src="./look.js?v=21ui"></script>
   <script src="./admission.js?v=191"></script>
   <script src="./study.js?v=20"></script>
-  <script src="./smart.js?v=20"></script>
+  <script src="./smart.js?v=21ui"></script>
   <script src="./sync.js?v=21"></script>
   <script>
     async function startApp(){

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ege-calc-v21';
-const ASSETS = ['./sync.js?v=21','./smart.js?v=20','./smart.css?v=20','./study.css?v=19', './study.js?v=20', './admission.js?v=191', './', './index.html', './manifest.json', './icon.svg', './look.css?v=d3e2e4db', './look.js?v=20', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'ege-calc-v21ui';
+const ASSETS = ['./sync.js?v=21','./smart.js?v=21ui','./smart.css?v=21ui','./study.css?v=19', './study.js?v=20', './admission.js?v=191', './', './index.html', './manifest.json', './icon.svg', './look.css?v=d3e2e4db', './look.js?v=21ui', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();

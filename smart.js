@@ -85,11 +85,6 @@ function renderDashboard(){
 byId('focusTabs').onclick=e=>{
   if(e.target.dataset.focus){focusKey=e.target.dataset.focus;renderDashboard()}
 };
-byId('todayButton').onclick=()=>{
-  studyDay=studyToday();byId('studyPanel').open=true;renderStudy();
-  byId('studyPanel').scrollIntoView({block:'start'});
-};
-
 function strategy(row,score,mode){
   const cut=mode==='c'?row.c:row.b;
   if(!cut || !Number.isFinite(score))return '';
