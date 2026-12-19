@@ -2,3 +2,6 @@
 !main.py
 !entrypoint.py
 !banner.png
+
+!cloud_api.py
+!requirements.txt
