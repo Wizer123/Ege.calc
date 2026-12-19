@@ -459,6 +459,11 @@
     #program a { margin-right:12px; }
     #program output { display:block; color:#d8b4fe; font-weight:700; }
     body:has(#program[open]) { overflow:hidden; }
+    #subjectGoal summary {cursor:pointer;padding:14px 0;font-weight:600;font-size:.91rem}
+    #subjectGoal summary::marker {color:var(--purple)}
+    .goal-body {padding:0 0 15px;font-size:.86rem;line-height:1.5}
+    .goal-result {background:var(--purple-soft);border-radius:14px;padding:12px;margin:12px 0}
+    .goal-result strong {display:block;color:var(--purple);font-size:1.08rem}
 </style>
 <link rel="stylesheet" href="./look.css?v=d3e2e4db">
 </head>
@@ -543,6 +548,24 @@
         <button class="step-btn" onclick="stepPrimary(1)">+</button>
       </div>
     </div>
+    <details class="card task-card" id="subjectGoal">
+      <summary>Калькулятор цели</summary>
+      <div class="goal-body">
+        <div class="slider-head"><label for="goalRange" id="goalName"></label><b id="goalValue"></b></div>
+        <div class="slider-row">
+          <button class="step-btn" aria-label="Уменьшить цель" onclick="changeGoal(-1)">−</button>
+          <input type="range" id="goalRange" min="1" max="100" value="80" oninput="changeGoal(0)">
+          <button class="step-btn" aria-label="Увеличить цель" onclick="changeGoal(1)">+</button>
+        </div>
+        <div class="goal-result" aria-live="polite">
+          <strong id="goalMinimum"></strong>
+          <div id="goalGap"></div>
+          <div id="goalLoss"></div>
+        </div>
+        <p id="goalExample"></p>
+        <small class="muted">По шкале ЕГЭ 2026. Цель не меняет текущие баллы.</small>
+      </div>
+    </details>
     <div class="card task-card">
       <button class="tasks-toggle-btn" onclick="toggleTasksWrap()" id="tasksToggleBtn">
         <span><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg>Баллы за задания</span>
@@ -1340,9 +1363,35 @@
       renderRingCard();
     }
 
+    const goals = {};
+    function changeGoal(delta) {
+      const value = Number(document.getElementById('goalRange').value);
+      goals[activeSubj] = Math.min(100, Math.max(1, value + delta));
+      renderGoal();
+    }
+
+    function renderGoal() {
+      const s = SUBJECTS[activeSubj];
+      const target = goals[activeSubj] ?? 80;
+      const need = s.scale.findIndex(score => score >= target);
+      const gap = need - primaryScore(activeSubj);
+      const set = (id, value) => document.getElementById(id).textContent = value;
+      document.getElementById('goalRange').value = target;
+      set('goalName', s.name + ' · цель');
+      set('goalValue', target + ' из 100');
+      set('goalMinimum', 'Минимум ' + need + ' из ' + s.max + ' первичных → ' + s.scale[need] + ' из 100');
+      set('goalGap', gap > 0 ? 'Осталось набрать первичных баллов: ' + gap : 'Цель достигнута');
+      set('goalLoss', 'Можно потерять первичных баллов: ' + (s.max - need));
+      let total = 0;
+      const count = s.tasks.findIndex(points => (total += points) >= need) + 1;
+      const tasks = count === 1 ? 'задание №1' : 'задания №1–' + count;
+      set('goalExample', count ? 'Один из вариантов — выполнить ' + tasks + ' на полный балл. Итого первичных баллов: ' + total + '.' : '');
+    }
+
     function renderRingCard() {
       if (!state.selected.includes(activeSubj)) activeSubj = state.selected[0];
       const s = SUBJECTS[activeSubj];
+      renderGoal();
       const p = primaryScore(activeSubj);
       const sec = getSec(activeSubj);
 
