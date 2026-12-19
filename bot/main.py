@@ -5,6 +5,10 @@ from pathlib import Path
 import secrets
 import os
 import sqlite3
+if __package__:
+    from . import cloud_api
+else:
+    import cloud_api
 import time
 import urllib.request
 from datetime import datetime, timezone, timedelta
@@ -26,6 +30,7 @@ COMMANDS = {
     "reminders": "Показать мои напоминания",
     "cancel": "Удалить напоминание по номеру",
     "settings": "Настроить приложение и уведомления",
+    "sync": "Код входа на сайт",
     "help": "Показать команды и примеры",
 }
 HELP = ("Для экзамена укажи проверенную дату, например /exam 04.06.2027 Русский язык. Напомню за неделю и за день в 10:00 МСК.\n\nЗадай дату и время по Москве, затем название события. Например,\n"
@@ -65,6 +70,7 @@ def database(path):
     db=sqlite3.connect(path)
     db.execute("CREATE TABLE IF NOT EXISTS reminders (id INTEGER PRIMARY KEY AUTOINCREMENT, chat INTEGER, due INTEGER, note TEXT, msg INTEGER, UNIQUE(chat,msg))")
     db.execute("CREATE TABLE IF NOT EXISTS cursor (id INTEGER PRIMARY KEY, value INTEGER)")
+    cloud_api.setup(db)
     return db
 
 
@@ -73,6 +79,10 @@ def respond(db, msg, now):
     parts=msg.get("text","").strip().split(maxsplit=1)
     cmd=parts[0].split("@")[0].removeprefix("/") if parts else ""
     arg=parts[1] if len(parts)>1 else ""
+    if cmd=="sync" and msg["chat"].get("type")=="private":
+        code=cloud_api.issue(db,chat,now)
+        return {"text":f"Код входа в Ege.calc на 5 минут\n<code>{code}</code>\nВведи его только на https://wizer123.github.io/Ege.calc/ в настройках. Никому не передавай код.",
+                "parse_mode":"HTML","protect_content":True}
     if cmd=="help" or parts==["/"]:
         commands="\n".join(f"/{name} — {label}" for name,label in COMMANDS.items())
         return {"text":"Команды Ege.calc\n\n"+commands+"\n\n"+HELP,
@@ -218,6 +228,8 @@ def run():
     if account["username"].lower()!="egecalcbot":
         raise SystemExit("Wrong BOT_TOKEN: expected @EgeCalcBot")
     print("Authenticated as @EgeCalcBot",flush=True)
+    if os.getenv("BOT_DB") and __name__=="__main__":
+        cloud_api.start(os.environ["BOT_DB"])
     register_commands()
     configure_profile()
     for method,params in [
