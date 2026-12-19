@@ -5,7 +5,7 @@ const document = {getElementById(id) { return fields[id] ??= {}; }};
 const subjects = new Function(html.slice(html.indexOf('const SUBJECTS ='), html.indexOf('const ID_ITEMS')) + 'return SUBJECTS')();
 for (const [key,s] of Object.entries(subjects)) {
   const change = new Function('document','SUBJECTS','activeSubj','primaryScore',
-    html.slice(html.indexOf('const goals ='),html.indexOf('function renderRingCard'))+'return changeGoal')(document,subjects,key,()=>0);
+    'const state={};function saveState(){}'+html.slice(html.indexOf('function subjectGoal'),html.indexOf('function renderRingCard'))+'return changeGoal')(document,subjects,key,()=>0);
   for(let target=1;target<=100;target++) {
     document.getElementById('goalRange').value = target;
     change(0);

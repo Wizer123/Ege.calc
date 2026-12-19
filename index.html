@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 1.4 · Новые возможности · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 1.6 · Статистика пробников · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -474,12 +474,25 @@
     #goalGap.reached {color:var(--mint)}
     #goalExample {margin:8px 0 4px}
     #goalValue {white-space:nowrap}
+    .mock-summary {display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(.7rem,3vw,.85rem);color:var(--muted);gap:4px}
+    .mock-summary strong {display:block;color:var(--text);font-size:1.42rem;font-variant-numeric:tabular-nums}
+    .mock-summary div:first-child strong {color:var(--purple)}
+    .mock-change {margin-top:7px;font-size:.81rem}
+    .mock-status {display:flex;justify-content:space-between;font-size:.85rem;gap:6px;flex-wrap:wrap}
+    .mock-status b::before {content:"";display:inline-block;width:17px;border-top:2px dashed var(--mint);vertical-align:middle;margin-right:6px}
+    .mock-progress {height:7px;border-radius:6px;background:var(--track);overflow:hidden;margin:10px 0 6px}
+    .mock-progress div {height:100%;background:var(--mint);border-radius:inherit}
+    .result svg.chart {height:auto;max-height:230px}
+    .result .chart .value {fill:var(--text);stroke:var(--card);stroke-width:3px;paint-order:stroke}
+    .result .chart .target {stroke:var(--mint)}
+    .result .chart[hidden] {display:none}
+    #singleMockScore {min-width:0}
 </style>
 <link rel="stylesheet" href="./look.css?v=d3e2e4db">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>1.4</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>1.6</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
 <main class="screen" id="screenHome">
   <h1>Мой прогресс</h1>
@@ -506,7 +519,7 @@
     <button onclick="byId('restore').click()"><svg class="glyph" aria-hidden="true"><use href="#i-restore"/></svg>Восстановить</button>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 1.4 · Новые возможности</center>
+  <center class="muted">Ege.calc 1.6 · Статистика пробников</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -726,7 +739,9 @@
         <button class="seg-tab" id="tabMockSingle" onclick="setMockMode('single')">По предмету</button>
       </div>
       <div id="mockModeFull">
-<div class="card result"><b>Последний результат</b><div class="latest" id="mockChartLatest"></div>        <svg class="chart" id="mockChart" viewBox="0 0 320 140"></svg></div><h2>История</h2><div class="card">
+<div class="card result"><div id="mockChartLatest"></div>
+        <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="mockChart" viewBox="0 0 320 140"></svg>
+        <div id="mockChartGoal"></div></div><h2>История</h2><div class="card">
         <div id="mockList" style="margin-top:8px;"></div></div><details id="entryFull" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="mock-inputs-grid" id="mockInputsGrid"></div>
         <button class="btn" style="width:100%;" onclick="addFullMock()">Сохранить пробник (<span id="mockPreviewSum">0</span> б.)</button>
 </div></details>
@@ -736,7 +751,9 @@
           <input type="text" id="singleMockSubjInput" placeholder="Выбери предмет..." autocomplete="off" />
           <div class="search-dropdown hidden" id="singleMockSubjDropdown"></div>
         </div>
-<div class="card result"><b>Последний результат</b><div class="latest" id="singleMockChartLatest"></div>        <svg class="chart" id="singleMockChart" viewBox="0 0 320 140"></svg></div><h2>История</h2><div class="card">
+<div class="card result"><div id="singleMockChartLatest"></div>
+        <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="singleMockChart" viewBox="0 0 320 140"></svg>
+        <div id="singleMockChartGoal"></div></div><h2>История</h2><div class="card">
         <div id="singleMockList" style="margin-top:8px;"></div></div><details id="entrySingle" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="row-flex">
           <input type="number" id="singleMockScore" min="0" max="100" placeholder="Балл (0–100)" oninput="clampInput100(this)" />
           <button class="btn" style="flex:0 0 auto; min-width:auto; padding:9px 16px;" onclick="addSingleMock()">Сохранить</button>
@@ -915,7 +932,7 @@
       state.screen = name;
       if (name === 'Home') renderHome();
       if (name === 'Calc') renderRingCard();
-      if (name === 'Mocks') renderTimers();
+      if (name === 'Mocks') { renderTimers(); renderFullMocks(); renderSingleMocks(); }
       saveState();
       ['Home', 'Calc', 'Unis', 'Mocks'].forEach(n => {
         document.getElementById('screen' + n).classList.toggle('active', n === name);
@@ -1376,16 +1393,21 @@
       renderRingCard();
     }
 
-    const goals = {};
+    function subjectGoal(k) {
+      const n = state.subjectGoals?.[k];
+      return Number.isInteger(n) && n >= 1 && n <= 100 ? n : 80;
+    }
     function changeGoal(delta) {
       const value = Number(document.getElementById('goalRange').value);
-      goals[activeSubj] = Math.min(100, Math.max(1, value + delta));
+      state.subjectGoals = { ...state.subjectGoals };
+      state.subjectGoals[activeSubj] = Math.min(100, Math.max(1, value + delta));
       renderGoal();
+      saveState();
     }
 
     function renderGoal() {
       const s = SUBJECTS[activeSubj];
-      const target = goals[activeSubj] ?? 80;
+      const target = subjectGoal(activeSubj);
       const need = s.scale.findIndex(score => score >= target);
       const gap = need - primaryScore(activeSubj);
       const set = (id, value) => document.getElementById(id).textContent = value;
@@ -2026,30 +2048,70 @@
       if (mode === 'single') renderSingleMocks();
     }
 
-    function drawChart(svgEl, items, maxVal, color, emptyText) {
-      color = 'var(--purple)';
-      const last = items.at(-1)?.val;
-      const delta = last - items.at(-2)?.val;
-      byId(svgEl.id+'Latest').innerHTML = (last ?? '—') + (Number.isFinite(delta) ? `<small class="${delta<0?"negative":""}">${delta>0?'+':''}${delta}</small>` : '');
-      const padL = 32, padR = 14, padT = 18, padB = 20, w = 320 - padL - padR, h = 140 - padT - padB;
+    function subjectHistory(data, key) {
+      const full = data.fullMocks.filter(m => Number.isFinite(m.scores[key]))
+        .map(m => ({id:m.id, d:m.d, v:m.scores[key], full:true}));
+      return data.singleMocks.filter(m => m.s === key).concat(full).sort((a,b) => a.id - b.id);
+    }
+
+    function mockStats(items, target) {
+      if (!items.length) return null;
+      const last = items.at(-1).val;
+      return {
+        last,
+        delta: items.length > 1 ? last - items.at(-2).val : null,
+        best: items.reduce((best,m) => Math.max(best,m.val),0),
+        mean: items.reduce((sum,m) => sum + m.val,0) / items.length,
+        percent: last >= target ? 100 : Math.min(99, Math.round(100 * last / target)),
+        gap: Math.max(0, target - last)
+      };
+    }
+
+    function drawChart(svgEl, items, maxVal, target) {
+      const color = 'var(--purple)';
+      const stats = mockStats(items, target);
+      const summary = byId(svgEl.id+'Latest');
+      const goal = byId(svgEl.id+'Goal');
+      svgEl.toggleAttribute('hidden', !stats);
+      if (!stats) {
+        summary.textContent = 'Цель на экзамене — ' + target;
+        goal.innerHTML = '<p class="muted">Добавь первый пробник, чтобы увидеть прогресс.</p>';
+        svgEl.innerHTML = '';
+        return;
+      }
+      const {last, delta, best, mean, percent, gap} = stats;
+      const change = delta === null ? 'Первый пробник' :
+        `<b class="${delta<0?'mock-delta-dn':'mock-delta-up'}">${delta>0?'+':''}${delta}</b> к прошлому пробнику`;
+      summary.innerHTML = `<div class="mock-summary">
+        <div>Последний<strong>${last}</strong></div>
+        <div>Средний<strong>${mean.toLocaleString('ru-RU',{maximumFractionDigits:1})}</strong></div>
+        <div>Лучший<strong>${best}</strong></div></div>
+        <div class="mock-change muted">${change}</div>`;
+      goal.innerHTML = `<div class="mock-status"><b>Цель · ${target}</b><span>${percent}%</span></div>
+        <div class="mock-progress"><div style="width:${percent}%"></div></div>
+        <small class="muted">${gap ? 'Осталось набрать баллов: '+gap : '✓ Цель достигнута'}</small>`;
+      maxVal = Math.max(maxVal,target);
+      const padL = 32, padR = 20, padT = 18, padB = 20, w = 320 - padL - padR, h = 140 - padT - padB;
       const ticks = maxVal === 100 ? [0, 50, 100] : [0, Math.round(maxVal / 2), maxVal];
       let html = ticks.map(val => {
         const y = padT + h - (val / maxVal) * h;
         return `<line x1="${padL}" y1="${y}" x2="${320 - padR}" y2="${y}" stroke="#262338" stroke-dasharray="3,3" />
                 <text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#8e8aa8" font-size="9">${val}</text>`;
       }).join('');
-      if (items.length >= 2) {
-        const coords = items.map((m, i) => ({ x: padL + (i / (items.length - 1)) * w, y: padT + h - (m.val / maxVal) * h, val: m.val, d: m.d }));
+      const goalY = padT + h - target / maxVal * h;
+      html += `<line class="target" x1="${padL}" x2="${padL+w}" y1="${goalY}" y2="${goalY}" stroke-dasharray="6 4" stroke-width="1.6"/>`;
+      if (items.length) {
+        const coords = items.map((m, i) => ({ x: padL + (items.length === 1 ? 0.5 : i / (items.length - 1)) * w, y: padT + h - (m.val / maxVal) * h, val: m.val, d: m.d }));
         const uid = svgEl.id+'Fill';
-        html += `<defs><linearGradient id="${uid}" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}" stop-opacity=".02"/></linearGradient></defs><polygon fill="url(#${uid})" points="${padL},${padT+h} ${coords.map(c=>c.x+','+c.y).join(' ')} ${padL+w},${padT+h}"/>`;
+        if (items.length > 1) html += `<defs><linearGradient id="${uid}" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}" stop-opacity=".02"/></linearGradient></defs><polygon fill="url(#${uid})" points="${padL},${padT+h} ${coords.map(c=>c.x+','+c.y).join(' ')} ${padL+w},${padT+h}"/>`;
         html += `<polyline fill="none" stroke="${color}" stroke-width="2.5" points="${coords.map(c => `${c.x},${c.y}`).join(' ')}" />`;
         html += coords.map((c, i) => {
           const show = items.length <= 6 || i === 0 || i === items.length - 1;
           return `<circle cx="${c.x}" cy="${c.y}" r="3.5" fill="${color}" stroke="#0e0d16" stroke-width="1.5" />` +
-            (show ? `<text x="${c.x}" y="${c.y - 7}" text-anchor="middle" fill="#f8fafc" font-size="9" font-weight="700">${c.val}</text>
-                     <text x="${c.x}" y="${140 - 5}" text-anchor="middle" fill="#8e8aa8" font-size="8.5">${c.d}</text>` : '');
+            (show ? `<text class="value" x="${c.x}" y="${c.y - 7}" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">${c.val}</text>
+                     <text x="${c.x}" y="${140 - 5}" text-anchor="middle" fill="#8e8aa8" font-size="10">${c.d}</text>` : '');
         }).join('');
-      } else html += `<text x="${padL + w / 2}" y="${padT + h / 2}" text-anchor="middle" fill="#8e8aa8" font-size="11">${emptyText}</text>`;
+      }
       svgEl.innerHTML = html;
     }
 
@@ -2079,7 +2141,7 @@
     function delFullMock(id) { state.fullMocks = state.fullMocks.filter(m => m.id !== id); saveState(); renderFullMocks(); }
     function renderFullMocks() {
       const list = state.fullMocks;
-      drawChart(document.getElementById('mockChart'), list.map(m => ({ val: m.sum, d: m.d })), Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300), 'var(--purple)', 'Запиши от 2 пробников для графика');
+      drawChart(document.getElementById('mockChart'), list.map(m => ({ val: m.sum, d: m.d })), Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300), targetScore());
       document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 ? m.sum - list[i - 1].sum : 0;
@@ -2116,14 +2178,13 @@
     function renderSingleMocks() {
       if (!SUBJECTS[singleMockSubjKey]) singleMockSubjKey = activeSubj || 'rus';
       if (document.activeElement !== singleMockInp) singleMockInp.value = SUBJECTS[singleMockSubjKey].name;
-      const sObj = SUBJECTS[singleMockSubjKey];
-      const list = state.singleMocks.filter(m => m.s === singleMockSubjKey);
-      drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, 'var(--purple)', `Запиши от 2 пробников (${sObj.short})`);
+      const list = subjectHistory(state, singleMockSubjKey);
+      drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, subjectGoal(singleMockSubjKey));
       document.getElementById('singleMockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 ? m.v - list[i - 1].v : 0;
         const dHtml = diff > 0 ? `<span class="mock-delta-up">+${diff}</span>` : (diff < 0 ? `<span class="mock-delta-dn">${diff}</span>` : '');
-        return `<div class="mock-item"><div><b>${m.v} б.</b>${dHtml} <span class="muted">(${m.d})</span></div><button class="del-x" onclick="delSingleMock(${m.id})">✕</button></div>`;
+        return `<div class="mock-item"><div><b>${m.v} б.</b>${dHtml} <span class="muted">(${m.d})</span></div>${m.full ? `<small class="muted">Из суммы</small>` : `<button class="del-x" onclick="delSingleMock(${m.id})">✕</button>`}</div>`;
       }).join('') || '<div class="muted">Пока нет записей</div>';
     }
 
