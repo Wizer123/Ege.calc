@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     page.on("dialog",lambda d:d.accept())
     page.goto(url)
     ev=page.evaluate
-    assert '1.9.1' in page.title()
+    assert '2.0' in page.title()
     assert not any('paid.json' in r for r in requests)
     ev("""()=>{state.singleMocks=[{s:'inf',id:1,v:56,d:'01.12'}];state.fullMocks=[{id:2,scores:{inf:65},sum:65,d:'02.12'}];state.idPts=5;saveState()}""")
     page.reload()
@@ -25,6 +25,11 @@ with sync_playwright() as pw:
     page.locator('[data-job]').first.check()
     page.locator('#navUnis').click()
     page.wait_for_function('cityCache.kazan && Object.keys(supplement).length>0')
+    ev("()=>{strategyBox.open=true;renderUnis(true)}")
+    assert ev("Array.from(tier.options).some(o=>/· [1-9]/.test(o.textContent))")
+    ev("()=>{tier.selectedIndex=1;renderUnis(true)}")
+    assert ev("displayed.every(r=>r.b)")
+    ev("()=>{tier.selectedIndex=0;renderUnis(true)}")
     page.locator('.compare-choice').first.click()
     page.reload()
     page.wait_for_function('compared.size===1')
@@ -37,7 +42,7 @@ with sync_playwright() as pw:
                 for screen in ['Home','Calc','Mocks','Unis']:
                     width=ev("""([theme,accent,screen])=>{Object.assign(state,{theme,accent});applyLook();switchScreen(screen);return document.documentElement.scrollWidth}""",[theme,accent,screen])
                     assert width<=w,(screen,w,theme,accent,width)
-                    if w==320 and accent==0 and screen=="Calc" and os.getenv("EGE_PREVIEW"):
+                    if w==320 and accent==0 and screen=="Home" and os.getenv("EGE_PREVIEW"):
                         page.wait_for_timeout(400)
                         page.screenshot(path=os.path.join(os.environ["EGE_PREVIEW"],theme+".png"))
         print('OK',w)
@@ -49,6 +54,16 @@ with sync_playwright() as pw:
     page.locator('#restore').set_input_files({'name':'test.json','mimeType':'application/json','buffer':backup.read_bytes()})
     page.wait_for_function('typeof state!=="undefined" && state.singleMocks.length===2')
     assert ev("state.singleMocks[1].points[26]===1 && state.idPts===5")
+    ev("()=>{state.singleMocks.push({id:3,s:'inf',v:75,d:'03.12'});saveState();openSettings()}")
+    with page.expect_navigation():
+        page.locator('#mergeFile').set_input_files({'name':'test.json','mimeType':'application/json','buffer':backup.read_bytes()})
+    assert ev("state.singleMocks.length===3")
+    ev("()=>{switchScreen('Home');studyPanel.open=false;focusKey='inf';renderDashboard()}")
+    assert ev("recentForm.querySelectorAll('circle').length===4")
+    if os.getenv("EGE_PREVIEW"):
+        page.locator('#focusTabs').evaluate("e=>e.parentElement.scrollIntoView({block:'start',behavior:'instant'})")
+        page.wait_for_timeout(450)
+        page.screenshot(path=os.path.join(os.environ['EGE_PREVIEW'],'summary.png'))
     ev("localStorage.setItem('egeStateV2','broken')")
     page.reload()
     assert ev("localStorage.getItem('egeStateV2')==='broken' && !byId('storageNotice').hidden")
@@ -75,7 +90,7 @@ with sync_playwright() as pw:
         """))
         tg.goto(url+'?section=progress#tgWebAppData=mock')
         tg.wait_for_function("state.screen==='Mocks' && !!mini")
-        assert '1.9.1' in tg.locator('#prefs center').inner_text()
+        assert '2.0' in tg.locator('#prefs center').inner_text()
         assert tg.evaluate("()=>{state.subjectGoals={inf:94};return mini.restore(state)}")
         tg.reload()
         tg.wait_for_function("!!mini")

@@ -1,0 +1,23 @@
+#screenHome .hero {margin:12px 0;padding:16px 18px}
+#screenHome .upcoming {margin-bottom:12px}
+#screenHome .hero>b {font-size:.95rem}
+#todayButton,.goal-line,.award {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#todayButton {width:100%;text-align:left;color:var(--text);font-size:.92rem}
+#todayButton b {display:block;font-size:1.22rem;margin-top:4px}
+#runCount,.won b {color:var(--mint)}
+#runCount {font-size:.8rem;font-weight:650;background:color-mix(in srgb,var(--mint) 12%,transparent);border-radius:12px;padding:8px}
+#focusTabs {display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 16px}
+#focusTabs button {flex:1;color:var(--text);font-weight:650;border:0;background:var(--card-2);border-radius:10px;padding:10px}
+#focusTabs [aria-pressed=true] {background:var(--deep);color:white}
+.form-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.76rem;color:var(--muted)}
+.form-stats b {display:block;font-size:clamp(1.1rem,5vw,1.45rem);color:var(--text);font-variant-numeric:tabular-nums}
+.form-stats span:last-child b,.goal-line b,#awardCount {color:var(--purple)}
+.goal-line {margin-top:12px}
+#insight progress {width:100%;height:12px;accent-color:var(--purple)}
+#insight details {margin-top:8px}
+#focusAction {width:100%;margin-top:10px}
+.award {border-top:1px solid var(--border);padding:10px 0}
+#awardCount {float:right}
+#strategyBox {padding:12px;background:var(--card);border-radius:14px;margin:12px 0}
+#tier {width:100%;font:inherit;padding:10px;margin:9px 0;background:var(--card-2);color:var(--text);border:1px solid var(--border);border-radius:10px}
+#basis {color:var(--purple)}

@@ -118,7 +118,7 @@ function renderStudy(){
     if(!job)return;
     state.studyDone={...state.studyDone};
     if(e.target.checked)state.studyDone[job]=text;else delete state.studyDone[job];
-    saveState();update();
+    saveState();update();renderRewards();
   };
 }
 

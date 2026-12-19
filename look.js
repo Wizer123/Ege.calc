@@ -55,6 +55,7 @@ function renderThreshold(key, score) {
 }
 
 function renderHome() {
+  renderDashboard();
   const target = targetScore(), score = getTotalUserScore();
   const pct = score >= target ? 100 : Math.min(99,Math.round(score*100/target));
   byId('goalScore').innerHTML = `${score} <small>/ ${target}</small>`;

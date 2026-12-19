@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 1.9.1 · Стабильность · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 2.0 · Smart Edition · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -490,22 +490,27 @@
 </style>
 <link rel="stylesheet" href="./look.css?v=d3e2e4db">
 <link rel="stylesheet" href="./study.css?v=19">
+<link rel="stylesheet" href="./smart.css?v=20">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>1.9.1</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.0</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
   <div id="storageNotice" role="alert" class="card" hidden></div>
 <main class="screen" id="screenHome">
   <h1>Мой прогресс</h1>
   <button class="hero" onclick="openSettings(true)">
     <svg class="waves" aria-hidden="true" viewBox="0 0 200 180"><path d="M210 -20C110 30 205 60 55 110S60 190 -10 210"/><path d="M220 -20C125 30 220 60 64 110S70 190 -10 210"/><path d="M230 -20C140 30 235 60 73 110S80 190 -10 210"/><path d="M240 -20C155 30 250 60 82 110S90 190 -10 210"/><path d="M250 -20C170 30 265 60 91 110S100 190 -10 210"/><path d="M260 -20C185 30 280 60 100 110S110 190 -10 210"/><path d="M270 -20C200 30 295 60 109 110S120 190 -10 210"/><path d="M280 -20C215 30 310 60 118 110S130 190 -10 210"/><path d="M290 -20C230 30 325 60 127 110S140 190 -10 210"/></svg>
-    <b>Цель на ЕГЭ</b><div id="goalScore"></div>
+    <b>Сумма баллов и цель</b><div id="goalScore"></div>
     <div class="track"><div id="progress"></div><strong id="percent"></strong></div>
     <div id="remaining"></div>
   </button>
   <button class="card upcoming" id="upcoming" onclick="switchScreen('Mocks'); byId('timerGrid').scrollIntoView({block:'center'})"></button>
+  <button class="card" id="todayButton"><span>Занятия сегодня<b id="todayCount"></b></span><span id="runCount"></span></button>
   <details class="card study" id="studyPanel" ontoggle="if(this.open)renderStudy()"><summary>План подготовки</summary><div id="studyBody"></div></details>
+  <h2>Динамика пробников</h2>
+  <section class="card study result"><div id="focusTabs"></div><div id="insight"></div><button class="btn-sec" id="focusAction"></button></section>
+  <details class="card study"><summary>Достижения <span id="awardCount"></span></summary><div id="awards"></div></details>
   <h2>Мои предметы</h2><div id="overview" class="card"></div>
 </main>
 <dialog id="prefs">
@@ -520,9 +525,12 @@
   <div class="card"><h3>Данные</h3>
     <button id="backup"><svg class="glyph" aria-hidden="true"><use href="#i-share"/></svg>Экспорт данных</button>
     <button onclick="byId('restore').click()"><svg class="glyph" aria-hidden="true"><use href="#i-restore"/></svg>Восстановить</button>
+    <button id="mergeButton">Объединить прогресс</button>
+    <input type="file" id="mergeFile" hidden accept=".json,application/json">
+    <p class="muted">Для обмена с Telegram экспортируй данные на одном устройстве и выбери «Объединить прогресс» на другом. Пробники, занятия и избранное добавятся без повторов.</p>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 1.9.1 · Стабильность</center>
+  <center class="muted">Ege.calc 2.0 · Smart Edition</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -674,6 +682,15 @@
         <div id="paidNotice" class="muted"></div>
         <button id="showCompare" class="btn-sec" hidden></button>
         <dialog id="comparison" aria-label="Сравнение направлений"></dialog>
+      <details class="study" id="strategyBox" ontoggle="renderUnis(true)"><summary>Стратегия поступления · <span id="basis">Бюджет</span></summary>
+        <select id="tier" aria-label="Группа направлений" onchange="renderUnis(true)">
+          <option value="">Все направления</option>
+          <option value="Амбициозные">Амбициозные</option>
+          <option value="Реалистичные">Реалистичные</option>
+          <option value="Запасные">Запасные</option>
+        </select>
+        <small class="muted">Ниже проходного — амбициозные, запас от 0 до 19 — реалистичные, от 20 — запасные. Без порога или расчёта направление остаётся только в общем списке. Это ориентир по прошлым данным и твоим записям, без гарантии поступления.</small>
+      </details>
       <details id="advanced">
         <summary>Фильтры и сортировка <span id="filterCount"></span></summary>
         <div class="filter-grid">
@@ -1926,7 +1943,7 @@
       const evaluations = new Map();
       const minPaid=numeric('paidSeats'), maxPaid=numeric('paidLimit');
       const candidates=minPaid||maxPaid?all.map(r=>paidGroup(r,minPaid,maxPaid)):all;
-      const filtered = candidates.filter(item => {
+      const eligible = candidates.filter(item => {
         const key = `${item._cid || item.city || state.cities[0]}|${item.u || ''}|${item.p || ''}`;
         if (onlyFav && !state.favs.includes(key)) return false;
         if (seats && !(item.places >= seats)) return false;
@@ -1974,6 +1991,7 @@
         return true;
       }).filter(row=>accept(row,evaluations.get(row).score));
 
+      const filtered=strategyCounts(eligible,evaluations);
       if (order) {
         const rank = row => row[order] ? (['places','paidSeats'].includes(order) ? -row[order] : row[order]) : Infinity;
         filtered.sort((a,b)=>rank(a)-rank(b));
@@ -2007,6 +2025,11 @@
       }
       const listEl = document.getElementById('uniList');
       if (!filtered.length) {
+        displayed=[];
+        if(byId('tier').value && eligible.length){
+          listEl.innerHTML='<div class="status-msg">В этой группе нет направлений. Выбери другую группу или покажи все направления.</div>';
+          return;
+        }
         if (onlyMatch) {
           const n = scores.size;
           const noun = n === 1 ? 'предмет' : n < 5 ? 'предмета' : 'предметов';
@@ -2030,6 +2053,7 @@
         const curPrio = state.favPriorities[key] || 0;
 
         const { score: myScore, reason } = evaluations.get(item);
+        const category=strategy(item,myScore,funding);
         const estimate = item.official && belowInnoMinimum(scores) ? "Проверь минимум 60 за каждый ЕГЭ" : myScore !== null ? `Твой балл ≈ ${myScore}` : reason;
         const titleHtml = safe(cleanTitle(uStr));
         const documented = item.official || item.year === 2026 && /^https:\/\/(www\.postupashkin\.ru|cpk\.msu\.ru|gnesin-academy\.ru|ufaart\.ru)\//.test(item.source);
@@ -2048,7 +2072,7 @@
           <div class="uni-tags">${cityBadge}<span>${safe(exams)}</span></div>
           ${dvi}
           ${summary(item,myScore)}
-          <div class="uni-foot"><div><div class="uni-estimate">${estimate}</div></div>
+          <div class="uni-foot"><div><div class="uni-estimate">${estimate}${category && byId('strategyBox').open?' · '+category:''}</div></div>
             <button type="button">${item.dvi?.length ? 'ДВИ и детали' : 'Подробнее'} →</button>
           </div><button class="compare-choice" aria-pressed="${compared.has(key)}" ${compared.size>=5&&!compared.has(key)?'disabled':''}>${compared.has(key)?'✓ В сравнении':'＋ Сравнить'}</button>${prioHtml}
         </article>`;
@@ -2117,7 +2141,6 @@
     }
 
     function drawChart(svgEl, items, maxVal, target) {
-      const color = 'var(--purple)';
       const stats = mockStats(items, target);
       const summary = byId(svgEl.id+'Latest');
       const goal = byId(svgEl.id+'Goal');
@@ -2139,6 +2162,11 @@
       goal.innerHTML = `<div class="mock-status"><b>Цель · ${target}</b><span>${percent}%</span></div>
         <div class="mock-progress"><div style="width:${percent}%"></div></div>
         <small class="muted">${gap ? 'Осталось набрать баллов: '+gap : '✓ Цель достигнута'}</small>`;
+      drawSeries(svgEl,items,maxVal,target);
+    }
+
+    function drawSeries(svgEl,items,maxVal,target){
+      const color='var(--purple)';
       maxVal = Math.max(maxVal,target);
       const padL = 32, padR = 20, padT = 18, padB = 20, w = 320 - padL - padR, h = 140 - padT - padB;
       const ticks = maxVal === 100 ? [0, 50, 100] : [0, Math.round(maxVal / 2), maxVal];
@@ -2290,6 +2318,7 @@
     });
     byId('clearOffers').onclick = () => {
       byId('advanced').querySelectorAll('input,select').forEach(el=>{if(el.type==='checkbox')el.checked=false;else el.value=''});
+      byId('tier').value='';
       chooseFunding('');
       resetSubjects();
       renderUnis(true);
@@ -2426,9 +2455,10 @@
     });
 
   </script>
-  <script src="./look.js?v=191"></script>
+  <script src="./look.js?v=20"></script>
   <script src="./admission.js?v=191"></script>
-  <script src="./study.js?v=191"></script>
+  <script src="./study.js?v=20"></script>
+  <script src="./smart.js?v=20"></script>
   <script>
     async function startApp(){
     if(miniLaunch){
