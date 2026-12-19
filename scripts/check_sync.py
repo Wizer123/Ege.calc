@@ -1,0 +1,79 @@
+"""Browser integration using an isolated SQLite database and fake Telegram identity."""
+import sys, os, time, tempfile, json, hmac, sqlite3
+from pathlib import Path
+from urllib.parse import urlencode, urlsplit
+from playwright.sync_api import sync_playwright
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from bot.cloud_api import create_app,issue,ORIGIN
+
+url=os.getenv('EGE_URL','http://localhost:8766/')
+with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
+    db=root+'/mock.db'
+    app=create_app(db,'local-only')
+    client=app.test_client()
+    browser=pw.chromium.launch(executable_path=os.getenv('CHROME'))
+    errors=[]
+    def forward(route):
+        r=route.request
+        assert r.method in ('OPTIONS','POST')
+        response=client.open(urlsplit(r.url).path,method=r.method,data=r.post_data,
+            headers={'Authorization':r.headers.get('authorization',''),'Origin':ORIGIN,'Content-Type':'application/json'})
+        route.fulfill(status=response.status_code,body=response.data,headers={
+            'Content-Type':'application/json','Access-Control-Allow-Origin':urlsplit(url).scheme+'://'+urlsplit(url).netloc,
+            'Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Allow-Headers':'content-type,authorization'})
+    def device(mini=False):
+        p=browser.new_page(service_workers='block',viewport={'width':360,'height':800},has_touch=True,is_mobile=True)
+        p.on('pageerror',lambda e:errors.append(str(e)))
+        p.on('dialog',lambda d:d.accept())
+        p.set_default_timeout(8000)
+        p.route('https://egecalc-production.up.railway.app/**',forward)
+        if mini:
+            raw={'auth_date':str(int(time.time())),'user':'{"id":42}'}
+            secret=hmac.digest(b'WebAppData',b'local-only','sha256')
+            raw['hash']=hmac.digest(secret,('auth_date='+raw['auth_date']+'\nuser='+raw['user']).encode(),'sha256').hex()
+            sdk="""window.Telegram={WebApp:{initDataUnsafe:{user:{id:42}},initData:%s,ready(){},expand(){},
+            isVersionAtLeast:v=>v==='6.9',CloudStorage:{
+            getItem(k,cb){cb(null,localStorage.getItem(k))},
+            getItems(keys,cb){cb(null,Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])))},
+            setItem(k,v,cb){localStorage.setItem(k,v);cb(null,true)},
+            removeItems(keys,cb){keys.forEach(k=>localStorage.removeItem(k));cb(null,true)}
+            }}}"""%json.dumps(urlencode(raw))
+            p.route('https://telegram.org/js/**',lambda route:route.fulfill(content_type='application/javascript',body=sdk))
+        p.goto(url+('#tgWebAppData=mock' if mini else ''))
+        p.locator('#gear').click()
+        if not mini:
+            with sqlite3.connect(db) as conn:
+                code=issue(conn,42,int(time.time()))
+            p.locator('#syncCode').fill(code)
+        p.locator('#syncConnect').click()
+        return p
+    def synced(p):
+        p.wait_for_function("syncStatus.textContent.startsWith('Синхронизировано') || syncStatus.textContent.includes('загружена')")
+    a=device()
+    synced(a)
+    a.evaluate("()=>{state.idPts=7;saveState()}")
+    a.wait_for_timeout(1600)
+    b=device(True)
+    b.locator('#syncPull').click()
+    synced(b)
+    assert b.evaluate('state.idPts===7')
+    b.evaluate("()=>{state.primary.inf=10;saveState()}")
+    b.wait_for_timeout(2000)
+    a.evaluate("window.dispatchEvent(new Event('online'))")
+    a.wait_for_function('state.primary.inf===10')
+    a.reload()
+    a.wait_for_function("syncBadge.textContent==='Подключено'")
+    c=device()
+    c.locator('#syncMerge').click()
+    synced(c)
+    b.evaluate("()=>{state.idPts=8;saveState()}")
+    b.locator('#syncChoices').wait_for()
+    b.locator('#syncPull').click()
+    synced(b)
+    c.locator('#syncControls summary').click()
+    c.locator('#syncDelete').click()
+    c.wait_for_function("syncStatus.textContent.includes('удалён')")
+    a.evaluate("window.dispatchEvent(new Event('online'))")
+    a.wait_for_function("!syncBadge.textContent")
+    assert not errors,errors
+    print('Website ↔ Mini App, reconnect, merge, conflict, deletion and revocation OK')

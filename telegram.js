@@ -135,7 +135,7 @@ export async function connect(tg){
     document.querySelector('.brand').after(notice);
   }
   return {
-    save:()=>cloud?.save(),restore:data=>cloud?.restore(data),
+    available:!!cloud,save:()=>cloud?.save(),restore:data=>cloud?.restore(data),
     async start(ensureCatalog){
       if(byId('vibrate')){
         byId('vibrate').checked=state.vibrate!==false;
