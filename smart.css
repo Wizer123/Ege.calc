@@ -1,12 +1,9 @@
-#screenHome .hero {margin:12px 0;padding:16px 18px}
-#screenHome .upcoming {margin-bottom:12px}
-#screenHome .hero>b {font-size:.95rem}
 #todayButton,.goal-line,.award {display:flex;align-items:center;justify-content:space-between;gap:8px}
 #todayButton {width:100%;text-align:left;color:var(--text);font-size:.92rem}
 #todayButton b {display:block;font-size:1.22rem;margin-top:4px}
 #runCount,.won b {color:var(--mint)}
 #runCount {font-size:.8rem;font-weight:650;background:color-mix(in srgb,var(--mint) 12%,transparent);border-radius:12px;padding:8px}
-#focusTabs {display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 16px}
+#focusTabs {display:flex;gap:5px;flex-wrap:wrap;margin:0 0 10px}
 #focusTabs button {flex:1;color:var(--text);font-weight:650;border:0;background:var(--card-2);border-radius:10px;padding:10px}
 #focusTabs [aria-pressed=true] {background:var(--deep);color:white}
 .form-stats {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.76rem;color:var(--muted)}
@@ -23,21 +20,21 @@
 #basis {color:var(--purple)}
 
 /* Главная */
-#screenHome .hero {display:flex;align-items:center;justify-content:space-between;gap:6px;isolation:isolate;background:radial-gradient(ellipse at 98% 0%,#fff2,transparent 60%),linear-gradient(115deg,var(--deep),color-mix(in srgb,var(--deep) 65%,#201139));padding:19px 20px;margin-bottom:10px;border:0}
+#screenHome .hero {display:flex;align-items:center;justify-content:space-between;gap:6px;isolation:isolate;background:radial-gradient(ellipse at 98% 0%,#fff2,transparent 60%),linear-gradient(115deg,var(--deep),color-mix(in srgb,var(--deep) 65%,#201139));padding:12px 16px;margin:0 0 8px;border:0}
 .hero-content {display:grid;gap:2px;text-align:left}
 .hero-label {display:flex;align-items:center;gap:3px;font-size:.89rem;font-weight:600}
 .hero-label .glyph {width:15px;height:15px}
-#screenHome #goalScore {font-size:clamp(2.25rem,11vw,3.3rem);font-variant-numeric:tabular-nums}
+#screenHome #goalScore {font-size:clamp(2rem,9vw,2.6rem);font-variant-numeric:tabular-nums}
 #goalScore small {font-size:.54em;letter-spacing:-.025em}
 #screenHome #remaining {font-weight:500;font-size:.85rem}
-.score-dial {position:relative;width:30%;max-width:110px;display:grid;place-items:center;flex:none}
+.score-dial {position:relative;width:26%;max-width:84px;display:grid;place-items:center;flex:none}
 .score-dial svg {width:100%;display:block}
-.score-dial strong {position:absolute;font-size:clamp(1rem,5vw,1.45rem)}
-#screenHome #overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(30%,98px),1fr));gap:8px;padding:0;margin-bottom:14px}
-#screenHome #overview button {background:var(--card);border:1px solid var(--border);border-radius:15px;display:grid;gap:4px;min-width:0;padding:12px}
+.score-dial strong {position:absolute;font-size:clamp(1rem,4.5vw,1.25rem)}
+#screenHome #overview {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(30%,98px),1fr));gap:8px;padding:0;margin-bottom:8px}
+#screenHome #overview button {background:var(--card);border:1px solid var(--border);border-radius:15px;display:grid;grid-template-columns:1fr auto;gap:4px;min-width:0;padding:8px 11px;container-type:inline-size}
 #overview button>span:first-child {font-size:.77rem;color:var(--muted);font-weight:550;overflow-wrap:anywhere}
-#screenHome #overview b {margin:0;font-size:1.52rem;line-height:1.25}
-#screenHome #overview .meter {width:100%;height:5px;margin:5px 0 0;background:var(--track)}
+#screenHome #overview b {margin:0;font-size:1.32rem;line-height:1.25}
+#screenHome #overview .meter {width:100%;height:4px;grid-column:1/-1;margin:2px 0 0;background:var(--track)}
 #screenHome #overview .meter i {background:var(--purple)}
 #screenHome #upcoming {flex-wrap:nowrap;gap:10px}
 #screenHome #upcoming span {min-width:0}
@@ -51,17 +48,26 @@
 #todayCount {margin-left:auto;background:var(--purple-soft);color:var(--purple);padding:5px 9px;border-radius:9px;white-space:nowrap;font-size:.81rem}
 #todayButton .glyph {color:var(--muted);width:17px;transform:rotate(90deg)}
 #studyPanel[open] #todayButton .glyph {transform:rotate(-90deg)}
-#screenHome h2 {font-size:1.24rem}
-#focusTabs {margin-top:0}
+#screenHome h2 {font-size:1.13rem;margin:15px 0 9px}
 @media(max-width:370px){
-  #screenHome #overview button {padding:9px}
+  #screenHome #overview button {padding:7px}
+  #screenHome {--home-padding:8px 10px}
+  #screenHome .hero {padding:10px 14px}
+  #screenHome #upcoming strong {padding:5px 6px}
   #overview button>span:first-child {font-size:.7rem}
-  #screenHome .hero {padding:14px}
   #screenHome #upcoming {font-size:.85rem;gap:6px}
 }
-#screenHome #overview button {container-type:inline-size}
 .score-full {display:none}
-@container (min-width: 8em) {
+@container (min-width: 12rem) {
   .score-full {display:inline}
   .score-short {display:none}
 }
+#screenHome>h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#screenHome>.card {padding:var(--home-padding,10px 13px);margin-bottom:8px;border-radius:15px}
+#screenHome #goalScore {line-height:1.15}
+#screenHome #upcoming .glyph {width:25px;height:25px}
+#screenHome #todayButton {min-height:44px}
+#screenHome #overview button {min-height:48px}
+#screenHome #overview b {justify-self:end}
+#screenHome #overview button>span:first-child {min-width:0}
+#screenHome>details:not(#studyPanel)>summary {padding:4px 0}
