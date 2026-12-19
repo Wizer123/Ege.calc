@@ -110,6 +110,7 @@ function summary(r,score){
     <div class="fee-line">${r.l?formats[r.format]:'Свой вуз'} · ${tuitionLabel(r)}${r.tuition?' / год':''}</div>`;
 }
 function facts(r){
+  if(r.official) return '<p>Приём 2026 · минимум 60 за каждый экзамен. Проходные баллы и стоимость не указаны.</p>';
   const root=catalogRoot+r.l;
   return `<p class="muted">${[r.gov?'Государственный':'',r.dorm?'Есть общежитие':''].filter(Boolean).join(' · ')}</p>
     ${r.l?'<p class="muted">Приём 2026. Показан минимальный известный балл по выбранным группам. Цена и балл могут относиться к разным профилям. Прочерк означает отсутствие данных. Сверь минимумы ЕГЭ и ДВИ с вузом.</p>':''}
@@ -141,19 +142,29 @@ function compareToggle(r){
   if(compared.has(k))compared.delete(k);
   else if(compared.size<5)compared.set(k,r);
   else return;
+  state.comparisonKeys=[...compared.keys()];
+  saveState();
+  updateCompareCount();
+  renderUnis();
+}
+function updateCompareCount(){
   byId('showCompare').hidden=!compared.size;
   byId('showCompare').textContent=`Сравнить · ${compared.size} из 5`;
-  renderUnis();
 }
 function compareView(){
   const dialog=byId('comparison');
   const scores=new Map(state.selected.map(k=>[k,getSec(k)]));
+  const bonus=getIdPts();
   dialog.innerHTML='<div class="sheet-head"><b>Сравнение</b><button id="closeCompare">Закрыть ×</button></div>'+
+    `<p>Достижения · +${bonus} из 10</p><p class="muted">Запас рассчитан по известным проходным баллам. Результаты прошлых лет не гарантируют поступление.</p>`+
     [...compared.values()].map((r,i)=>{
       const sum=r.s?.length && (!r.l||r.source)?bestExamSum(r.s,scores):null;
       const d=savedDvi(r);
       const total=sum===null||Math.max(r.b||0,r.c||0)>((r.s?.length||0)+(r.dvi?.length||0))*100+10||r.dvi?.length&&!(d.length===r.dvi.length&&d.every(validDvi))?null:sum+getIdPts()+d.reduce((a,b)=>a+b,0);
-      return `<section><b>${safe(r.u)} · ${safe(r._cname)}</b><p>${safe(r.p)}</p>Твой балл · ${total??'—'}${summary(r,total)}<button class="btn-sec" data-drop="${i}">Убрать</button></section>`;
+      return `<section><b>${safe(r.u)} · ${safe(r._cname)}</b><p>${safe(r.p)}</p><p>${total===null?'Недостаточно данных для расчёта':`ЕГЭ ${sum} + ИД ${bonus}${d.length?' + ДВИ '+d.reduce((a,b)=>a+b,0):''} = <b>${total}</b>`}</p>
+        ${r.official?'<p>Минимум 60 за каждый ЕГЭ</p>':''}
+        ${summary(r,total)}
+        ${total!==null && bonus && (r.b||r.c)?`<p class="muted">Без достижений · ${total-bonus} б. ${[r.b,r.c].some(c=>c&&total>=c&&total-bonus<c)?'Достижения помогают достичь порога.':''}</p>`:''}<button class="btn-sec" data-drop="${i}">Убрать</button></section>`;
     }).join('');
   byId('closeCompare').onclick=()=>dialog.close();
   dialog.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{
@@ -163,3 +174,32 @@ function compareView(){
   if(!dialog.open)dialog.showModal();
 }
 byId('showCompare').onclick=compareView;
+
+async function restoreComparison(){
+  if(!Array.isArray(state.comparisonKeys))return;
+  const keys=state.comparisonKeys.filter(k=>typeof k==='string').slice(0,5);
+  const ids=[...new Set(keys.map(k=>k.split('|')[0]))].filter(id=>citiesList.some(c=>c.id===id));
+  await Promise.allSettled(ids.map(id=>fetchOneCity(id)));
+  if(compared.size)return;
+  for(const k of keys){
+    const id=k.split('|')[0];
+    if(!ids.includes(id)||!cityCache[id])continue;
+    const custom=state.customUnis.filter(r=>r.city===id).map(r=>({...r,_cid:id,_cname:citiesList.find(c=>c.id===id).name}));
+    const row=custom.find(r=>identity(r)===k)||expanded(id,cityCache[id]).find(r=>identity(r)===k);
+    if(row)compared.set(k,row);
+  }
+  updateCompareCount();
+}
+
+const belowInnoMinimum=scores=>[scores.get('math'),scores.get('rus'),Math.max(scores.get('inf')||0,scores.get('phys')||0)].some(n=>!(n>=60));
+const innopolisRows=[
+  'Инженерия информационных систем',
+  'Анализ данных и искусственный интеллект',
+  'Математические основы искусственного интеллекта',
+  'AI360: Инженерия данных',
+  'Робототехника'
+].map((name,i)=>({
+  _cid:'innopolis',_cname:'Иннополис',u:'Университет Иннополис',l:'innopolis',official:true,
+  p:name+(i===4?' (15.03.06)':' (09.03.01)'),year:2026,s:['math',['inf','phys'],'rus'],
+  source:'https://innopolis.university/upload/iblock/509/kee7pdyxhb1e2tqijmrbvikq14nb00fi/%D0%9F%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0_%D0%BF%D1%80%D0%B8%D0%B5%D0%BC%D0%B0_%D0%92%D0%9E_%D0%BD%D0%BE%D0%B2%D0%B0%D1%8F_%D1%80%D0%B5%D0%B4%D0%B0%D0%BA%D1%86%D0%B8%D1%8F.pdf#page=49'
+}));

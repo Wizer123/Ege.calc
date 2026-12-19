@@ -1,0 +1,19 @@
+.study {font-size:.88rem;line-height:1.45}
+.study summary {font-weight:700;cursor:pointer}
+.study summary::marker {color:var(--purple)}
+.study-note,.study-week button[aria-pressed=true] {background:var(--purple-soft);border-radius:12px}
+.study-note {margin-top:12px;padding:12px}
+.skill-row {display:grid;grid-template-columns:42px 1fr 46px;gap:8px;align-items:center;margin:9px 0}
+.skill-row span {text-align:right}
+.skill-row progress {width:100%;min-width:0;accent-color:var(--purple);height:12px}
+.study-nav,.study-job {display:flex;align-items:center;gap:10px}
+.study-nav {justify-content:space-between;margin:10px 0;gap:3px}
+.study-nav button,.study-week button {color:inherit;background:var(--card-2);border-radius:10px;border:0;min-height:42px;font:inherit;padding:5px;cursor:pointer}
+.study-nav button {color:var(--purple);min-width:34px}
+.study button:disabled {opacity:.4}
+.study-week {display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:.78rem}
+.study-week button[aria-pressed=true] {outline:1px solid var(--purple)}
+.study-job {margin:12px 0;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.study-job input {width:20px;height:20px;flex:none;accent-color:var(--purple)}
+.study-job input:checked + span {text-decoration:line-through;color:var(--muted)}
+#recordTasks {margin-top:12px;width:100%}

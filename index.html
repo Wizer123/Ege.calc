@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 1.6 · Статистика пробников · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 1.9 · План подготовки и поступление · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -489,10 +489,11 @@
     #singleMockScore {min-width:0}
 </style>
 <link rel="stylesheet" href="./look.css?v=d3e2e4db">
+<link rel="stylesheet" href="./study.css?v=19">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>1.6</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>1.9</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
 <main class="screen" id="screenHome">
   <h1>Мой прогресс</h1>
@@ -503,6 +504,7 @@
     <div id="remaining"></div>
   </button>
   <button class="card upcoming" id="upcoming" onclick="switchScreen('Mocks'); byId('timerGrid').scrollIntoView({block:'center'})"></button>
+  <details class="card study" id="studyPanel" ontoggle="if(this.open)renderStudy()"><summary>План подготовки</summary><div id="studyBody"></div></details>
   <h2>Мои предметы</h2><div id="overview" class="card"></div>
 </main>
 <dialog id="prefs">
@@ -519,7 +521,7 @@
     <button onclick="byId('restore').click()"><svg class="glyph" aria-hidden="true"><use href="#i-restore"/></svg>Восстановить</button>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 1.6 · Статистика пробников</center>
+  <center class="muted">Ege.calc 1.9 · План подготовки и поступление</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -607,6 +609,7 @@
         </div>
         <div class="tasks-grid" id="tasksGrid"></div>
         <div class="task-big-list" id="tasksBigList"></div>
+        <button class="btn" id="recordTasks" onclick="recordTasks()">Сохранить пробник по заданиям</button>
       </div>
     </div>
 
@@ -753,7 +756,8 @@
         </div>
 <div class="card result"><div id="singleMockChartLatest"></div>
         <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="singleMockChart" viewBox="0 0 320 140"></svg>
-        <div id="singleMockChartGoal"></div></div><h2>История</h2><div class="card">
+        <div id="singleMockChartGoal"></div></div>
+        <details class="card study" id="analysisPanel"><summary>Анализ заданий</summary><div id="analysisBody"></div></details><h2>История</h2><div class="card">
         <div id="singleMockList" style="margin-top:8px;"></div></div><details id="entrySingle" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="row-flex">
           <input type="number" id="singleMockScore" min="0" max="100" placeholder="Балл (0–100)" oninput="clampInput100(this)" />
           <button class="btn" style="flex:0 0 auto; min-width:auto; padding:9px 16px;" onclick="addSingleMock()">Сохранить</button>
@@ -889,7 +893,7 @@
 
     const MAX_SUBJECTS = 5;
     function loadSavedState() {
-      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, tasks: {}, ids: [], idPts: 0, cities: ['kzn'], screen: 'Home', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
+      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, tasks: {}, ids: [], idPts: 0, cities: ['kazan'], screen: 'Home', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
       try {
         const raw = !miniLaunch && localStorage.getItem('egeStateV2');
         if (!raw) return def;
@@ -902,7 +906,7 @@
         if (!st.primary || typeof st.primary !== 'object') st.primary = { rus: 43, math: 17, inf: 29 };
         if (!st.tasks || typeof st.tasks !== 'object') st.tasks = {};
         if (!Array.isArray(st.cities) || !st.cities.length) {
-          st.cities = st.city ? [st.city] : ['kzn'];
+          st.cities = st.city ? [st.city] : ['kazan'];
         }
         ['ids', 'favs', 'customUnis', 'fullMocks', 'singleMocks'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
         if (!st.favPriorities || typeof st.favPriorities !== 'object') st.favPriorities = {};
@@ -930,7 +934,7 @@
     function switchScreen(name, skipScroll = false) {
       if (!['Home', 'Calc', 'Unis', 'Mocks'].includes(name)) name = 'Calc';
       state.screen = name;
-      if (name === 'Home') renderHome();
+      if (name === 'Home') { renderHome(); renderStudy(); }
       if (name === 'Calc') renderRingCard();
       if (name === 'Mocks') { renderTimers(); renderFullMocks(); renderSingleMocks(); }
       saveState();
@@ -1349,12 +1353,12 @@
       const cnt = state.selected.length;
       const idPts = getIdPts();
       const hidden = document.getElementById('pickerWrap').classList.contains('hidden');
-      byId('sumLabel').textContent = 'Сумма баллов';
+      byId('sumLabel').textContent = 'ЕГЭ и достижения';
       document.getElementById('totalScore').textContent = getTotalUserScore();
-      document.getElementById('totalMax').textContent = `/ ${cnt * 100}`;
+      document.getElementById('totalMax').textContent = `/ ${cnt * 100 + 10}`;
       const idTag = document.getElementById('idTag');
       idTag.style.display = idPts > 0 ? 'inline-block' : 'none';
-      idTag.textContent = `+${idPts} доп.`;
+      idTag.textContent = `из них ИД · ${idPts}`;
       document.getElementById('pickBtnText').textContent = `Предметы (${cnt}) ${hidden ? '⌄' : '⌃'}`;
       document.getElementById('pickerCount').textContent = `${cnt} из ${MAX_SUBJECTS}`;
       const atLimit = cnt >= MAX_SUBJECTS;
@@ -1564,6 +1568,19 @@
         if (!res.ok) throw new Error();
         const data = await res.json();
         citiesList = Array.isArray(data) ? data : (data.cities || []);
+        if(!citiesList.some(c=>c.id==='innopolis')){
+          citiesList.push({id:'innopolis',name:'Иннополис',count:innopolisRows.length});
+          cityCache.innopolis=innopolisRows;
+        }
+        if(citiesList.some(c=>c.id==='kazan') && !citiesList.some(c=>c.id==='kzn')){
+          state.cities=[...new Set(state.cities.map(id=>id==='kzn'?'kazan':id))];
+          for(const r of state.customUnis) if(r.city==='kzn') r.city='kazan';
+          for(const key of state.favs.slice()) if(key.startsWith('kzn|')){
+            const next='kazan'+key.slice(3);
+            if(!state.favs.includes(next)) state.favs.push(next);
+            if(state.favPriorities[key]) state.favPriorities[next]??=state.favPriorities[key];
+          }
+        }
         const updTxt = !Array.isArray(data) && data.updated ? ` • обн. ${data.updated}` : '';
         document.getElementById('cityLabel').textContent = `Города (в базе: ${citiesList.length}${updTxt})`;
         state.cities = state.cities.filter(id => citiesList.some(c => c.id === id));
@@ -1571,6 +1588,7 @@
         saveState();
         renderCityChips();
         await Promise.all([loadSelectedCities(),paidReady]);
+        await restoreComparison();
       } catch (e) { document.getElementById('uniCountInfo').textContent = 'Не удалось загрузить города'; }
     }
 
@@ -1800,7 +1818,7 @@
       const exams = item.dvi || [];
       const saved = savedDvi(item);
       const base = sum === null ? null : sum + getIdPts();
-      const catalog = item.l && /^[a-z0-9-]+$/.test(item.l) ? 'https://www.postupashkin.ru/catalog/' + item.l : '';
+      const catalog = !item.official && item.l && /^[a-z0-9-]+$/.test(item.l) ? 'https://www.postupashkin.ru/catalog/' + item.l : '';
       const link = (url,label) => /^https:\/\//.test(url || '') ? `<a class="uni-source" href="${safe(url)}" target="_blank" rel="noopener">${label} ↗</a>` : '';
       dialog.innerHTML = `<div class="sheet-head"><span class="city-tag">${safe(item._cname)}</span><button type="button" id="dismiss">Закрыть ×</button></div>
         <h2 id="programTitle">${safe(item.p)}</h2><p>${safe(item.u)}</p>
@@ -1981,9 +1999,9 @@
         const curPrio = state.favPriorities[key] || 0;
 
         const { score: myScore, reason } = evaluations.get(item);
-        const estimate = myScore !== null ? `Твой балл ≈ ${myScore}` : reason;
+        const estimate = item.official && belowInnoMinimum(scores) ? "Проверь минимум 60 за каждый ЕГЭ" : myScore !== null ? `Твой балл ≈ ${myScore}` : reason;
         const titleHtml = safe(cleanTitle(uStr));
-        const documented = item.year === 2026 && /^https:\/\/(www\.postupashkin\.ru|cpk\.msu\.ru|gnesin-academy\.ru|ufaart\.ru)\//.test(item.source);
+        const documented = item.official || item.year === 2026 && /^https:\/\/(www\.postupashkin\.ru|cpk\.msu\.ru|gnesin-academy\.ru|ufaart\.ru)\//.test(item.source);
         const exams = item.s?.length && (!item.l || documented)
           ? 'ЕГЭ: ' + formatSubjTags(item.s) : (item.l ? 'Уточни экзамены в вузе' : 'Свой вуз');
         const dvi = item.dvi?.length ? `<div class="uni-estimate">ДВИ: ${safe(item.dvi.join(' · '))}</div>` : '';
@@ -2029,7 +2047,7 @@
       if(!u||!p||!(b||c||tuition)||![b||0,c||0,tuition].every(n=>Number.isInteger(n)&&n>=0)||b>510||c>510||tuition>10000000)return;
       const checkbox = document.getElementById('customSubjects');
       const s = checkbox.checked ? [...state.selected] : [];
-      state.customUnis.unshift({ city: state.cities[0] || 'kzn', u, p, s, b:b||0, c, tuition });
+      state.customUnis.unshift({ city: state.cities[0] || 'kazan', u, p, s, b:b||0, c, tuition });
       checkbox.checked = false;
       if (!s.length) {
         onlyMatch = false;
@@ -2178,13 +2196,14 @@
     function renderSingleMocks() {
       if (!SUBJECTS[singleMockSubjKey]) singleMockSubjKey = activeSubj || 'rus';
       if (document.activeElement !== singleMockInp) singleMockInp.value = SUBJECTS[singleMockSubjKey].name;
+      showAnalysis(singleMockSubjKey);
       const list = subjectHistory(state, singleMockSubjKey);
       drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, subjectGoal(singleMockSubjKey));
       document.getElementById('singleMockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 ? m.v - list[i - 1].v : 0;
         const dHtml = diff > 0 ? `<span class="mock-delta-up">+${diff}</span>` : (diff < 0 ? `<span class="mock-delta-dn">${diff}</span>` : '');
-        return `<div class="mock-item"><div><b>${m.v} б.</b>${dHtml} <span class="muted">(${m.d})</span></div>${m.full ? `<small class="muted">Из суммы</small>` : `<button class="del-x" onclick="delSingleMock(${m.id})">✕</button>`}</div>`;
+        return `<div class="mock-item"><div><b>${m.v} б.</b>${dHtml} <span class="muted">(${m.d})</span>${m.points?" · По заданиям":""}</div>${m.full ? `<small class="muted">Из суммы</small>` : `<button class="del-x" onclick="delSingleMock(${m.id})">✕</button>`}</div>`;
       }).join('') || '<div class="muted">Пока нет записей</div>';
     }
 
@@ -2377,7 +2396,8 @@
 
   </script>
   <script src="./look.js?v=exam27"></script>
-  <script src="./admission.js?v=26521a6a"></script>
+  <script src="./admission.js?v=19"></script>
+  <script src="./study.js?v=19"></script>
   <script>
     async function startApp(){
     if(miniLaunch){
