@@ -79,8 +79,8 @@ export async function connect(tg){
     #tgStatus{font-size:.84rem;color:var(--muted);margin:8px 0 12px}
   `;
   document.head.append(css);
-  document.querySelector('.brand small').textContent='1.5';
-  document.querySelector('#prefs center').textContent='Ege.calc 1.5 · Telegram Edition';
+  const version=document.querySelector('.brand small').textContent;
+  document.querySelector('#prefs center').textContent=`Ege.calc ${version} · Telegram Edition`;
   const card=document.createElement('section');
   card.className='card';
   card.innerHTML='<h3>Telegram</h3><p role="status" id="tgStatus">Проверка облака…</p>';
@@ -136,7 +136,7 @@ export async function connect(tg){
   }
   return {
     save:()=>cloud?.save(),restore:data=>cloud?.restore(data),
-    async start(loading){
+    async start(ensureCatalog){
       if(byId('vibrate')){
         byId('vibrate').checked=state.vibrate!==false;
         byId('vibrate').onchange=e=>{state.vibrate=e.target.checked;saveState()};
@@ -145,7 +145,7 @@ export async function connect(tg){
       const screens={calc:'Calc',universities:'Unis',favorites:'Unis',progress:'Mocks',profile:'Home'};
       if(Object.hasOwn(screens,route))switchScreen(screens[route]);
       if(route==='favorites'){
-        await loading;
+        await ensureCatalog();
         if(state.screen!=='Unis')return;
         onlyMatch=false;
         if(!onlyFav)byId('btnOnlyFav').click();

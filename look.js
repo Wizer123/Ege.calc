@@ -128,7 +128,13 @@ function validBackup(data){
     && list(st.selected,subject) && st.selected.length>0 && st.selected.length<=5
     && scores(st.primary) && dict(st.tasks) && Object.entries(st.tasks).every(([k,a])=>subject(k)&&list(a,n=>int(n)))
     && list(st.fullMocks,m=>mock(m)&&scores(m.scores)&&int(m.sum,1100))
-    && list(st.singleMocks,m=>mock(m)&&subject(m.s)&&int(m.v))
+    && list(st.singleMocks,m=>mock(m)&&subject(m.s)&&int(m.v)&&
+      (m.points===undefined || Array.isArray(m.points) && m.points.length===SUBJECTS[m.s].tasks.length &&
+        m.points.every((v,i)=>int(v,SUBJECTS[m.s].tasks[i]))))
+    && (st.subjectGoals===undefined || scores(st.subjectGoals)&&Object.values(st.subjectGoals).every(n=>n>0))
+    && (st.comparisonKeys===undefined || list(st.comparisonKeys,string)&&st.comparisonKeys.length<=5)
+    && (st.studyDone===undefined || dict(st.studyDone)&&Object.entries(st.studyDone).every(([k,v])=>
+      /^\d{1,6}-[a-z]+$/.test(k)&&subject(k.split('-')[1])&&string(v)))
     && list(st.ids,string)&&int(st.idPts,10)&&list(st.cities,city)
     && list(st.customUnis,u=>dict(u)&&string(u.u)&&string(u.p)&&city(u.city)&&int(u.b,10000)
       && (u.tuition===undefined || int(u.tuition,10000000)) && (u.c===null || int(u.c,10000)) && list(u.s,subject) && Object.keys(u).every(k=>['u','p','city','b','c','s','tuition'].includes(k)))

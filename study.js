@@ -65,13 +65,13 @@ function studyToday(){
   const d=new Date();
   return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/dayMs;
 }
-let studyDay=studyToday();
+let studyDay=studyToday(), lastToday=studyDay;
 function lastExam(key){
   return Math.max(...selectedExams().filter(e=>e.key===key).map(e=>Date.parse(e.date)/dayMs));
 }
 function assignments(key,day){
   const remaining=lastExam(key)-day;
-  if(remaining<=0) return [];
+  if(remaining<=0 || selectedExams().some(e=>e.key===key && Date.parse(e.date)/dayMs===day)) return [];
   const report=taskReport(key,state.singleMocks);
   const weak=report.items.filter(t=>t.lost);
   const pool=weak.length?weak.map(t=>t.number):SUBJECTS[key].tasks.map((_,i)=>i+1);
@@ -83,6 +83,8 @@ function assignments(key,day){
 }
 function renderStudy(){
   const today=studyToday();
+  if(studyDay===lastToday)studyDay=today;
+  lastToday=today;
   const firstDay=Object.keys(state.studyDone||{}).reduce((min,id)=>{
     const day=Number(id.split('-')[0]);
     return Number.isInteger(day)&&day>0 ? Math.min(min,day) : min;

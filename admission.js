@@ -16,6 +16,7 @@ async function loadPaid(){
     expandedCities=new WeakMap();
     byId('paidNotice').textContent='';
     if(citiesList.length) renderUnis(true);
+    return true;
   } catch {
     byId('paidNotice').textContent='Дополнительные данные не загрузились. Доступны базовые цены. Обнови страницу для повтора.';
   }

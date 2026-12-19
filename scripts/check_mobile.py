@@ -1,0 +1,84 @@
+"""Run against a local static server with Playwright. All data are temporary."""
+import os
+from playwright.sync_api import sync_playwright
+
+url = os.getenv("EGE_URL", "http://localhost:8766/")
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv("CHROME"))
+    page = browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+    page.set_default_timeout(20000)
+    errors, requests = [], []
+    page.on("pageerror",lambda e:errors.append(str(e)))
+    page.on("request",lambda r:requests.append(r.url))
+    page.on("dialog",lambda d:d.accept())
+    page.goto(url)
+    ev=page.evaluate
+    assert '1.9.1' in page.title()
+    assert not any('paid.json' in r for r in requests)
+    ev("""()=>{state.singleMocks=[{s:'inf',id:1,v:56,d:'01.12'}];state.fullMocks=[{id:2,scores:{inf:65},sum:65,d:'02.12'}];state.idPts=5;saveState()}""")
+    page.reload()
+    ev("()=>{switchScreen('Calc');setActiveSubj('inf');toggleTasksWrap();fillAllTasks(true);tapTask(4);stepBigTask(26,-1)}")
+    page.locator('#recordTasks').click()
+    assert ev("taskReport('inf',state.singleMocks).count===1 && state.singleMocks[1].points[26]===1")
+    assert ev("buildShareText().includes('/ 310')")
+    ev("()=>{switchScreen('Home');studyPanel.open=true;renderStudy()}")
+    page.locator('[data-job]').first.check()
+    page.locator('#navUnis').click()
+    page.wait_for_function('cityCache.kazan && Object.keys(supplement).length>0')
+    page.locator('.compare-choice').first.click()
+    page.reload()
+    page.wait_for_function('compared.size===1')
+    assert ev("state.fullMocks.length===1&&state.singleMocks.length===2&&Object.keys(state.studyDone).length===1")
+    ev("()=>{selectSingleMockSubj('inf');setMockMode('single');analysisPanel.open=true;studyPanel.open=true}")
+    for w in [320,360,390,412]:
+        page.set_viewport_size({'width':w,'height':844})
+        for theme in ['dark','light']:
+            for accent in range(5):
+                for screen in ['Home','Calc','Mocks','Unis']:
+                    width=ev("""([theme,accent,screen])=>{Object.assign(state,{theme,accent});applyLook();switchScreen(screen);return document.documentElement.scrollWidth}""",[theme,accent,screen])
+                    assert width<=w,(screen,w,theme,accent,width)
+                    if w==320 and accent==0 and screen=="Calc" and os.getenv("EGE_PREVIEW"):
+                        page.wait_for_timeout(400)
+                        page.screenshot(path=os.path.join(os.environ["EGE_PREVIEW"],theme+".png"))
+        print('OK',w)
+    ev("()=>{switchScreen('Home');openSettings()}")
+    with page.expect_download() as download:
+        page.locator('#backup').click()
+    backup=download.value.path()
+    ev("()=>{state.singleMocks=[];saveState()}")
+    page.locator('#restore').set_input_files({'name':'test.json','mimeType':'application/json','buffer':backup.read_bytes()})
+    page.wait_for_function('typeof state!=="undefined" && state.singleMocks.length===2')
+    assert ev("state.singleMocks[1].points[26]===1 && state.idPts===5")
+    ev("localStorage.setItem('egeStateV2','broken')")
+    page.reload()
+    assert ev("localStorage.getItem('egeStateV2')==='broken' && !byId('storageNotice').hidden")
+    assert not errors,errors
+    print('Backup round trip, data protection and report OK')
+    page.context.clear_cookies()
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.evaluate("()=>{Storage.prototype.setItem=()=>{throw Error('quota')};saveState()}")
+    assert page.locator('#storageNotice').is_visible()
+    assert ev("!validBackup({app:'ege.calc',version:1,state:{...state,studyDone:{bad:5}}})")
+    if url.startswith('http://localhost'):
+        tg=browser.new_page(service_workers='block')
+        tg.on('pageerror',lambda e:errors.append(str(e)))
+        tg.route('https://telegram.org/js/**',lambda route:route.fulfill(content_type='application/javascript',body="""
+            const store=localStorage;
+            window.Telegram={WebApp:{initData:'mock',ready(){},expand(){},
+              isVersionAtLeast:v=>v==='6.9',CloudStorage:{
+                getItem(k,cb){cb(null,store.getItem(k))},
+                setItem(k,v,cb){store.setItem(k,v);cb(null,true)},
+                getItems(keys,cb){cb(null,Object.fromEntries(keys.map(k=>[k,store.getItem(k)])))},
+                removeItems(keys,cb){keys.forEach(k=>store.removeItem(k));cb(null,true)}
+              }}};
+        """))
+        tg.goto(url+'?section=progress#tgWebAppData=mock')
+        tg.wait_for_function("state.screen==='Mocks' && !!mini")
+        assert '1.9.1' in tg.locator('#prefs center').inner_text()
+        assert tg.evaluate("()=>{state.subjectGoals={inf:94};return mini.restore(state)}")
+        tg.reload()
+        tg.wait_for_function("!!mini")
+        assert tg.evaluate("state.subjectGoals.inf===94")
+        assert not errors,errors
+        print('Telegram mock round trip OK')
