@@ -9,8 +9,9 @@ for (const [key,s] of Object.entries(subjects)) {
   for(let target=1;target<=100;target++) {
     document.getElementById('goalRange').value = target;
     change(0);
-    const n = Number(fields.goalMinimum.textContent.split(' ')[1]);
+    const n = Number(fields.goalMinimum.textContent.split(' ')[0]);
     assert(s.scale[n]>=target && s.scale[n-1]<target,key);
+    assert.equal(fields.goalLoss.textContent, s.max - n);
     assert(fields.goalExample.textContent,key+' '+target);
   }
 }

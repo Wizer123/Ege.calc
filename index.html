@@ -459,11 +459,21 @@
     #program a { margin-right:12px; }
     #program output { display:block; color:#d8b4fe; font-weight:700; }
     body:has(#program[open]) { overflow:hidden; }
-    #subjectGoal summary {cursor:pointer;padding:14px 0;font-weight:600;font-size:.91rem}
-    #subjectGoal summary::marker {color:var(--purple)}
+    #subjectGoal summary {display:flex;align-items:center;gap:8px;cursor:pointer;padding:14px 0;font-weight:600;font-size:.91rem;list-style:none}
+    #subjectGoal summary::-webkit-details-marker {display:none}
+    #subjectGoal .glyph {width:19px;color:var(--purple)}
+    #subjectGoal summary::after {content:"";margin:0 4px 4px auto;width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+    #subjectGoal[open] summary::after {transform:rotate(225deg);margin-bottom:-4px}
     .goal-body {padding:0 0 15px;font-size:.86rem;line-height:1.5}
-    .goal-result {background:var(--purple-soft);border-radius:14px;padding:12px;margin:12px 0}
-    .goal-result strong {display:block;color:var(--purple);font-size:1.08rem}
+    .goal-stats {display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:14px 0 10px}
+    .goal-stats div {display:flex;flex-direction:column;justify-content:space-between;border-radius:13px;background:var(--card-2);padding:10px;font-size:.78rem}
+    .goal-stats div:first-child {background:var(--purple-soft)}
+    .goal-stats strong {font-size:1.3rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+    #goalMinimum {color:var(--purple)}
+    #goalGap {font-weight:600}
+    #goalGap.reached {color:var(--mint)}
+    #goalExample {margin:8px 0 4px}
+    #goalValue {white-space:nowrap}
 </style>
 <link rel="stylesheet" href="./look.css?v=d3e2e4db">
 </head>
@@ -549,7 +559,7 @@
       </div>
     </div>
     <details class="card task-card" id="subjectGoal">
-      <summary>Калькулятор цели</summary>
+      <summary><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg>Калькулятор цели</summary>
       <div class="goal-body">
         <div class="slider-head"><label for="goalRange" id="goalName"></label><b id="goalValue"></b></div>
         <div class="slider-row">
@@ -558,9 +568,12 @@
           <button class="step-btn" aria-label="Увеличить цель" onclick="changeGoal(1)">+</button>
         </div>
         <div class="goal-result" aria-live="polite">
-          <strong id="goalMinimum"></strong>
+          <div class="goal-stats">
+            <div>Нужно первичных<strong id="goalMinimum"></strong></div>
+            <div>Можно потерять<strong id="goalLoss"></strong></div>
+          </div>
           <div id="goalGap"></div>
-          <div id="goalLoss"></div>
+          <div id="goalExact" class="muted"></div>
         </div>
         <p id="goalExample"></p>
         <small class="muted">По шкале ЕГЭ 2026. Цель не меняет текущие баллы.</small>
@@ -1379,13 +1392,15 @@
       document.getElementById('goalRange').value = target;
       set('goalName', s.name + ' · цель');
       set('goalValue', target + ' из 100');
-      set('goalMinimum', 'Минимум ' + need + ' из ' + s.max + ' первичных → ' + s.scale[need] + ' из 100');
-      set('goalGap', gap > 0 ? 'Осталось набрать первичных баллов: ' + gap : 'Цель достигнута');
-      set('goalLoss', 'Можно потерять первичных баллов: ' + (s.max - need));
+      set('goalMinimum', need + ' из ' + s.max);
+      set('goalLoss', s.max - need);
+      set('goalGap', gap > 0 ? 'Осталось первичных баллов: ' + gap : '✓ Цель достигнута');
+      document.getElementById('goalGap').className = gap > 0 ? '' : 'reached';
+      set('goalExact', s.scale[need] > target ? 'Ближайший результат по шкале — ' + s.scale[need] : '');
       let total = 0;
       const count = s.tasks.findIndex(points => (total += points) >= need) + 1;
-      const tasks = count === 1 ? 'задание №1' : 'задания №1–' + count;
-      set('goalExample', count ? 'Один из вариантов — выполнить ' + tasks + ' на полный балл. Итого первичных баллов: ' + total + '.' : '');
+      const tasks = count === 1 ? '№1' : '№1‑' + count;
+      set('goalExample', count ? 'Вариант: ' + tasks + ' на полный балл' : '');
     }
 
     function renderRingCard() {
