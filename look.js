@@ -194,3 +194,27 @@ function initLook(){
   });
   applyLook();
 }
+
+function initHomeBlocks(){
+  const key='ege.calc.hiddenHomeBlocks';
+  const switches=[...document.querySelectorAll('#homePrefs [data-block]')];
+  let hidden;
+  try { hidden=JSON.parse(localStorage.getItem(key)); } catch {}
+  if(Array.isArray(hidden)) switches.forEach(el=>el.checked=!hidden.includes(el.dataset.block));
+  function update(save){
+    switches.forEach(el=>byId(el.dataset.block).hidden=!el.checked);
+    const off=switches.filter(el=>!el.checked).map(el=>el.dataset.block);
+    byId('showBlocks').disabled=!off.length;
+    if(save) {
+      try { localStorage.setItem(key,JSON.stringify(off)); }
+      catch { byId('blockStatus').textContent='Выбор действует до перезагрузки страницы'; }
+    }
+  }
+  byId('homePrefs').onchange=()=>update(true);
+  byId('showBlocks').onclick=()=>{
+    switches.forEach(el=>el.checked=true);
+    update(true);
+  };
+  update(false);
+}
+initHomeBlocks();

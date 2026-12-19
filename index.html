@@ -490,7 +490,7 @@
 </style>
 <link rel="stylesheet" href="./look.css?v=d3e2e4db">
 <link rel="stylesheet" href="./study.css?v=19">
-<link rel="stylesheet" href="./smart.css?v=21compact">
+<link rel="stylesheet" href="./smart.css?v=21blocks">
 <style>
 #syncPanel {font-size:.88rem;line-height:1.5}
 #syncPanel button,#syncCode {display:block;width:100%;margin:10px 0;padding:12px}
@@ -527,13 +527,28 @@
     <summary id="todayButton"><span><b>План на сегодня</b><small id="runCount"></small></span><span id="todayCount"></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></summary>
     <div id="studyBody"></div>
   </details>
-  <h2>Динамика пробников</h2>
-  <section class="card study result"><div id="focusTabs"></div><div id="insight"></div><button class="btn-sec" id="focusAction"></button></section>
-  <details class="card study"><summary>Достижения <span id="awardCount"></span></summary><div id="awards"></div></details>
+  <div id="homeTrend"><h2>Динамика пробников</h2>
+  <section class="card study result"><div id="focusTabs"></div><div id="insight"></div><button class="btn-sec" id="focusAction"></button></section></div>
+  <details id="homeAwards" class="card study"><summary>Достижения <span id="awardCount"></span></summary><div id="awards"></div></details>
 
 </main>
+<dialog id="homePrefs" aria-labelledby="homeTitle">
+  <div class="heading"><button class="square" aria-label="Назад" onclick="this.closest('dialog').close()"><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button><h2 id="homeTitle">Главный экран</h2></div>
+  <p>Выбери, что показывать на главной. Цель и сумма баллов всегда видны.</p>
+  <div class="card">
+    <label><svg class="glyph" aria-hidden="true"><use href="#i-calc"/></svg>Баллы по предметам<input role="switch" type="checkbox" checked data-block="overview"></label>
+    <label><svg class="glyph" aria-hidden="true"><use href="#i-date"/></svg>Ближайший экзамен<input role="switch" type="checkbox" checked data-block="upcoming"></label>
+    <label><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg>План на сегодня<input role="switch" type="checkbox" checked data-block="studyPanel"></label>
+    <label><svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg>Динамика пробников<input role="switch" type="checkbox" checked data-block="homeTrend"></label>
+    <label><svg class="glyph" aria-hidden="true"><use href="#i-medal"/></svg>Достижения<input role="switch" type="checkbox" checked data-block="homeAwards"></label>
+  </div>
+  <p>Скрытые блоки можно вернуть в любой момент. Прогресс сохранится.</p>
+  <button class="btn-sec" id="showBlocks">Показать все блоки</button>
+  <small id="blockStatus" role="status">Настройки сохраняются на этом устройстве</small>
+</dialog>
 <dialog id="prefs">
   <div class="heading"><button class="square" aria-label="Назад" onclick="byId('prefs').close()"><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button><h1>Настройки</h1></div>
+  <button class="card" id="editHome" onclick="byId('homePrefs').showModal()"><svg class="glyph" aria-hidden="true"><use href="#i-home"/></svg>Главный экран<svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
   <section class="card" id="syncPanel">
     <h3>Облако Ege.calc <small id="syncBadge"></small></h3>
     <div id="syncLogin">
@@ -2497,7 +2512,7 @@
     });
 
   </script>
-  <script src="./look.js?v=21ui"></script>
+  <script src="./look.js?v=21blocks"></script>
   <script src="./admission.js?v=191"></script>
   <script src="./study.js?v=20"></script>
   <script src="./smart.js?v=21ui"></script>

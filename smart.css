@@ -63,7 +63,7 @@
   .score-short {display:none}
 }
 #screenHome>h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#screenHome>.card {padding:var(--home-padding,10px 13px);margin-bottom:8px;border-radius:15px}
+#screenHome>.card,#homeTrend>.card {padding:var(--home-padding,10px 13px);margin-bottom:8px;border-radius:15px}
 #screenHome #goalScore {line-height:1.15}
 #screenHome #upcoming .glyph {width:25px;height:25px}
 #screenHome #todayButton {min-height:44px}
@@ -71,3 +71,24 @@
 #screenHome #overview b {justify-self:end}
 #screenHome #overview button>span:first-child {min-width:0}
 #screenHome>details:not(#studyPanel)>summary {padding:4px 0}
+
+#screenHome>[hidden] {display:none!important}
+#editHome,#homePrefs label {display:flex;align-items:center;gap:12px;width:100%;color:inherit;font-size:.96rem;cursor:pointer;font-weight:600;text-align:left}
+#editHome .glyph:last-child {margin-left:auto;color:var(--muted)}
+#editHome .glyph:first-child,#homePrefs label .glyph {color:var(--purple);width:22px;height:22px;flex:none}
+#homePrefs {margin:auto;width:min(100%,480px);max-height:95dvh;padding:20px 17px;border:none;border-radius:22px;background:var(--bg);color:var(--text);overscroll-behavior:contain}
+#homePrefs::backdrop {background:#080617aa;backdrop-filter:blur(7px)}
+#homePrefs .heading {justify-content:start;gap:14px}
+#homeTitle {margin:0;font-size:1.48rem}
+#homePrefs p,#blockStatus {color:var(--muted);font-size:.89rem;line-height:1.5}
+#homePrefs .card {padding:0 14px;margin:17px 0 12px}
+#homePrefs label {min-height:62px;padding:8px 0}
+#homePrefs label+label {border-top:1px solid var(--border)}
+#homePrefs input {appearance:none;margin-left:auto;background:var(--track);width:46px;height:26px;padding:3px;border:0;border-radius:20px;cursor:pointer;flex:none}
+#homePrefs input:checked {background:var(--deep)}
+#homePrefs input:before {content:'';display:block;width:20px;height:20px;border-radius:50%;background:white}
+#homePrefs input:checked:before {transform:translateX(20px)}
+#showBlocks {margin-top:18px;width:100%;min-height:44px;color:var(--purple)}
+#showBlocks:disabled {opacity:.55}
+#blockStatus {display:block;text-align:center;margin-top:12px;font-size:.78rem}
+@media(max-width:360px){#homePrefs label {font-size:.85rem;gap:7px}}
