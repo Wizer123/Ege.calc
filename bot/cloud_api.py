@@ -1,4 +1,6 @@
 """Opt-in Ege.calc sync. Keep profiles and login credentials out of logs."""
+VERSION = '2.4.1'
+
 import hashlib
 import hmac
 import json
@@ -97,7 +99,7 @@ def create_app(path, token):
 
     @app.get('/health')
     def health():
-        return {'version':'2.3'}
+        return {'version':VERSION}
 
     @app.post('/v1/<action>')
     def sync(action):

@@ -23,6 +23,18 @@ class Bot(unittest.TestCase):
         self.assertIn("28.05.2030",listing)
         self.assertIn("03.06.2030",listing)
 
+    def test_exam_limit_and_invalid_date(self):
+        self.reply("/exam 04.06.2030 Русский язык")
+        self.reply("/cancel 1")
+        for i in range(13):
+            respond(self.db,dict(chat=dict(id=1),text=f"/remind 01.01.2030 10:00 Тест {i}",message_id=100+i),1800000000)
+        msg=dict(chat=dict(id=1),text="/exam 04.06.2030 Русский язык",message_id=50)
+        self.assertIn("Напомню",respond(self.db,msg,1800000000)["text"])
+        self.assertIn("Напомню",respond(self.db,msg,1800000000)["text"])
+        self.assertEqual(self.reply("/reminders")["text"].count("Русский язык"),2)
+        self.assertIn("Для экзамена",self.reply("/exam 01.01.0001 Тест")["text"])
+        self.assertIn("2.4.1",self.reply("/help")["text"])
+
     def test_sections(self):
         for section in SECTIONS:
             self.assertTrue(self.reply("/"+section)["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("="+section))

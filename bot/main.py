@@ -85,7 +85,7 @@ def respond(db, msg, now):
                 "parse_mode":"HTML","protect_content":True}
     if cmd=="help" or parts==["/"]:
         commands="\n".join(f"/{name} — {label}" for name,label in COMMANDS.items())
-        return {"text":"Команды Ege.calc\n\n"+commands+"\n\n"+HELP,
+        return {"text":f"Команды Ege.calc {cloud_api.VERSION}\n\n"+commands+"\n\n"+HELP,
                 "reply_markup":{"inline_keyboard":[[button("home")]]}}
     if cmd=="calc" and arg:
         scores=arg.split()
@@ -104,7 +104,7 @@ def respond(db, msg, now):
         try:
             day,subject=arg.split(maxsplit=1)
             exam=datetime.strptime(day,"%d.%m.%Y").replace(hour=10,tzinfo=MSK)
-            if len(subject)>120:
+            if exam.year<1971 or len(subject)>120:
                 raise ValueError()
         except ValueError:
             return {"text":HELP}
@@ -112,9 +112,10 @@ def respond(db, msg, now):
         times=[t for t in times if t>now]
         if not times:
             return {"text":"Срок напоминаний уже прошёл. Выбери время через /remind."}
-        if db.execute("SELECT count(*) FROM reminders WHERE chat=?",(chat,)).fetchone()[0]+len(times)>15:
-            return {"text":"Лимит — 15 напоминаний. Проверь /reminders."}
         note=f"ЕГЭ · {subject} · {day}"
+        existing={row[0] for row in db.execute("SELECT due FROM reminders WHERE chat=? AND note=?",(chat,note))}
+        if db.execute("SELECT count(*) FROM reminders WHERE chat=?",(chat,)).fetchone()[0]+len(set(times)-existing)>15:
+            return {"text":"Лимит — 15 напоминаний. Проверь /reminders."}
         for due in times:
             db.execute("INSERT OR IGNORE INTO reminders(chat,due,note,msg) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM reminders WHERE chat=? AND due=? AND note=?)",
                        (chat,due,note,-(msg['message_id']*2+times.index(due)),chat,due,note))
@@ -134,7 +135,7 @@ def respond(db, msg, now):
         return {"text":f"Напомню {date} в {hour} по Москве. {note}"}
     if cmd=="reminders":
         rows=db.execute("SELECT id,due,note FROM reminders WHERE chat=? ORDER BY due",(chat,))
-        return {"text":"\n".join(f"№{i} · {datetime.fromtimestamp(d,MSK):%d.%m.%Y %H:%M} МСК · {t}" for i,d,t in rows) or HELP}
+        return {"text":"\n".join(f"№{i} · {datetime.fromtimestamp(d,MSK):%d.%m.%Y %H:%M} МСК · {t}" for i,d,t in rows) or "Напоминаний нет. Создать — /remind или /exam."}
     if cmd=="cancel":
         if not arg.isdecimal() or len(arg)>18:
             return {"text":HELP}
@@ -193,7 +194,7 @@ def deliver_plans(db, now):
     for uid,event,due,subject,lead in alerts:
         key = (uid,event,due)
         with db:
-            if not db.execute("UPDATE mock_alerts SET sent=1 WHERE uid=? AND event=? AND due=? AND sent=0",key).rowcount:
+            if not db.execute("UPDATE mock_alerts SET sent=1 WHERE uid=? AND event=? AND due=? AND sent=0 AND subject=? AND lead=?",(*key,subject,lead)).rowcount:
                 continue
         start = due + lead*60
         if start <= now:
@@ -241,7 +242,7 @@ def register_commands():
 
 
 def run():
-    print("Ege.calc bot starting", flush=True)
+    print(f"Ege.calc {cloud_api.VERSION} bot starting", flush=True)
     try:
         db=database(os.getenv("BOT_DB","reminders.sqlite3"))
     except sqlite3.Error as exc:

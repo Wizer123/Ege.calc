@@ -15,6 +15,13 @@ async function loadPaid(){
     supplement=await res.json();
     expandedCities=new WeakMap();
     byId('paidNotice').textContent='';
+    // Selections made before paid.json arrived still point to the base rows.
+    for(const [key,old] of compared){
+      if(!old.l || !cityCache[old._cid])continue;
+      const fresh=expanded(old._cid,cityCache[old._cid]).find(r=>identity(r)===key);
+      if(fresh)compared.set(key,fresh);
+    }
+    if(byId('comparison').open)compareView();
     if(citiesList.length) renderUnis(true);
     return true;
   } catch {

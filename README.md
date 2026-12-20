@@ -1,4 +1,4 @@
-# Ege.calc 2.4 · Admission Edition
+# Ege.calc 2.4.1 · Quality Update
 
 Мобильный калькулятор ЕГЭ и подбор направлений. Запустить локально можно командой `python -m http.server 8000` из корня проекта.
 

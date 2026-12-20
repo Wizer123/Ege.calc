@@ -1,4 +1,4 @@
-# Ege.calc 2.3 · Smart Progress
+# Ege.calc 2.4.1 · Quality Update
 
 ## Подключение
 
