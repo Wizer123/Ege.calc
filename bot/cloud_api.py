@@ -22,8 +22,44 @@ def setup(db):
     db.executescript("""
     CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, uid INTEGER, expires INTEGER);
     CREATE TABLE IF NOT EXISTS links(code TEXT PRIMARY KEY, uid INTEGER UNIQUE, expires INTEGER);
+    CREATE TABLE IF NOT EXISTS mock_alerts(
+        uid INTEGER, event TEXT, due INTEGER, subject TEXT, lead INTEGER, sent INTEGER DEFAULT 0,
+        PRIMARY KEY(uid,event,due));
+    CREATE INDEX IF NOT EXISTS mock_due ON mock_alerts(sent,due);
     CREATE TABLE IF NOT EXISTS profiles(uid INTEGER PRIMARY KEY, rev TEXT, body TEXT, previous TEXT);
     """)
+
+
+SUBJECT_NAMES = dict(rus="Русский язык", math="Математика", inf="Информатика", phys="Физика",
+                     chem="Химия", bio="Биология", soc="Обществознание", hist="История",
+                     eng="Английский", geo="География", lit="Литература")
+
+
+def update_alerts(db, uid, state, now):
+    """Replace this account's pending alerts in the same transaction as the profile."""
+    pending = set(db.execute('SELECT event,due FROM mock_alerts WHERE uid=? AND sent=0',(uid,)))
+    db.execute('DELETE FROM mock_alerts WHERE uid=? AND (sent=0 OR due<?)', (uid, now-86400))
+    plans = state.get('plans')
+    if not isinstance(plans, list):
+        return
+    scheduled = set()
+    for plan in plans:
+        if not isinstance(plan, dict) or plan.get('deleted'):
+            continue
+        key, subject = plan.get('id'), plan.get('subject')
+        at, lead = plan.get('at'), plan.get('lead')
+        if not (isinstance(key, str) and len(key)==36 and isinstance(subject, str)
+                and subject in SUBJECT_NAMES and type(lead) is int and lead in (15,60,1440)
+                and type(at) is int and 0 < at < 8640000000000000):
+            continue
+        due = at//1000 - lead*60
+        if key in scheduled or at//1000 <= now or (due <= now and (key,due) not in pending):
+            continue
+        db.execute('INSERT OR IGNORE INTO mock_alerts(uid,event,due,subject,lead) VALUES (?,?,?,?,?)',
+                   (uid,key,due,subject,lead))
+        scheduled.add(key)
+        if len(scheduled) >= 15:
+            break
 
 
 def issue(db, uid, now):
@@ -61,7 +97,7 @@ def create_app(path, token):
 
     @app.get('/health')
     def health():
-        return {'version':'2.1'}
+        return {'version':'2.3'}
 
     @app.post('/v1/<action>')
     def sync(action):
@@ -106,6 +142,7 @@ def create_app(path, token):
             if data.get('rev')!=rev:
                 abort(409)
             if action=='delete':
+                db.execute('DELETE FROM mock_alerts WHERE uid=?',(uid,))
                 db.execute('DELETE FROM profiles WHERE uid=?',(uid,))
                 db.execute('DELETE FROM sessions WHERE uid=?',(uid,))
                 db.execute('DELETE FROM links WHERE uid=?',(uid,))
@@ -117,6 +154,7 @@ def create_app(path, token):
                 abort(413)
             rev=secrets.token_hex(16)
             db.execute('INSERT OR REPLACE INTO profiles VALUES (?,?,?,?)',(uid,rev,payload,body))
+            update_alerts(db,uid,data['state'],now)
             return {'rev':rev}
     return app
 

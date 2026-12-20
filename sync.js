@@ -20,6 +20,7 @@ const syncCloud=(()=>{
     byId('syncHelp').hidden=miniLaunch;
     byId('syncNow').disabled=!!pending;
     byId('syncDelete').disabled=!!pending;
+    if(!byId('calendarView').hidden)renderCalendar();
     byId('syncBadge').textContent=pending?'Нужен выбор':token?'Подключено':'';
   }
   async function api(path,payload={}){
@@ -166,5 +167,6 @@ const syncCloud=(()=>{
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
     window.addEventListener('online',schedule);
   }
-  return {start,schedule};
+  return {start,schedule, connected:()=>!!token && !pending,
+    savedPlans:()=>base?.data?.plans || []};
 })();

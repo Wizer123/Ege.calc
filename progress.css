@@ -1,0 +1,110 @@
+/* Smart Progress */
+#mockTracker [hidden],#screenMocks [hidden] {display:none!important}
+#screenMocks>.heading {margin-bottom:14px}
+#screenMocks>.heading h1 {margin-right:auto;font-size:1.75rem}
+#screenMocks>.heading button:last-child {color:white;background:var(--gradient);border:none}
+#mockTabs {display:flex;margin-bottom:12px}
+#mockTabs .seg-tab {padding:8px 2px;min-height:42px;flex:1;font-size:.88rem}
+#timeWindow,.progressHead,.heatDates,.heatHeader,.heatKey,.appointment,.compare23,.diffLine,.scoreShift,.advice23 summary {display:flex;align-items:center;gap:8px}
+#timeWindow {gap:6px;margin-bottom:10px}
+#timeWindow button,.addScore,.textAction,.calendarLink {font-weight:650;font-size:.83rem;border:0;color:var(--purple);background:none;min-height:38px}
+#timeWindow button {color:var(--muted);flex:1;border-radius:12px;min-width:0;padding:4px}
+#timeWindow button[aria-pressed=true],.addScore,.calendarLink {color:var(--purple);background:var(--purple-soft)}
+#timeWindow button[aria-pressed=true] {outline:1px solid color-mix(in srgb,var(--purple) 35%,transparent)}
+.progressHead {justify-content:space-between;margin:16px 0 10px}
+.progressHead h2,#screenHome .progressHead h2,.sheet23 h2 {margin:0;font-size:1.16rem}
+.addScore {padding:0 12px;border-radius:12px;white-space:nowrap;min-height:36px}
+.calendarLink {width:100%;margin-top:10px;border-radius:12px}
+#mockTracker select,.sheet23 select,.sheet23 input {width:100%;min-width:0;background:var(--card-2);border:1px solid var(--border);color:var(--text);border-radius:13px;font:inherit;padding:12px;min-height:46px;font-size:1rem}
+#mockTracker #singleMockSubjInput {margin-bottom:12px;background:var(--card);font-weight:650}
+#mockTracker .mock-summary {font-size:.83rem}
+#mockTracker .mock-summary strong {font-size:1.65rem;letter-spacing:-.03em}
+#mockTracker .mock-summary>div:last-child {text-align:right}
+#mockTracker .mock-summary>div:nth-child(2) {text-align:center}
+#mockTracker .mock-change {margin-top:3px}
+#mockTracker .card.result {background:linear-gradient(145deg,color-mix(in srgb,var(--card) 91%,var(--purple)),var(--card) 55%)}
+#mockTracker .result .chart {margin:6px 0 9px;display:block}
+#mockTracker .mock-progress {height:5px;margin:6px 0}
+#mockTracker .estimateBox {color:var(--muted);font-size:.82rem;margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
+.estimate summary {cursor:pointer;color:var(--text);font-size:.91rem;font-weight:600;min-height:30px}
+.estimate summary::marker,.estimate strong {color:var(--purple)}
+.estimate strong {float:right;font-size:1.1rem}
+.compare23 {width:100%;color:var(--purple);background:var(--purple-soft);border-radius:13px;border:0;margin-top:8px;font-size:.9rem;font-weight:650;min-height:44px;padding:8px 12px}
+.compare23 .glyph:last-child,.advice23 .glyph {width:16px;margin-left:auto}
+.compare23 .glyph:first-child {width:19px}
+#mockTracker h2 {font-size:1.18rem}
+.advice23 h3 {margin-bottom:8px}
+.advice23 summary {min-height:58px;font-size:.94rem;cursor:pointer;font-weight:650;gap:12px}
+.advice23 summary::-webkit-details-marker {display:none}
+.advice23 details+details,.appointment+.appointment,.diffLine {border-top:1px solid var(--border)}
+.advice23 details[open] .glyph {transform:rotate(90deg)}
+.advice23 p,.sheet23 p,#scheduled p {color:var(--muted);font-size:.88rem;line-height:1.5;margin:6px 0}
+.taskIndex {width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:11px;background:var(--purple-soft);color:var(--purple)}
+.advice23 small,.appointment small,.sheet23 small,#activity small {display:block;font-size:.79rem;line-height:1.4;color:var(--muted);font-weight:450;margin-top:3px}
+#analysisBody .skill-row {grid-template-columns:37px 1fr 44px 48px;text-align:right}
+#analysisBody .skill-row b {text-align:left}
+#analysisBody .skill-row small {color:var(--muted)}
+#mockTracker .entry summary {min-height:46px}
+#mockTracker .mock-item .del-x {width:36px;min-height:36px}
+.sheet23 {background:var(--bg);color:var(--text);border:1px solid var(--border);width:min(94%,450px);border-radius:22px;padding:18px;margin:auto;max-height:calc(94dvh - var(--insetTop,0px) - var(--insetBottom,0px));overscroll-behavior:contain}
+.sheet23::backdrop {background:#080718b3;backdrop-filter:blur(8px)}
+.sheet23 .square {font-size:1.3rem;flex:none}
+.sheet23 label {font-size:.84rem;color:var(--muted);display:block;margin:16px 0 6px}
+.sheet23 select,.sheet23 input {margin-top:6px}
+.sheet23 .btn {width:100%;margin-top:12px;min-height:45px}
+.sheet23 #planError {color:var(--bad)}
+.when23 {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px}
+.when23 label {min-width:0;margin-top:6px}
+.when23 input {padding:9px 5px;font-size:.9rem}
+.scoreShift {color:var(--text);background:var(--purple-soft);border-radius:16px;padding:18px 14px;margin:16px 0;font-weight:750;font-size:1.65rem;justify-content:space-between}
+.scoreShift b {font-size:1.25rem}
+.diffLine {font-size:.92rem;padding:13px 0}
+.diffLine span {margin-right:auto;min-width:0;overflow-wrap:anywhere}
+.diffLine b {white-space:nowrap}
+.diffLine strong {width:36px;text-align:right}
+.up23,.dailyScore {color:var(--mint)}
+.down23 {color:var(--bad)}
+#compareResult small {margin-bottom:10px}
+#calendarView .heatHeader {gap:15px;justify-content:space-between;color:var(--muted);font-size:.84rem}
+.heatHeader b {display:block;color:var(--text);font-size:1.5rem;line-height:1.35;letter-spacing:-.03em}
+.heatHeader span:last-child b {color:var(--purple)}
+.heatDates {margin:12px 0 10px;font-size:.84rem;font-weight:650}
+.heatLayout {display:grid;grid-template-columns:22px 1fr;gap:6px}
+.heatMatrix {display:grid;grid-template-columns:repeat(13,1fr);grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px}
+.heatLabels {display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font-size:.69rem}
+.heatMatrix button,.heatKey i {padding:0;aspect-ratio:1;border-radius:4px;display:block;border:0;background:var(--track)}
+.heatMatrix button:disabled {opacity:.25}
+.heatKey i {width:12px;border-radius:3px}
+.heatMatrix button[aria-pressed=true] {outline:2px solid var(--text);outline-offset:1px}
+#activity [data-count="1"] {background:color-mix(in srgb,var(--purple) 34%,var(--track))}
+#activity [data-count="2"] {background:color-mix(in srgb,var(--purple) 62%,var(--track))}
+#activity [data-count="3"] {background:var(--purple)}
+#activity [data-count="4"] {background:var(--mint)}
+.heatKey {gap:5px;justify-content:end;color:var(--muted);font-size:.73rem;margin:10px 0 12px}
+.appointment {padding:10px 0}
+.appointment>div {margin-right:auto;overflow-wrap:anywhere;min-width:0}
+.appointment span {display:block;color:var(--purple);font-size:.86rem;margin-top:3px}
+.appointment button {border:none;color:var(--muted);background:var(--card-2);width:38px;height:40px;border-radius:12px;flex:none;font-size:1.2rem}
+.appointment .glyph {width:19px}
+#dayPlan .progressHead {margin-top:0}
+#dayPlan,#tasksToggleBtn,#analysisPanel {scroll-margin-top:12px}
+body .bottom-nav {transition:transform .22s}
+body .bottom-nav.away:not(:focus-visible) {transform:translateY(calc(100% + 24px + var(--insetBottom,env(safe-area-inset-bottom))))}
+body:has(.away)::after {opacity:0}
+@media(max-width:365px){
+  #screenHome .progressHead h2 {font-size:1rem}
+  .addScore {padding:0 8px;font-size:.77rem}
+  #mockTabs .seg-tab {font-size:.79rem}
+  #mockTracker .mock-summary {font-size:.74rem}
+  .sheet23 {padding:14px}
+  .when23 {grid-template-columns:1fr}
+  .heatMatrix {gap:3px}
+}
+
+#quickForm .btn {margin-top:20px}
+#quickPoints {font-size:1.28rem}
+#screenMocks #mockTracker .mock-change,.advice23 small {line-height:1.35}
+#screenMocks .progressHead h2 {margin:0}
+.sheet23 input[type=date],.sheet23 input[type=time] {color-scheme:inherit}
+#screenMocks #recommend {scroll-margin-top:12px}
+#prefs #autoMenu {width:20px;height:20px;flex:none}
