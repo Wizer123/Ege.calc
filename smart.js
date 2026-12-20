@@ -124,6 +124,7 @@ function mergedProgress(local,remote){
   out.target=local.target??remote.target;
   out.favs=[...new Set([...local.favs,...remote.favs])];
   out.favPriorities={...remote.favPriorities,...local.favPriorities};
+  if(local.uniBonuses||remote.uniBonuses)out.uniBonuses={...remote.uniBonuses,...local.uniBonuses};
   out.customUnis=[...local.customUnis];
   for(const u of remote.customUnis){
     if(!out.customUnis.some(v=>v.city===u.city&&v.u===u.u&&v.p===u.p))out.customUnis.push(u);

@@ -34,6 +34,101 @@ const hseProfiles={
   'nizhniy-novgorod':{'09.03.04':[['Компьютерные науки и технологии',440,50,220],['Технологии искусственного и дополненного интеллекта',590,50,229]]},
   perm:{'09.03.04':[['Разработка информационных систем для бизнеса',240,40,184],['Программные системы и автоматизация процессов разработки (онлайн)',490,110,169]]}
 };
+// The group-level catalog remains available to restore existing saved entries.
+const hseSlug='gosudarstvennyy-universitet-vysshaya-shkola-ekonomiki';
+const profileSources={
+  hse:[
+    ['Испытания','https://ba.hse.ru/minkrit'],['Места','https://ba.hse.ru/kolmest'],
+    ['ИД','https://ba.hse.ru/dost'],['Цена 2026','https://ba.hse.ru/price'],
+    ['Цена 2025','https://ba.hse.ru/mirror/pubs/share/1046357165.pdf'],
+    ...[2024,2025,2026].map(y=>['Баллы '+y,'https://ba.hse.ru/result'+y])
+  ],
+  kfu:[['ИТИС КФУ','https://kpfu.ru/itis/admissions'],['Итоги КФУ','https://admissions.kpfu.ru/wp-content/uploads/2026/10/itogi-priema-kazan.pdf']],
+  spbpu:[2025,2026].map(y=>['СПбПУ '+y,'https://www.spbstu.ru/upload/sveden/competition'+y+'.pdf']),
+  itmo:[['Итоги ИТМО','https://abit.itmo.ru/ru/bachelor']]
+};
+const courseCode=r=>r.p.match(/\b\d{2}\.0[35]\.\d{2}\b/)?.[0]||'';
+function enrichPrograms(city,rows){
+  if(typeof intake26==='undefined')return;
+  if(city.id==='sankt-peterburg'){
+    for(const r of rows){
+      if(r.format || !['itmo','spbpu'].includes(r.l))continue;
+      const record=Object.hasOwn(intake26[r.l],r.p)?intake26[r.l][r.p]:null;
+      if(!record || r.year && r.year!==2026)continue;
+      Object.assign(r,record,{registry:r.l});
+      if(record.s){r.source=profileSources.itmo[0][1];r.year=2026}
+      // Independent official figures must not be mixed with other paid groups.
+      if(r.l==='spbpu' && r.orders?.length){delete r.orders;delete r.paidSeats}
+    }
+    return;
+  }
+  const registry=city.id==='moskva'?'hse':city.id==='kazan'?'kfu':null;
+  if(!registry)return;
+  const slug=registry==='hse'?hseSlug:'kfu';
+  const base=rows.filter(r=>r.l===slug && !r.format);
+  const codes=new Set(intake26[registry].map(courseCode));
+  for(const r of base)if(codes.has(courseCode(r)))r.legacyGroup=true;
+  for(const entry of intake26[registry]){
+    const parent=base.find(r=>courseCode(r)===courseCode(entry));
+    const profile={...entry,_cid:city.id,_cname:city.name,registry,format:0,year:2026,l:slug,
+      u:parent?.u || (registry==='hse'?'НИУ ВШЭ (Вышка)':'КФУ'),direction:parent?.p,
+      gov:parent?.gov,dorm:parent?.dorm,source:profileSources[registry][0][1]};
+    const i=rows.findIndex(r=>r.l===slug && r.p===entry.p);
+    if(i<0)rows.push(profile);
+    else rows[i]=profile;
+  }
+}
+function yearTable(r){
+  if(!r.history || !Object.keys(r.history).length)return '';
+  const years={...r.history,2026:[r.b,r.c,r.tuition]};
+  return `<table class="intakeYears"><caption>Проходные баллы и цена за год</caption>
+    <thead><tr><th>Год</th><th>Бюджет</th><th>Платное</th><th>₽ / год</th></tr></thead>
+    <tbody>${Object.entries(years).reverse().map(([year,[b,c,fee]])=>
+      `<tr><th scope="row">${year}</th><td>${b??'—'}</td><td>${c??'—'}</td><td>${fee?(year==='2026'&&r.tuitionMax?'от ':'')+amount(fee):'—'}</td></tr>`).join('')}</tbody></table>`;
+}
+function sourceLinks(r){
+  if(!r.registry)return '';
+  return '<details class="intakeSources"><summary>Источники вуза</summary><div class="intakeLinks">'+profileSources[r.registry].map(([label,url])=>
+    `<a class="uni-source" href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join('')+'</div></details>';
+}
+const bonusKey=r=>JSON.stringify([r._cid,r.l||r.u]);
+const bonusAt=r=>state.uniBonuses?.[bonusKey(r)]??getIdPts();
+function bonusField(r){
+  const n=state.uniBonuses?.[bonusKey(r)];
+  return `<label class="bonusField">Достижения в этом вузе
+    <select id="uniBonus"><option value="">Как в калькуляторе (+${getIdPts()})</option>
+    ${Array.from({length:11},(_,i)=>`<option value="${i}" ${n===i?'selected':''}>+${i}</option>`).join('')}</select></label>
+    <small class="muted">Укажи сумму по правилам вуза. Выбор сохраняется для всех его программ в этом городе.</small>`;
+}
+function examLine(r){
+  if(!r.s?.length || r.l&&!r.source)return 'Уточни экзамены в вузе';
+  const slots=r.s.map((s,i)=>formatSubjTags([s])+(r.min?' ≥ '+r.min[i]:''));
+  return 'ЕГЭ · '+slots.join(' + ')+(r.dvi?.length?' · ДВИ · '+r.dvi.map((x,i)=>x+(r.dviMin?' ≥ '+r.dviMin[i]:'')).join(', '):'');
+}
+// A null score is never eligible for a threshold, ranking or strategy tier.
+function evaluateOffer(r,scores,cache,results){
+  const slots=r.l&&!r.source?[]:r.s||[];
+  if(!slots.length)return {score:null,reason:'Предметы не указаны'};
+  const signature=JSON.stringify(slots);
+  if(!cache.has(signature))cache.set(signature,bestExamSum(slots,scores));
+  let sum=cache.get(signature);
+  if(sum===null)return {score:null,reason:'Не хватает выбранных ЕГЭ',missing:true};
+  if(r.min)sum=bestExamSum(slots,scores,r.min);
+  if(sum===null || r.official && belowInnoMinimum(scores))
+    return {score:null,reason:'Ниже минимума ЕГЭ'};
+  const extra=r.dvi?.length||0, bonus=bonusAt(r);
+  if(extra)results??=savedDvi(r);
+  if(Math.max(r.b||0,r.c||0)>(slots.length+extra)*100+10)
+    return {score:null,reason:'Уточни состав испытаний в вузе'};
+  if(extra && (results.length!==extra || !results.every(validDvi)))
+    return {score:null,reason:`ЕГЭ и достижения · ${sum+bonus}. Нужны баллы ДВИ`};
+  if(r.dviMin?.some((min,i)=>results[i]<min))return {score:null,reason:'Ниже минимума ДВИ'};
+  const dvi=extra?results.reduce((a,b)=>a+b,0):0;
+  return {score:sum+bonus+dvi,sum,bonus,dvi};
+}
+function breakdown(v){
+  return v.score===null?v.reason:`ЕГЭ ${v.sum} + ИД ${v.bonus}${v.dvi?' + ДВИ '+v.dvi:''} = ${v.score}`;
+}
 function expanded(id,base){
   if(expandedCities.has(base)) return expandedCities.get(base);
   const rows=base.map(r=>({...r,format:0}));
@@ -75,6 +170,7 @@ function expanded(id,base){
       r.paidSeats=r.orders.length?r.orders[0][1]:r.profiles?null:fees.length===1?fees[0][1]:null;
     }
   }
+  enrichPrograms(city,rows);
   expandedCities.set(base,rows);
   return rows;
 }
@@ -87,7 +183,15 @@ function paidGroup(r,seats,cap){
 function admissionFilter(){
   const form=byId('studyForm').value, seats=numeric('paidSeats'), cap=numeric('paidLimit');
   const [known,above,gov,dorm]=['known','above','gov','dorm'].map(id=>byId(id).checked);
+  const budget=byId('meetsBudget').checked, history=byId('hasHistory').checked;
+  const level=byId('level').value, area=byId('studyArea').value;
   return (r,score)=>{
+    if(budget && !(r.b && score!==null && score>=r.b))return false;
+    if(history && !Object.keys(r.history||{}).length)return false;
+    if(level || area){
+      const code=courseCode(r);
+      if(!code || level && code.slice(3,5)!==level || area && !area.split(',').includes(code.slice(0,2)))return false;
+    }
     if(form!=='' && r.format!==Number(form) || gov&&!r.gov || dorm&&!r.dorm) return false;
     if(funding==='b'&&!budgetAvailable(r) || funding==='c'&&!paidAvailable(r)) return false;
     if(known && !(funding?r[funding]:r.b||r.c)) return false;
@@ -102,8 +206,8 @@ function admissionFilter(){
 function delta(score,cut){
   if(!cut||score===null) return '';
   const d=score-cut;
-  const tier=d>=20?['ok','Запас']:d>=-5?['near','Близко']:d>=-15?['risk','Риск']:['low','Не хватает'];
-  return `<small class="gap ${tier[0]}">${tier[1]} · ${d>0?'+':''}${d}</small>`;
+  const tier=d>=0?['ok',d===0?'Совпадает':'Выше']:['low','Ниже'];
+  return `<small class="gap ${tier[0]}">${tier[1]}${d?' на '+Math.abs(d):''}</small>`;
 }
 function summary(r,score){
   return `<div class="fund-grid">${[['Бюджет',r.b,r.places],['Платное',r.c,r.paidSeats]].map(([label,cut,seats])=>
@@ -113,8 +217,11 @@ function summary(r,score){
 function facts(r){
   if(r.official) return '<p>Приём 2026 · минимум 60 за каждый экзамен. Проходные баллы и стоимость не указаны.</p>';
   const root=catalogRoot+r.l;
+  const note=r.registry==='kfu'?'Цена первого курса для граждан РФ и СНГ. Если данные ИТИС и сводки КФУ расходятся, балл скрыт.':
+    r.registry==='hse'?'Места по плану приёма, включая квоты. Балл на бюджет не указан, если места заняты по приоритетному зачислению или бюджета нет.':
+    'Цена и балл могут относиться к разным профилям. Сверь минимумы ЕГЭ и ДВИ с вузом.';
   return `<p class="muted">${[r.gov?'Государственный':'',r.dorm?'Есть общежитие':''].filter(Boolean).join(' · ')}</p>
-    ${r.l?'<p class="muted">Приём 2026. Показан минимальный известный балл по выбранным группам. Цена и балл могут относиться к разным профилям. Прочерк означает отсутствие данных. Сверь минимумы ЕГЭ и ДВИ с вузом.</p>':''}
+    ${r.l?'<p class="muted">Приём 2026. ' + note + ' Прочерк — нет подтверждённого значения.</p>':''}
     ${r.profiles?`<details><summary>Профили · справочник ВШЭ</summary>${r.profiles.map(([name,fee,n,cut])=>`<p>${name} · ${amount(fee*1000)} ₽/год · мест в 2026 году — ${n} · балл 2025 года — ${cut||'—'}</p>`).join('')}<a class="uni-source" href="${hseGuide}" target="_blank" rel="noopener">Источник ВШЭ ↗</a></details>`:''}
     ${r.orders?.length?'<b>Зачисление на платное · 2026</b>'+r.orders.map(([c,n,id,name])=>`<p><a class="uni-source" target="_blank" rel="noopener" href="${root}/priem-2026/list/${id}">${safe(name||'Группа №'+id)} ↗</a> · ${c} балл. · мест ${n??'—'}</p>`).join(''):''}
     ${r.tuition?`<label>Срок обучения, лет<input id="duration" type="number" min="1" max="10" step="0.5" placeholder="Например, 4"></label>
@@ -152,27 +259,64 @@ function updateCompareCount(){
   byId('showCompare').hidden=!compared.size;
   byId('showCompare').textContent=`Сравнить · ${compared.size} из 5`;
 }
+function comparisonTable(rows,year){
+  return `<table class="intakeYears shortlist"><thead>
+    <tr><th>Программа</th><th>Бюджет</th><th>Платное</th><th>₽ / год</th></tr></thead>
+    <tbody>${rows.map((r,i)=>{
+      const [b,c,fee]=year==='2026'?[r.b,r.c,r.tuition]:(r.history?.[year]||[]);
+      const school=r.registry==='hse'?'НИУ ВШЭ':r.u;
+      const title=r.l?r.p.replace(/ \(\d{2}\.0[35]\.\d{2}\)/,''):r.p;
+      return `<tr><th scope="row"><button data-jump="${i}" aria-label="${safe(r.u+' · '+r.p)}">${safe(school)}<span>${safe(title)}</span></button></th>
+        <td>${b||'—'}</td><td>${c||'—'}</td>
+        <td>${fee?(year==='2026'&&r.tuitionMax?'от ':'')+amount(fee):'—'}</td></tr>`;
+    }).join('')}</tbody></table>`;
+}
 function compareView(){
   const dialog=byId('comparison');
   const scores=new Map(state.selected.map(k=>[k,getSec(k)]));
-  const bonus=getIdPts();
-  dialog.innerHTML='<div class="sheet-head"><b>Сравнение</b><button id="closeCompare">Закрыть ×</button></div>'+
-    `<p>Достижения · +${bonus} из 10</p><p class="muted">Запас рассчитан по известным проходным баллам. Результаты прошлых лет не гарантируют поступление.</p>`+
-    [...compared.values()].map((r,i)=>{
-      const sum=r.s?.length && (!r.l||r.source)?bestExamSum(r.s,scores):null;
-      const d=savedDvi(r);
-      const total=sum===null||Math.max(r.b||0,r.c||0)>((r.s?.length||0)+(r.dvi?.length||0))*100+10||r.dvi?.length&&!(d.length===r.dvi.length&&d.every(validDvi))?null:sum+getIdPts()+d.reduce((a,b)=>a+b,0);
-      return `<section><b>${safe(r.u)} · ${safe(r._cname)}</b><p>${safe(r.p)}</p><p>${total===null?'Недостаточно данных для расчёта':`ЕГЭ ${sum} + ИД ${bonus}${d.length?' + ДВИ '+d.reduce((a,b)=>a+b,0):''} = <b>${total}</b>`}</p>
-        ${r.official?'<p>Минимум 60 за каждый ЕГЭ</p>':''}
-        ${summary(r,total)}
-        ${total!==null && bonus && (r.b||r.c)?`<p class="muted">Без достижений · ${total-bonus} б. ${[r.b,r.c].some(c=>c&&total>=c&&total-bonus<c)?'Достижения помогают достичь порога.':''}</p>`:''}<button class="btn-sec" data-drop="${i}">Убрать</button></section>`;
+  const rows=[...compared.values()];
+  const duration=byId('compareTerm')?.value || '4';
+  const years=['2026','2025','2024'].filter(y=>y==='2026'||rows.some(r=>r.history?.[y]));
+  const year=byId('compareYear')?.value;
+  dialog.innerHTML='<div class="sheet-head"><b>Сравнение · '+rows.length+'</b><button id="closeCompare">Закрыть ×</button></div>'+
+    `<label class="bonusField">Год приёма
+      <select id="compareYear">${years.map(y=>`<option ${year===y?'selected':''}>${y}</option>`).join('')}</select></label>
+    <div id="shortlist"></div>
+    <label class="bonusField">Срок для расчёта
+      <select id="compareTerm">${[3,3.5,4,4.5,5,5.5,6].map(n=>`<option value="${n}">${String(n).replace('.',',')} г.</option>`).join('')}</select></label>
+    <p class="muted">Год меняет таблицу. Ниже — расчёт по данным 2026 года без индексации и гарантий зачисления. Прочерк — нет данных.</p>`+
+    rows.map((r,i)=>{
+      const v=evaluateOffer(r,scores,new Map());
+      return `<section><b>${safe(r.u)} · ${safe(r._cname)}</b><p>${safe(r.p)}</p>
+        <p class="muted">${safe(examLine(r))}</p>
+        <p>${breakdown(v)}</p>
+        ${summary(r,v.score)}
+        <strong class="comparePrice"></strong>
+        ${yearTable(r)}${sourceLinks(r)}
+        <button class="btn-sec" data-drop="${i}">Убрать из сравнения</button></section>`;
     }).join('');
+  const picker=byId('compareYear');
+  const list=byId('shortlist');
+  picker.onchange=()=>{list.innerHTML=comparisonTable(rows,picker.value)};
+  picker.onchange();
+  list.onclick=e=>{
+    const button=e.target.closest('[data-jump]');
+    if(button)dialog.querySelectorAll('section')[Number(button.dataset.jump)].scrollIntoView({block:'start'});
+  };
+  const term=byId('compareTerm');
+  term.value=duration;
+  term.onchange=()=>dialog.querySelectorAll('.comparePrice').forEach((el,i)=>{
+    const r=rows[i], n=Number(term.value);
+    el.textContent=r.tuition?'За '+term.selectedOptions[0].textContent+' · '+tuitionLabel({tuition:r.tuition*n,tuitionMax:r.tuitionMax*n}):'';
+  });
+  term.onchange();
   byId('closeCompare').onclick=()=>dialog.close();
   dialog.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{
-    compareToggle([...compared.values()][Number(b.dataset.drop)]);
+    compareToggle(rows[Number(b.dataset.drop)]);
     if(compared.size)compareView();else dialog.close();
   });
   if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
 }
 byId('showCompare').onclick=compareView;
 
