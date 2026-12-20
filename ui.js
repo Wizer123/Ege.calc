@@ -10,10 +10,12 @@ function applyUI(){
   document.querySelectorAll('[data-density]').forEach(b=>{
     b.setAttribute('aria-pressed',String((state.density==='normal'?'normal':'compact')===b.dataset.density));
   });
+  refreshPlayer();
   byId('buzzRow').hidden=miniLaunch || !navigator.vibrate;
   byId('buzz').checked=state.vibrate===true;
 }
 function settingsPage(page){
+  if(page==='profile')refreshPlayer();
   const menu=byId('settingsMenu');
   const current=[...menu.children].find(button=>button.dataset.page===page);
   menu.hidden=!!current;
@@ -23,7 +25,7 @@ function settingsPage(page){
   byId('prefs').scrollTop=0;
 }
 function backSettings(){
-  if(!byId('settingsMenu').hidden) return byId('prefs').close();
+  if(byId('prefs').dataset.direct || !byId('settingsMenu').hidden) return byId('prefs').close();
   const page=document.querySelector('#prefs [data-section]:not([hidden])')?.dataset.section;
   settingsPage('');
   byId('settingsMenu').querySelector('[data-page="'+page+'"]')?.focus();
