@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     assert ev("state.singleMocks[0].v===0 && !quickDialog.open")
     tap('#navMocks')
     page.select_option('#singleMockSubjInput','inf')
-    assert ev('!recommend.querySelector("details")')
+    assert ev("!document.querySelector('#recommend,#insight .study-note')")
     # Include the 7th and 30th day. Older 2.2 attempts have no breakdown.
     ev("""()=>{
       const record=(n,lost)=>{
@@ -39,7 +39,8 @@ with sync_playwright() as pw:
       renderAll();
     }""")
     tap('[data-range="7"]')
-    assert ev('singleMockList.children.length===3 && recommend.querySelectorAll("details").length===2')
+    assert ev("singleMockList.children.length===3 && !analysisBody.querySelector('.study-note') && analysisBody.querySelectorAll('.skill-row').length===27")
+    assert ev("analysisBody.querySelector('.skill-row b').textContent==='№1' && !!goTasks")
     assert ev('personalInsights.querySelector("strong")!==null')
     tap('[data-range="30"]')
     assert ev('singleMockList.children.length===5')

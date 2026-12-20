@@ -55,10 +55,6 @@ function renderDashboard(){
   const estimate=forecast(history);
   const target=subjectGoal(k);
   const report=taskReport(k,state.singleMocks);
-  const weak=report.items.find(t=>t.lost);
-  const suggestion=weak?`Разбери №${weak.number}. За это задание набрано ${weak.percent}% возможных баллов. Реши два похожих примера и проверь ошибки.`:
-    report.count?'Попробуй полный вариант на время. Последние разобранные задания выполнены без потерь.':
-    'Сохрани пробник по заданиям, чтобы узнать, какие номера стоит повторить.';
   byId('focusTabs').innerHTML=state.selected.map(id=>`<button aria-label="${SUBJECTS[id].name}" aria-pressed="${id===k}" data-focus="${id}">${SUBJECTS[id].short}</button>`).join('');
   byId('insight').innerHTML=`<div class="form-stats">
     <span>Последний<b>${last??'—'}</b></span><span>Рекорд<b>${history.length?best:'—'}</b></span><span>Прогноз<b>${estimate?estimate.low+'–'+estimate.high:'—'}</b></span></div>
@@ -66,8 +62,7 @@ function renderDashboard(){
     ${history.length?`<div class="goal-line"><span>Цель · ${target}</span><b>${last>=target?'Достигнута':'Ещё '+points(target-last)}</b></div>
     <progress max="${target}" value="${Math.min(last,target)}" aria-label="До цели"></progress>`:''}
     ${estimate?`<details class="muted"><summary>Как рассчитан прогноз</summary>Ориентир по последним ${estimate.n} пробникам. Свежие результаты имеют больший вес. Учитываем разброс и изменение баллов. Это приблизительная оценка текущей формы.</details>`:
-    `<p class="muted">Для прогноза нужно три пробника. Записано · ${history.length} из 3.</p>`}
-    <div class="study-note">${suggestion}</div>`;
+    `<p class="muted">Для прогноза нужно три пробника. Записано · ${history.length} из 3.</p>`}`;
   if(history.length>1)drawSeries(byId('recentForm'),history.slice(-6).map(m=>({val:m.v,d:m.d})),100,target);
   byId('focusAction').textContent=report.count?'Смотреть разбор':'Отметить задания';
   byId('focusAction').onclick=()=>{

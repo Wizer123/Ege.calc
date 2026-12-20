@@ -43,17 +43,13 @@ function recordTasks(){
 }
 
 function showAnalysis(key,records=state.singleMocks){
-  const {count,items,gap,best}=taskReport(key,records);
+  const {count,items}=taskReport(key,records);
   const target=byId('analysisBody');
-  const focus=items.filter(t=>t.lost).slice(0,3);
-  const advice=focus.length?'Сначала разбери '+focus.map(t=>'№'+t.number).join(', ')+'. Здесь ты потерял больше всего первичных баллов.':'Все задания выполнены на максимум.';
   target.innerHTML=(count?`
-    <div class="study-note">${advice}
-    ${best.gain ? `<p>Если в последнем пробнике довести №${best.number} до максимума, прирост по шкале 2026 года составит +${best.gain}.</p>` : '<br>'}${gap?'По последнему разбору до цели не хватает первичных баллов: '+gap:'В последнем разборе цель достигнута.'}</div>
     <p class="muted">Пробников с разбивкой · ${count}. Справа — доля набранных баллов и число работ с потерями из общего количества.</p>
-    ${items.map(t=>`<div class="skill-row"><b>№${t.number}</b><progress value="${t.percent}" max="100"></progress><span>${t.percent}%</span><small>${t.misses} / ${count}</small></div>`).join('')}`:
-    '<p>Отметь баллы за каждое задание в калькуляторе и сохрани пробник. Общие оценки останутся в истории.</p>')+
-    (state.selected.includes(key)?'<button class="btn-sec" id="goTasks">К заданиям</button>':'<p>Добавь предмет в калькулятор, чтобы записать разбор.</p>');
+    ${items.sort((a,b)=>a.number-b.number).map(t=>`<div class="skill-row"><b>№${t.number}</b><progress value="${t.percent}" max="100"></progress><span>${t.percent}%</span><small>${t.misses} / ${count}</small></div>`).join('')}`:
+    '<p>За этот период нет пробников с разбивкой по заданиям.</p>')+
+    (state.selected.includes(key)?'<button class="btn-sec" id="goTasks">Отметить задания</button>':'<p>Добавь предмет в калькулятор, чтобы записать разбор.</p>');
   if(byId('goTasks')) byId('goTasks').onclick=()=>{
     setActiveSubj(key);
     switchScreen('Calc');

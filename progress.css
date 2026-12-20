@@ -5,7 +5,7 @@
 #screenMocks>.heading button:last-child {color:white;background:var(--gradient);border:none}
 #mockTabs {display:flex;margin-bottom:12px}
 #mockTabs .seg-tab {padding:8px 2px;min-height:42px;flex:1;font-size:.88rem}
-#timeWindow,.progressHead,.heatDates,.heatHeader,.heatKey,.appointment,.compare23,.diffLine,.scoreShift,.advice23 summary {display:flex;align-items:center;gap:8px}
+#timeWindow,.progressHead,.heatDates,.heatHeader,.heatKey,.appointment,.compare23,.diffLine,.scoreShift {display:flex;align-items:center;gap:8px}
 #timeWindow {gap:6px;margin-bottom:10px}
 #timeWindow button,.addScore,.textAction,.calendarLink {font-weight:650;font-size:.83rem;border:0;color:var(--purple);background:none;min-height:38px}
 #timeWindow button {color:var(--muted);flex:1;border-radius:12px;min-width:0;padding:4px}
@@ -30,17 +30,12 @@
 .estimate summary::marker,.estimate strong {color:var(--purple)}
 .estimate strong {float:right;font-size:1.1rem}
 .compare23 {width:100%;color:var(--purple);background:var(--purple-soft);border-radius:13px;border:0;margin-top:8px;font-size:.9rem;font-weight:650;min-height:44px;padding:8px 12px}
-.compare23 .glyph:last-child,.advice23 .glyph {width:16px;margin-left:auto}
+.compare23 .glyph:last-child {width:16px;margin-left:auto}
 .compare23 .glyph:first-child {width:19px}
 #mockTracker h2 {font-size:1.18rem}
-.advice23 h3 {margin-bottom:8px}
-.advice23 summary {min-height:58px;font-size:.94rem;cursor:pointer;font-weight:650;gap:12px}
-.advice23 summary::-webkit-details-marker {display:none}
-.advice23 details+details,.appointment+.appointment,.diffLine {border-top:1px solid var(--border)}
-.advice23 details[open] .glyph {transform:rotate(90deg)}
-.advice23 p,.sheet23 p,#scheduled p {color:var(--muted);font-size:.88rem;line-height:1.5;margin:6px 0}
-.taskIndex {width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:11px;background:var(--purple-soft);color:var(--purple)}
-.advice23 small,.appointment small,.sheet23 small,#activity small {display:block;font-size:.79rem;line-height:1.4;color:var(--muted);font-weight:450;margin-top:3px}
+.appointment+.appointment,.diffLine {border-top:1px solid var(--border)}
+.sheet23 p,#scheduled p {color:var(--muted);font-size:.88rem;line-height:1.5;margin:6px 0}
+.appointment small,.sheet23 small,#activity small {display:block;font-size:.79rem;line-height:1.4;color:var(--muted);font-weight:450;margin-top:3px}
 #analysisBody .skill-row {grid-template-columns:37px 1fr 44px 48px;text-align:right}
 #analysisBody .skill-row b {text-align:left}
 #analysisBody .skill-row small {color:var(--muted)}
@@ -103,8 +98,7 @@ body:has(.away)::after {opacity:0}
 
 #quickForm .btn {margin-top:20px}
 #quickPoints {font-size:1.28rem}
-#screenMocks #mockTracker .mock-change,.advice23 small {line-height:1.35}
+#screenMocks #mockTracker .mock-change {line-height:1.35}
 #screenMocks .progressHead h2 {margin:0}
 .sheet23 input[type=date],.sheet23 input[type=time] {color-scheme:inherit}
-#screenMocks #recommend {scroll-margin-top:12px}
 #prefs #autoMenu {width:20px;height:20px;flex:none}

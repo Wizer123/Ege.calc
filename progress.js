@@ -70,7 +70,6 @@ function renderInsights(rows,key){
   box.innerHTML=(rows.length?`<div class="estimateBox">${help}</div>`:'')+
     (rows.length>1?`<button class="compare23">${glyph('chart')} Сравнить пробники ${glyph('next')}</button>`:'');
   if(rows.length>1)box.querySelector('button').onclick=()=>openComparison(rows,key);
-  if(key)renderAdvice(rows,key);
 }
 function openComparison(rows,key){
   const pick=byId('comparePick'),result=byId('compareResult');
@@ -97,37 +96,6 @@ function openComparison(rows,key){
   pick.onchange();
   byId('compareDialog').showModal();
 }
-const infPractice={
-  8:['Комбинаторика','Выпиши ограничения на позиции и проверь их перебором.'],
-  13:['IP-адреса','Повтори маски подсети. Проверь первый и последний адрес диапазона.'],
-  16:['Рекурсия','Составь таблицу значений от базового случая до нужного аргумента.']
-};
-function renderAdvice(rows,key){
-  const box=byId('recommend');
-  const report=taskReport(key,rows);
-  const recent=rows.filter(m=>m.points).at(-1);
-  const weak=report.items.filter(t=>t.lost).sort((a,b)=>b.misses-a.misses||b.lost-a.lost).slice(0,3);
-  const subject=SUBJECTS[key];
-  const info=weak.map(t=>{
-    const i=t.number-1;
-    const topic=(key==='inf' && infPractice[t.number]) || [];
-    const name=topic[0] || subject.taskLabels?.[t.number]?.split(' • ')[1] || 'Задание '+t.number;
-    const missing=t.max-recent.points[i];
-    const raw=recent.points.reduce((a,b)=>a+b,0);
-    const gain=subject.scale[raw+missing]-subject.scale[raw];
-    const tip=topic[1] || (!missing?'В последней работе уже максимум. Повтори задание через пару дней.':
-      missing<t.max?'Часть баллов уже есть. Сверь решение с критериями и дополни пропущенные шаги.':
-      t.misses===report.count?'Начни с разобранного примера, затем реши такой же без подсказки.':
-      'Сравни решение с удачной попыткой и проверь, на каком шаге возникла ошибка.');
-    return `<details><summary><span class="taskIndex">${t.number}</span><span>${name}<small>Потери в работах · ${t.misses} из ${report.count}</small></span>${glyph('next')}</summary>
-      <p>${tip} ${gain>0?'Если довести это задание до максимума в работе от '+safe(recent.d)+', по шкале получится +'+points(gain)+'.':''}</p></details>`;
-  }).join('');
-  const title=weak.length?'Что повторить':report.count?'Все задания на максимум':'Разбор по номерам';
-  box.innerHTML=`<section class="card advice23"><h3>${title}</h3>${info || '<p>'+(report.count?'Попробуй решить следующий вариант на время.':'Запиши баллы за отдельные задания, чтобы увидеть частые ошибки.')+'</p>'}
-    ${state.selected.includes(key)?'<button class="textAction">Отметить задания →</button>':''}</section>`;
-  if(box.querySelector('button'))box.querySelector('button').onclick=()=>byId('goTasks')?.click();
-}
-
 const nav23=document.querySelector('.bottom-nav');
 let navY=0;
 function revealNav(){
