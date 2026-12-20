@@ -74,8 +74,8 @@
 
 #screenHome>[hidden] {display:none!important}
 #editHome,#homePrefs label {display:flex;align-items:center;gap:12px;width:100%;color:inherit;font-size:.96rem;cursor:pointer;font-weight:600;text-align:left}
-#editHome .glyph:last-child {margin-left:auto;color:var(--muted)}
-#editHome .glyph:first-child,#homePrefs label .glyph {color:var(--purple);width:22px;height:22px;flex:none}
+#editHome > .glyph:last-child {margin-left:auto;color:var(--muted)}
+#homePrefs label .glyph {color:var(--purple);width:22px;height:22px;flex:none}
 #homePrefs {margin:auto;width:min(100%,480px);max-height:95dvh;padding:20px 17px;border:none;border-radius:22px;background:var(--bg);color:var(--text);overscroll-behavior:contain}
 #homePrefs::backdrop {background:#080617aa;backdrop-filter:blur(7px)}
 #homePrefs .heading {justify-content:start;gap:14px}
