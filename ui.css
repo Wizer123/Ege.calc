@@ -16,9 +16,9 @@
 #prefs .themes span {padding:10px 7px;height:71px}
 [data-theme=amoled] span {background:black}
 #prefs #colors {margin-bottom:18px}
-#density {display:flex;gap:4px;padding:4px;background:var(--card-2);border:1px solid var(--border);border-radius:14px;margin:12px 0}
-#density button {flex:1;background:none;color:var(--text);border:0;font-weight:600;min-height:40px;border-radius:10px;font-size:.84rem}
-#density button[aria-pressed=true]{background:var(--deep);color:white}
+:is(#density,#scoreMode) {display:flex;gap:4px;padding:4px;background:var(--card-2);border:1px solid var(--border);border-radius:14px;margin:12px 0}
+:is(#density,#scoreMode) button {flex:1;background:none;color:var(--text);border:0;font-weight:600;min-height:40px;border-radius:10px;font-size:.84rem}
+:is(#density,#scoreMode) button[aria-pressed=true]{background:var(--deep);color:white}
 #buzz {appearance:none;width:46px;padding:3px;border-radius:20px;cursor:pointer;background:var(--track)}
 #buzz:checked {background:var(--deep)}
 #buzz:before {content:'';display:block;width:20px;height:20px;border-radius:50%;background:white;transition:transform .2s}
@@ -92,3 +92,20 @@ body:has(.screen.active)::after {content:"";position:fixed;inset:auto 0 0;height
 #homePrefs #showBlocks:disabled {color:var(--muted);opacity:1}
 #prefs button[data-page=home] .tile {color:var(--purple)}
 #homePrefs,#moveBlock {max-height:calc(95dvh - var(--insetTop,0px) - var(--insetBottom,0px));overflow:auto}
+#scoreMode {margin-bottom:20px}
+#scoreMode button {display:flex;align-items:center;justify-content:center;gap:6px}
+#scoreMode .glyph {width:18px;height:18px}
+.scaledScore svg {display:none}
+.useRing .scorePair {display:flex;flex-direction:column;gap:6px}
+.useRing .scorePair>span {display:none}
+.useRing .scaledScore {position:relative;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;width:158px;aspect-ratio:1}
+.useRing .scaledScore svg {display:block;position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.useRing .scaledScore b {font-size:3rem;line-height:1.05}
+.useRing .scaledScore small {display:none}
+.useRing #ringVal {color:var(--text)}
+.useRing .rawScore {order:1;display:flex;align-items:baseline;gap:7px}
+.useRing .rawScore b {font-size:1.12rem}
+.useRing .rawScore small {font-size:.85em}
+.useRing #ringName {margin-bottom:2px}
+.ringMax,.useRing .scaledScore>span:not(.ringMax) {display:none}
+.useRing .ringMax {display:block}

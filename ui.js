@@ -1,5 +1,10 @@
 // Device-level layout is independent of the synced exam profile.
 function applyUI(){
+  const pair=state.scoreMode==='pair';
+  document.documentElement.classList.toggle('useRing',!pair);
+  document.querySelectorAll('[data-score-mode]').forEach(button=>{
+    button.setAttribute('aria-pressed',String(button.dataset.scoreMode===(pair?'pair':'ring')));
+  });
   document.documentElement.classList.toggle('amoled',state.theme==='amoled');
   document.documentElement.classList.toggle('roomy',state.density==='normal');
   document.querySelectorAll('[data-density]').forEach(b=>{
@@ -38,6 +43,13 @@ byId('chooseSubjects').onclick=()=>{
   switchScreen('Calc');
   if(byId('pickerWrap').classList.contains('hidden')) togglePicker();
   byId('pickBtnText').focus();
+};
+byId('scoreMode').onclick=e=>{
+  const choice=e.target.closest('[data-score-mode]');
+  if(!choice)return;
+  state.scoreMode=choice.dataset.scoreMode;
+  applyUI();
+  saveState();
 };
 byId('density').onclick=e=>{
   if(!e.target.dataset.density)return;
