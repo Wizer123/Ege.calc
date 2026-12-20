@@ -1957,8 +1957,9 @@
     function getPassRank(item, myScore) {
       const cuts = (funding?[item[funding]]:[item.b,item.c]).filter(Boolean);
       if(myScore===null || !cuts.length)return [3,0];
-      const gap=myScore-Math.min(...cuts);
-      return [gap>=0?0:gap>=-10?1:2,-gap];
+      const reached=cuts.filter(cut=>cut<=myScore);
+      if(reached.length)return [0,-Math.max(...reached)];
+      return [1,-Math.max(...cuts)];
     }
 
     function renderFavPlanPanel() {
@@ -2161,6 +2162,9 @@
       }
 
       document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length}. Приём 2026 · Разница с проходным, без гарантии зачисления.`;
+      if(sortByPass)byId('uniCountInfo').textContent += funding
+        ? ' Сначала достигнутые проходные баллы по убыванию.'
+        : ' Сначала самый высокий проходной, который ты набираешь на бюджет или платное.';
       const unavailable = activeIds.filter(id=>!cityCache[id]).length;
       if (unavailable) {
         const retry = document.createElement('button');
