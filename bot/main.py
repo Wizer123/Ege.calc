@@ -187,6 +187,33 @@ def deliver(db, now):
             db.execute("DELETE FROM reminders WHERE id=?",(i,))
 
 
+def deliver_plans(db, now):
+    alerts = db.execute("SELECT uid,event,due,subject,lead FROM mock_alerts WHERE sent=0 AND due<=? ORDER BY due LIMIT 20",
+                        (now,)).fetchall()
+    for uid,event,due,subject,lead in alerts:
+        key = (uid,event,due)
+        with db:
+            if not db.execute("UPDATE mock_alerts SET sent=1 WHERE uid=? AND event=? AND due=? AND sent=0",key).rowcount:
+                continue
+        start = due + lead*60
+        if start <= now:
+            continue
+        minutes = (start-now+59)//60
+        text = f"Пробник · {cloud_api.SUBJECT_NAMES[subject]}\nДо начала " + ("24 часа" if minutes==1440 else f"{minutes} мин.")
+        try:
+            api("sendMessage",chat_id=uid,text=text)
+        except HTTPError as exc:
+            if exc.code in (400,403):
+                continue
+            with db:
+                db.execute("UPDATE mock_alerts SET sent=0 WHERE uid=? AND event=? AND due=?",key)
+            raise
+        except (OSError,RuntimeError,ValueError):
+            with db:
+                db.execute("UPDATE mock_alerts SET sent=0 WHERE uid=? AND event=? AND due=?",key)
+            raise
+
+
 def report(stage, exc):
     # Never log exception messages, request URLs or update payloads.
     reason = type(exc).__name__
@@ -248,6 +275,7 @@ def run():
         try:
             stage="reminders"
             deliver(db,int(time.time()))
+            deliver_plans(db,int(time.time()))
             offset=db.execute("SELECT value FROM cursor WHERE id=1").fetchone()
             stage="getUpdates"
             updates=api("getUpdates",offset=offset[0] if offset else 0,timeout=20,allowed_updates=["message"])

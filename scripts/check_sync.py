@@ -53,11 +53,18 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     a=device()
     synced(a)
     a.evaluate("()=>{state.idPts=7;saveState()}")
-    a.wait_for_timeout(1600)
+    a.evaluate("()=>{prefs.close();switchScreen('Mocks');setMockMode('calendar');editPlan()}")
+    a.select_option('#planSubject','inf')
+    a.select_option('#leadTime','60')
+    a.click('#planForm .btn')
+    a.wait_for_function('syncCloud.savedPlans().length===1')
+    with sqlite3.connect(db) as conn:
+        assert conn.execute("SELECT uid,subject,lead FROM mock_alerts").fetchall()==[(42,'inf',60)]
+
     b=device(True)
     b.locator('#syncPull').click()
     synced(b)
-    assert b.evaluate('state.idPts===7')
+    assert b.evaluate('state.idPts===7 && state.plans[0].lead===60')
     b.evaluate("()=>{state.primary.inf=10;saveState()}")
     b.wait_for_timeout(2000)
     a.evaluate("window.dispatchEvent(new Event('online'))")
@@ -76,5 +83,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     c.wait_for_function("syncStatus.textContent.includes('удалён')")
     a.evaluate("window.dispatchEvent(new Event('online'))")
     a.wait_for_function("!syncBadge.textContent")
+    with sqlite3.connect(db) as conn:
+        assert conn.execute("SELECT count(*) FROM mock_alerts").fetchone()[0]==0
     assert not errors,errors
     print('Website ↔ Mini App, reconnect, merge, conflict, deletion and revocation OK')

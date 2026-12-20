@@ -1,5 +1,5 @@
 // Weighted recent form with a bounded trend adjustment. This is not a confidence interval.
-function forecast(history){
+function forecast(history,maximum=100){
   const values=history.slice(-6).map(m=>m.v);
   const n=values.length;
   if(n<3)return null;
@@ -7,9 +7,9 @@ function forecast(history){
   const spread=Math.sqrt(values.reduce((s,v)=>s+(v-mean)**2,0)/n);
   const weighted=values.reduce((s,v,i)=>s+(i+1)*v,0)/(n*(n+1)/2);
   const trend=(values[n-1]-values[0])/(n-1);
-  const center=Math.min(100,Math.max(0,weighted+Math.max(-4,Math.min(4,trend))));
+  const center=Math.min(maximum,Math.max(0,weighted+Math.max(-4,Math.min(4,trend))));
   const width=Math.max(3,spread);
-  return {low:Math.max(0,Math.round(center-width)),high:Math.min(100,Math.round(center+width)),n};
+  return {low:Math.max(0,Math.round(center-width)),high:Math.min(maximum,Math.round(center+width)),n};
 }
 
 function streaks(done,today){
@@ -76,7 +76,7 @@ function renderDashboard(){
       byId('tasksWrap').classList.remove('hidden');renderTasksPanel();
       byId('tasksToggleBtn').scrollIntoView({block:'start'});
     }else{
-      selectSingleMockSubj(k);setMockMode('single');switchScreen('Mocks');
+      choosePeriod(0);selectSingleMockSubj(k);setMockMode('single');switchScreen('Mocks');
       byId('analysisPanel').open=true;byId('analysisPanel').scrollIntoView({block:'start'});
     }
   };
@@ -116,6 +116,13 @@ function mergedProgress(local,remote){
       records.set(m.id,m);
     }
     out[key]=[...records.values()].sort((a,b)=>a.id-b.id);
+  }
+  if(local.plans || remote.plans){
+    const plans=new Map();
+    for(const plan of [...(remote.plans||[]),...(local.plans||[])]){
+      if(!plans.has(plan.id) || plans.get(plan.id).updated<=plan.updated)plans.set(plan.id,plan);
+    }
+    out.plans=[...plans.values()];
   }
   out.studyDone={...remote.studyDone,...local.studyDone};
   out.subjectGoals={...remote.subjectGoals,...local.subjectGoals};

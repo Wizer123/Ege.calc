@@ -10,6 +10,7 @@ function applyUI(){
   document.querySelectorAll('[data-density]').forEach(b=>{
     b.setAttribute('aria-pressed',String((state.density==='normal'?'normal':'compact')===b.dataset.density));
   });
+  byId('autoMenu').checked=state.autoMenu===true; if(!state.autoMenu)revealNav();
   byId('buzzRow').hidden=miniLaunch || !navigator.vibrate;
   byId('buzz').checked=state.vibrate===true;
 }

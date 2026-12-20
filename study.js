@@ -9,7 +9,8 @@ function taskReport(key, records) {
   const items = tasks.map((max,i) => {
     const earned = rows.reduce((n,m)=>n+m.points[i],0);
     const lost = max*count-earned;
-    return {number:i+1, lost, percent:Math.round(100*earned/(max*count)),max};
+    const misses=rows.filter(m=>m.points[i]<max).length;
+    return {number:i+1, misses, lost, percent:Math.round(100*earned/(max*count)),max};
   }).sort((a,b)=>b.lost-a.lost || a.percent-b.percent);
   const latest = rows.at(-1).points;
   const raw = latest.reduce((a,b)=>a+b,0);
@@ -31,24 +32,26 @@ function recordTasks(){
   const now=new Date();
   state.singleMocks.push({id:now.getTime(),d:now.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'}),s:activeSubj,v:s.scale[raw],points});
   saveState();
+  choosePeriod(0);
   selectSingleMockSubj(activeSubj);
   setMockMode('single');
   switchScreen('Mocks');
   notifyUI('Пробник сохранён');
+  renderRewards();
   byId('analysisPanel').open=true;
   byId('analysisPanel').scrollIntoView({block:'center'});
 }
 
-function showAnalysis(key){
-  const {count,items,gap,best}=taskReport(key,state.singleMocks);
+function showAnalysis(key,records=state.singleMocks){
+  const {count,items,gap,best}=taskReport(key,records);
   const target=byId('analysisBody');
   const focus=items.filter(t=>t.lost).slice(0,3);
   const advice=focus.length?'Сначала разбери '+focus.map(t=>'№'+t.number).join(', ')+'. Здесь ты потерял больше всего первичных баллов.':'Все задания выполнены на максимум.';
   target.innerHTML=(count?`
     <div class="study-note">${advice}
     ${best.gain ? `<p>Если в последнем пробнике довести №${best.number} до максимума, прирост по шкале 2026 года составит +${best.gain}.</p>` : '<br>'}${gap?'По последнему разбору до цели не хватает первичных баллов: '+gap:'В последнем разборе цель достигнута.'}</div>
-    <p class="muted">Пробников с разбивкой · ${count}. Показана доля набранных баллов за каждое задание.</p>
-    ${items.map(t=>`<div class="skill-row"><b>№${t.number}</b><progress value="${t.percent}" max="100"></progress><span>${t.percent}%</span></div>`).join('')}`:
+    <p class="muted">Пробников с разбивкой · ${count}. Справа — доля набранных баллов и число работ с потерями из общего количества.</p>
+    ${items.map(t=>`<div class="skill-row"><b>№${t.number}</b><progress value="${t.percent}" max="100"></progress><span>${t.percent}%</span><small>${t.misses} / ${count}</small></div>`).join('')}`:
     '<p>Отметь баллы за каждое задание в калькуляторе и сохрани пробник. Общие оценки останутся в истории.</p>')+
     (state.selected.includes(key)?'<button class="btn-sec" id="goTasks">К заданиям</button>':'<p>Добавь предмет в калькулятор, чтобы записать разбор.</p>');
   if(byId('goTasks')) byId('goTasks').onclick=()=>{
@@ -101,7 +104,7 @@ function renderStudy(){
     const id=studyDay+'-'+k;
     const saved=state.studyDone?.[id];
     const done=typeof saved==='string';
-    return `<label class="study-job"><input type="checkbox" data-job="${id}" data-text="${safe(task)}" ${done?'checked':''}><span><b>${SUBJECTS[k].name}</b><br>${safe(done?saved:task)}</span></label>`;
+    return `<label class="study-job"><input type="checkbox" data-job="${id}" data-text="${safe(task)}" ${done?'checked':''} ${studyDay>today?'disabled':''}><span><b>${SUBJECTS[k].name}</b><br>${safe(done?saved:task)}</span></label>`;
   }));
   box.innerHTML=`<div class="study-nav"><button aria-label="Предыдущая неделя" data-day="${Math.max(firstDay,start-7)}" ${start<=firstDay?'disabled':''}>‹</button>
     <button data-day="${today}">Сегодня</button><b>${date(studyDay)}</b>
@@ -116,10 +119,10 @@ function renderStudy(){
   };
   box.onchange=e=>{
     const {job,text}=e.target.dataset;
-    if(!job)return;
+    if(!job || studyDay>studyToday())return;
     state.studyDone={...state.studyDone};
     if(e.target.checked)state.studyDone[job]=text;else delete state.studyDone[job];
-    saveState();update();renderRewards();
+    saveState();update();renderRewards();renderCalendar();
   };
 }
 

@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 2.2 · UI Edition · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 2.3 · Smart Progress · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -501,10 +501,11 @@
 #syncDelete {color:var(--bad)}
 </style>
 <link rel="stylesheet" href="./ui.css?v=22n">
+<link rel="stylesheet" href="./progress.css?v=23">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.2</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.3</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
   <div id="storageNotice" role="alert" class="card" hidden></div>
 <main class="screen" id="screenHome">
@@ -526,9 +527,9 @@
   <button class="card upcoming" id="upcoming" onclick="switchScreen('Mocks'); byId('timerGrid').scrollIntoView({block:'center'})"></button>
   <details class="card study" id="studyPanel" ontoggle="if(this.open){studyDay=studyToday();renderStudy()}">
     <summary id="todayButton"><span><b>План на сегодня</b><small id="runCount"></small></span><span id="todayCount"></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></summary>
-    <div id="studyBody"></div>
+    <div id="studyBody"></div><button class="calendarLink" onclick="switchScreen('Mocks');setMockMode('calendar')">Календарь подготовки →</button>
   </details>
-  <div id="homeTrend"><h2>Динамика пробников</h2>
+  <div id="homeTrend"><div class="progressHead"><h2>Динамика пробников</h2><button class="addScore" onclick="quickMock()" aria-label="Добавить пробник с главной">＋ Записать</button></div>
   <section class="card study result"><div id="focusTabs"></div><div id="insight"></div><button class="btn-sec" id="focusAction"></button></section></div>
   <details id="homeAwards" class="card study"><summary>Достижения <span id="awardCount"></span></summary><div id="awards"></div></details>
 
@@ -559,6 +560,7 @@
 <button  data-page="about"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>О приложении</b><small>Версия и обновления</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 </div>
   <div class="card" data-section="about" hidden>
+    <h3>2.3 · Smart Progress</h3><p>Сравнение пробников, разбор ошибок, календарь и напоминания.</p>
     <h3>2.2 · UI Edition</h3><p>Новый калькулятор, плавающая навигация, тема AMOLED и настройка порядка блоков.</p>
     <h3>2.1 · Cloud Edition</h3><p>Синхронизация сайта и Telegram.</p>
     <h3>2.0</h3><p>Динамика пробников и разбор заданий.</p>
@@ -566,7 +568,7 @@
   <section class="card" id="syncPanel" data-section="cloud" hidden>
     <h3>Облако Ege.calc <small id="syncBadge"></small></h3>
     <div id="syncLogin">
-      <p>После подключения баллы, пробники, цели, занятия, избранное и настройки будут храниться на сервере Ege.calc и обновляться на связанных устройствах.</p>
+      <p>После подключения баллы, пробники, планы, цели, занятия, избранное и настройки будут храниться на сервере Ege.calc и обновляться на связанных устройствах.</p>
       <div id="syncHelp"><a class="uni-source" href="https://t.me/EgeCalcBot" target="_blank" rel="noopener">Открыть @EgeCalcBot ↗</a>
       <p>Отправь боту <b>/sync</b> в личном чате. Код действует 5 минут. Вводи его только здесь.</p></div>
       <input id="syncCode" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Одноразовый код" aria-label="Одноразовый код">
@@ -606,6 +608,7 @@
     <h3>Плотность</h3>
     <div id="density"><button data-density="normal">Обычная</button><button data-density="compact">Компактная</button></div>
     <label><svg class="glyph" aria-hidden="true"><use href="#i-play"/></svg>Анимации<input type="checkbox" id="motion" role="switch"></label>
+    <label>Прятать меню при прокрутке<input id="autoMenu" type="checkbox" role="switch"></label>
     <label id="buzzRow"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg>Виброотклик<input type="checkbox" id="buzz" role="switch"></label>
   </div>
   <div class="card" data-section="data" hidden><h3>Данные</h3>
@@ -616,7 +619,7 @@
     <p class="muted">Для ручного переноса экспортируй данные и выбери «Объединить прогресс» на другом устройстве. Пробники, занятия и избранное добавятся без повторов.</p>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 2.2 · UI Edition</center>
+  <center class="muted">Ege.calc 2.3 · Smart Progress</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -836,31 +839,65 @@
   </div>
 
   <!-- ЭКРАН 3: ПРОБНИКИ И ТАЙМЕР -->
+  <dialog class="sheet23" id="quickDialog" aria-labelledby="quickTitle">
+    <form id="quickForm">
+      <div class="heading"><h2 id="quickTitle">Новый пробник</h2><button class="square" type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div>
+      <label>Предмет<select id="quickSubject"></select></label>
+      <label>Тестовые баллы<input required type="number" step="1" min="0" max="100" inputmode="numeric" id="quickPoints" placeholder="От 0 до 100"></label>
+      <button class="btn">Сохранить результат</button>
+      <button class="calendarLink" type="button" id="quickBreakdown">Ввести по заданиям</button>
+    </form>
+  </dialog>
+  <dialog class="sheet23" id="planDialog" aria-labelledby="planTitle">
+    <form id="planForm">
+      <div class="heading"><h2 id="planTitle">Запланировать пробник</h2><button type="button" class="square" aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div>
+      <label>Предмет<select id="planSubject"></select></label>
+      <div class="when23"><label>Дата<input type="date" id="planDate" required></label><label>Время<input type="time" required id="planTime" value="16:00"></label></div>
+      <small id="zone23"></small>
+      <label>Напоминание в Telegram<select id="leadTime">
+        <option value="-1">Не напоминать</option><option value="15">За 15 минут</option><option value="60">За час</option><option value="1440">За сутки</option>
+      </select></label>
+      <small id="reminderHint"></small>
+      <p role="alert" id="planError"></p>
+      <button class="btn">Сохранить в календарь</button>
+    </form>
+  </dialog>
+  <dialog class="sheet23" id="compareDialog" aria-labelledby="compareTitle">
+    <div class="heading"><h2 id="compareTitle">Сравнение</h2><button class="square" aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div>
+    <div id="comparePick"></div><div id="compareResult" aria-live="polite"></div>
+  </dialog>
   <div class="screen" id="screenMocks"><div class="heading"><h1>Пробники</h1><button class="square" aria-label="Поделиться результатами" onclick="openShareModal()"><svg class="glyph" aria-hidden="true"><use href="#i-share"/></svg></button><button class="square" aria-label="Добавить пробник" onclick="openMock()"><svg class="glyph" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
     <div id="mockTracker" class="card" style="overflow: visible;">
-      <div class="seg-tabs">
-        <button class="seg-tab active" id="tabMockFull" onclick="setMockMode('full')">Сумма</button>
-        <button class="seg-tab" id="tabMockSingle" onclick="setMockMode('single')">По предмету</button>
+      <div class="seg-tabs" id="mockTabs">
+        <button class="seg-tab active" id="tabMockSingle" onclick="setMockMode('single')">Предмет</button>
+        <button class="seg-tab" id="tabMockFull" onclick="setMockMode('full')">Сумма</button>
+        <button class="seg-tab" id="tabCalendar" onclick="setMockMode('calendar')">Календарь</button>
       </div>
-      <div id="mockModeFull">
+      <div id="calendarView" hidden>
+        <section class="card" id="activity"></section>
+        <div class="progressHead"><h2>Мои пробники</h2><button class="addScore" id="planNew" onclick="editPlan()">＋ В план</button></div>
+        <div class="card" id="scheduled"></div>
+        <section class="card study" id="dayPlan"></section>
+      </div>
+      <div id="timeWindow" role="group" aria-label="Период аналитики">
+        <button data-range="7">7 дней</button><button data-range="30">30 дней</button><button data-range="0" aria-pressed="true">Всё время</button>
+      </div>
+      <div id="mockModeFull" style="display:none">
 <div class="card result"><div id="mockChartLatest"></div>
         <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="mockChart" viewBox="0 0 320 140"></svg>
-        <div id="mockChartGoal"></div></div><h2>История</h2><div class="card">
+        <div id="mockChartGoal"></div><div id="teamInsights"></div></div><h2>История</h2><div class="card">
         <div id="mockList" style="margin-top:8px;"></div></div><details id="entryFull" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="mock-inputs-grid" id="mockInputsGrid"></div>
         <button class="btn" style="width:100%;" onclick="addFullMock()">Сохранить пробник (<span id="mockPreviewSum">0</span> б.)</button>
 </div></details>
       </div>
-      <div id="mockModeSingle" style="display:none;">
-        <div class="search-box" id="singleMockSearchBox">
-          <input type="text" id="singleMockSubjInput" placeholder="Выбери предмет..." autocomplete="off" />
-          <div class="search-dropdown hidden" id="singleMockSubjDropdown"></div>
-        </div>
+      <div id="mockModeSingle">
+        <select id="singleMockSubjInput" aria-label="Предмет для аналитики" onchange="selectSingleMockSubj(this.value)"></select>
 <div class="card result"><div id="singleMockChartLatest"></div>
         <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="singleMockChart" viewBox="0 0 320 140"></svg>
-        <div id="singleMockChartGoal"></div></div>
-        <details class="card study" id="analysisPanel"><summary>Анализ заданий</summary><div id="analysisBody"></div></details><h2>История</h2><div class="card">
+        <div id="singleMockChartGoal"></div><div id="personalInsights"></div></div><div id="recommend"></div>
+        <details class="card study" id="analysisPanel"><summary>Все задания и ошибки</summary><div id="analysisBody"></div></details><h2>История</h2><div class="card">
         <div id="singleMockList" style="margin-top:8px;"></div></div><details id="entrySingle" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="row-flex">
-          <input type="number" id="singleMockScore" min="0" max="100" placeholder="Балл (0–100)" oninput="clampInput100(this)" />
+          <input type="number" id="singleMockScore" required aria-label="Тестовые баллы" min="0" max="100" placeholder="Балл (0–100)" oninput="clampInput100(this)" />
           <button class="btn" style="flex:0 0 auto; min-width:auto; padding:9px 16px;" onclick="addSingleMock()">Сохранить</button>
         </div>
 </div></details>
@@ -999,6 +1036,13 @@
       notice.textContent=message;
       notice.hidden=!message;
     }
+    function validPlan(p){
+      return p && typeof p==='object' && typeof p.id==='string' && /^[a-f0-9-]{36}$/.test(p.id) &&
+        typeof p.subject==='string' && Object.hasOwn(SUBJECTS,p.subject) &&
+        Number.isSafeInteger(p.at) && p.at>0 && p.at<8640000000000000 &&
+        [-1,15,60,1440].includes(p.lead) && Number.isSafeInteger(p.updated) &&
+        (p.deleted===undefined || typeof p.deleted==='boolean');
+    }
     function loadSavedState() {
       const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, tasks: {}, ids: [], idPts: 0, cities: ['kazan'], screen: 'Home', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
       try {
@@ -1013,6 +1057,7 @@
         if (!st.selected.length) st.selected = ['rus', 'math', 'inf'];
         if (!st.primary || typeof st.primary !== 'object') st.primary = { rus: 43, math: 17, inf: 29 };
         if (!st.tasks || typeof st.tasks !== 'object') st.tasks = {};
+        if(st.plans!==undefined && (!Array.isArray(st.plans)||!st.plans.every(validPlan)))throw Error('plans');
         if (!Array.isArray(st.cities) || !st.cities.length) {
           st.cities = st.city ? [st.city] : ['kazan'];
         }
@@ -1044,11 +1089,12 @@
 
     function switchScreen(name, skipScroll = false) {
       if (!['Home', 'Calc', 'Unis', 'Mocks'].includes(name)) name = 'Calc';
+      revealNav();
       state.screen = name;
       document.querySelector('.bottom-nav-inner').style.setProperty('--pos',['Home','Calc','Unis','Mocks'].indexOf(name));
       if (name === 'Home') { renderHome(); renderStudy(); }
       if (name === 'Calc') renderRingCard();
-      if (name === 'Mocks') { renderTimers(); renderFullMocks(); renderSingleMocks(); }
+      if (name === 'Mocks') { renderTimers(); renderFullMocks(); renderSingleMocks(); renderCalendar(); }
       saveState();
       ['Home', 'Calc', 'Unis', 'Mocks'].forEach(n => {
         document.getElementById('screen' + n).classList.toggle('active', n === name);
@@ -2209,11 +2255,17 @@
     }
 
     function setMockMode(mode) {
-      document.getElementById('tabMockFull').classList.toggle('active', mode === 'full');
-      document.getElementById('tabMockSingle').classList.toggle('active', mode === 'single');
-      document.getElementById('mockModeFull').style.display = mode === 'full' ? 'block' : 'none';
-      document.getElementById('mockModeSingle').style.display = mode === 'single' ? 'block' : 'none';
-      if (mode === 'single') renderSingleMocks();
+      for(const [key,tab,panel] of [['single','tabMockSingle','mockModeSingle'],['full','tabMockFull','mockModeFull'],['calendar','tabCalendar','calendarView']]){
+        byId(tab).classList.toggle('active',mode===key);
+        byId(tab).setAttribute('aria-pressed',String(mode===key));
+        byId(panel).hidden=mode!==key;
+        byId(panel).style.display=mode===key?'block':'none';
+      }
+      byId('timeWindow').hidden=mode==='calendar';
+      byId('screenMocks').querySelector('.heading button:last-child').setAttribute('aria-label',mode==='calendar'?'Запланировать пробник':'Добавить пробник');
+      if(mode==='calendar')renderCalendar();
+      else if(mode==='single')renderSingleMocks();
+      else renderFullMocks();
     }
 
     function subjectHistory(data, key) {
@@ -2242,7 +2294,7 @@
       svgEl.toggleAttribute('hidden', !stats);
       if (!stats) {
         summary.textContent = 'Цель на экзамене — ' + target;
-        goal.innerHTML = '<p class="muted">Добавь первый пробник, чтобы увидеть прогресс.</p>';
+        goal.innerHTML = '<p class="muted">За этот период нет пробников. Выбери другой период или добавь результат.</p>';
         svgEl.innerHTML = '';
         return;
       }
@@ -2308,18 +2360,19 @@
         scores[inp.dataset.subj] = v; sum += v;
       });
       state.fullMocks.push({ id: Date.now(), d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }), scores, sum });
-      saveState(); renderFullMocks();
+      saveState(); renderFullMocks(); renderSingleMocks(); mockSaved('entryFull');
     }
-    function delFullMock(id) { state.fullMocks = state.fullMocks.filter(m => m.id !== id); saveState(); renderFullMocks(); }
+    function delFullMock(id) { if(!confirm('Удалить этот пробник по всем предметам?'))return; state.fullMocks = state.fullMocks.filter(m => m.id !== id); saveState(); renderFullMocks(); renderSingleMocks(); renderRewards(); }
     function renderFullMocks() {
-      const list = state.fullMocks;
+      const list = inPeriod(state.fullMocks);
+      renderInsights(list,null);
       drawChart(document.getElementById('mockChart'), list.map(m => ({ val: m.sum, d: m.d })), Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300), targetScore());
       document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 ? m.sum - list[i - 1].sum : 0;
         const dHtml = diff > 0 ? `<span class="mock-delta-up">+${diff}</span>` : (diff < 0 ? `<span class="mock-delta-dn">${diff}</span>` : '');
         const parts = Object.entries(m.scores || {}).map(([k, v]) => `${SUBJECTS[k]?.short || k}: ${v}`).join(' • ');
-        return `<div class="mock-item"><div><div><b>${m.sum} б.</b>${dHtml} <span class="muted">(${m.d})</span></div><div class="mock-breakdown">${parts}</div></div><button class="del-x" onclick="delFullMock(${m.id})">✕</button></div>`;
+        return `<div class="mock-item"><div><div><b>${m.sum} б.</b>${dHtml} <span class="muted">(${m.d})</span></div><div class="mock-breakdown">${parts}</div></div><button aria-label="Удалить пробник" class="del-x" onclick="delFullMock(${m.id})">✕</button></div>`;
       }).join('') || '<div class="muted">Пока нет записей</div>';
     }
 
@@ -2335,29 +2388,34 @@
       dd.classList.remove('hidden');
     }
 
-    function selectSingleMockSubj(k) { singleMockSubjKey = k; document.getElementById('singleMockSubjInput').value = SUBJECTS[k].name; document.getElementById('singleMockSubjDropdown').classList.add('hidden'); renderSingleMocks(); }
-    const singleMockInp = document.getElementById('singleMockSubjInput');
-    singleMockInp.addEventListener('focus', () => renderSubjDropdown('singleMockSubjDropdown', singleMockSubjKey, 'selectSingleMockSubj'));
-    singleMockInp.addEventListener('input', e => renderSubjDropdown('singleMockSubjDropdown', singleMockSubjKey, 'selectSingleMockSubj', e.target.value));
+    function selectSingleMockSubj(k) {
+      if(!Object.hasOwn(SUBJECTS,k))return;
+      singleMockSubjKey=k;
+      renderSingleMocks();
+    }
 
     function addSingleMock() {
-      const inp = document.getElementById('singleMockScore'); const v = parseInt(inp.value, 10);
-      if (isNaN(v)) return;
-      state.singleMocks.push({ id: Date.now(), s: singleMockSubjKey, v: Math.min(100, Math.max(0, v)), d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) });
-      inp.value = ''; saveState(); renderSingleMocks();
+      const inp = byId('singleMockScore');
+      if(!Number.isInteger(inp.valueAsNumber)||!inp.checkValidity()){
+        inp.focus();
+        return notifyUI('Введи целый балл от 0 до 100');
+      }
+      recordScore(singleMockSubjKey,inp.valueAsNumber);
+      inp.value = ''; saveState(); renderSingleMocks(); mockSaved('entrySingle');
     }
-    function delSingleMock(id) { state.singleMocks = state.singleMocks.filter(m => m.id !== id); saveState(); renderSingleMocks(); }
+    function delSingleMock(id) { if(!confirm('Удалить пробник и его разбор?'))return; state.singleMocks = state.singleMocks.filter(m => m.id !== id); saveState(); renderSingleMocks(); renderRewards(); }
     function renderSingleMocks() {
       if (!SUBJECTS[singleMockSubjKey]) singleMockSubjKey = activeSubj || 'rus';
-      if (document.activeElement !== singleMockInp) singleMockInp.value = SUBJECTS[singleMockSubjKey].name;
-      showAnalysis(singleMockSubjKey);
-      const list = subjectHistory(state, singleMockSubjKey);
+      byId('singleMockSubjInput').value = singleMockSubjKey;
+      const list = inPeriod(subjectHistory(state,singleMockSubjKey));
+      renderInsights(list,singleMockSubjKey);
+      showAnalysis(singleMockSubjKey,list);
       drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, subjectGoal(singleMockSubjKey));
       document.getElementById('singleMockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 ? m.v - list[i - 1].v : 0;
         const dHtml = diff > 0 ? `<span class="mock-delta-up">+${diff}</span>` : (diff < 0 ? `<span class="mock-delta-dn">${diff}</span>` : '');
-        return `<div class="mock-item"><div><b>${m.v} б.</b>${dHtml} <span class="muted">(${m.d})</span>${m.points?" · По заданиям":""}</div>${m.full ? `<small class="muted">Из суммы</small>` : `<button class="del-x" onclick="delSingleMock(${m.id})">✕</button>`}</div>`;
+        return `<div class="mock-item"><div><b>${m.v} б.</b>${dHtml} <span class="muted">(${m.d})</span>${m.points?" · По заданиям":""}</div>${m.full ? `<small class="muted">Из суммы</small>` : `<button aria-label="Удалить пробник" class="del-x" onclick="delSingleMock(${m.id})">✕</button>`}</div>`;
       }).join('') || '<div class="muted">Пока нет записей</div>';
     }
 
@@ -2377,7 +2435,7 @@
 
     document.addEventListener('click', e => {
       if (!e.target.closest('#citySearchBox')) document.getElementById('cityDropdown').classList.add('hidden');
-      if (!e.target.closest('#singleMockSearchBox')) document.getElementById('singleMockSubjDropdown').classList.add('hidden');
+
       if (!e.target.closest('#scaleSearchBox')) document.getElementById('scaleSubjDropdown').classList.add('hidden');
     });
 
@@ -2550,13 +2608,15 @@
     });
 
   </script>
-  <script src="./look.js?v=22"></script>
+  <script src="./look.js?v=23"></script>
   <script src="./admission.js?v=191"></script>
-  <script src="./study.js?v=22"></script>
-  <script src="./smart.js?v=21ui"></script>
-  <script src="./sync.js?v=21"></script>
+  <script src="./study.js?v=23"></script>
+  <script src="./smart.js?v=23"></script>
+  <script src="./sync.js?v=23"></script>
   <div id="feedback" role="status" hidden></div>
-  <script src="./ui.js?v=22m"></script>
+  <script src="./ui.js?v=23"></script>
+  <script src="./progress.js?v=23"></script>
+  <script src="./planner.js?v=23"></script>
   <script>
     async function startApp(){
     if(miniLaunch){
@@ -2568,6 +2628,7 @@
         document.querySelector('.brand').after('Telegram недоступен. Данные этой сессии не сохраняются.');
       } finally {document.body.inert=false}
     }
+    initProgress();
     initLook();
     if (!miniLaunch && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     switchScreen(state.screen, true);

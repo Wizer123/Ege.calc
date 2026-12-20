@@ -78,6 +78,8 @@ function renderHome() {
   }).join('');
 }
 function openMock(){
+  if(byId('tabCalendar').classList.contains('active'))return editPlan();
+  if(byId('tabMockSingle').classList.contains('active'))return quickMock(singleMockSubjKey);
   const box = byId(byId('tabMockFull').classList.contains('active') ? 'entryFull' : 'entrySingle');
   box.open = true;
   box.scrollIntoView({block:'center'});
@@ -127,6 +129,8 @@ function validBackup(data){
   const mock = m=>dict(m)&&Number.isSafeInteger(m.id)&&string(m.d)&&/^[0-9./-]+$/.test(m.d);
   const city = v=>string(v)&&/^[a-z0-9-]+$/.test(v);
   return data?.app==='ege.calc' && data.version===1 && dict(st)
+    && (st.autoMenu===undefined || typeof st.autoMenu==='boolean')
+    && (st.plans===undefined || list(st.plans,validPlan))
     && list(st.selected,subject) && st.selected.length>0 && st.selected.length<=5
     && scores(st.primary) && dict(st.tasks) && Object.entries(st.tasks).every(([k,a])=>subject(k)&&list(a,n=>int(n)))
     && list(st.fullMocks,m=>mock(m)&&scores(m.scores)&&int(m.sum,1100))
