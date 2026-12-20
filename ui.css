@@ -1,0 +1,94 @@
+:root.amoled {--bg:#000;--card:#0b0b0e;--card-2:#151518;--track:#29292f;--border:#26262e}
+#prefs [hidden],#feedback[hidden] {display:none!important}
+#prefs .heading h1 {font-size:1.55rem}
+#prefs #settingsMenu {padding:2px 14px}
+#prefs #settingsMenu button {min-height:70px;text-align:left;gap:12px;padding:9px 0}
+#settingsMenu small {display:block;color:var(--muted);font-size:.8rem;margin-top:3px;font-weight:450}
+#settingsMenu .tile {display:grid;place-items:center;flex:none;width:38px;height:38px;color:var(--purple);background:var(--purple-soft);border-radius:12px}
+#settingsMenu button:nth-child(3n+1) .tile {color:var(--mint);background:color-mix(in srgb,var(--mint) 12%,transparent)}
+#settingsMenu button:nth-child(3n) .tile {color:#81baff;background:#409bff20}
+.light #settingsMenu button:nth-child(3n) .tile {color:#1555ac}
+#settingsMenu button>.glyph,#chooseSubjects .glyph:last-child {width:17px;margin-left:auto;color:var(--muted)}
+#prefs center {font-size:.8rem;padding:5px}
+#prefs [data-section=about] p {color:var(--muted);margin:0 0 16px}
+#prefs .themes {gap:8px}
+#prefs .themes button {min-width:0;font-size:clamp(.65rem,3vw,.84rem);padding:0}
+#prefs .themes span {padding:10px 7px;height:71px}
+[data-theme=amoled] span {background:black}
+#prefs #colors {margin-bottom:18px}
+#density {display:flex;gap:4px;padding:4px;background:var(--card-2);border:1px solid var(--border);border-radius:14px;margin:12px 0}
+#density button {flex:1;background:none;color:var(--text);border:0;font-weight:600;min-height:40px;border-radius:10px;font-size:.84rem}
+#density button[aria-pressed=true]{background:var(--deep);color:white}
+#buzz {appearance:none;width:46px;padding:3px;border-radius:20px;cursor:pointer;background:var(--track)}
+#buzz:checked {background:var(--deep)}
+#buzz:before {content:'';display:block;width:20px;height:20px;border-radius:50%;background:white;transition:transform .2s}
+#buzz:checked:before {transform:translateX(20px)}
+.orderRow {display:flex;align-items:center}
+.orderRow+.orderRow {border-top:1px solid var(--border)}
+.orderRow.moving {background:var(--purple-soft);border-radius:10px}
+#homePrefs .card {padding:0 12px 0 0}
+#homePrefs label {flex:1;gap:8px;min-width:0;font-size:.9rem}
+#homePrefs input {margin-left:auto}
+.grip {touch-action:none;cursor:grab;color:var(--muted);fill:currentColor;background:none;border:0;width:38px;height:56px}
+#moveBlock {margin:auto;padding:20px;background:var(--card);border-radius:20px;color:var(--text);border:1px solid var(--border)}
+#moveBlock p {margin:8px 0;color:var(--muted)}
+#positions button {display:block;text-align:left;width:100%;border:0;border-bottom:1px solid var(--border);background:none;color:inherit;padding:13px;font-size:.94rem}
+#positions button:disabled {color:var(--purple)}
+#moveBlock .btn-sec {margin-top:14px;width:100%}
+@media(max-width:365px){
+  #homePrefs label .glyph {display:none}
+  #homePrefs label {font-size:.84rem}
+  #prefs #settingsMenu button {gap:8px}
+  #settingsMenu small {font-size:.73rem}
+  #prefs .themes {gap:5px}
+}
+body .bottom-nav {bottom:calc(10px + var(--insetBottom,env(safe-area-inset-bottom)));margin:auto;width:min(94%,560px);padding:5px;border:1px solid var(--border);border-radius:24px;background:color-mix(in srgb,var(--card) 89%,transparent);backdrop-filter:blur(19px);box-shadow:0 7px 22px #0002}
+.bottom-nav-inner {position:relative;gap:0;isolation:isolate}
+.bottom-nav-inner:before {content:'';position:absolute;inset:0 auto 0 0;width:25%;border-radius:18px;background:var(--gradient);z-index:-1;transform:translateX(calc(var(--pos,0)*100%));transition:transform .24s cubic-bezier(.22,.75,.22,1)}
+.bottom-nav .nav-btn {color:var(--muted);gap:3px;padding:7px 0;align-items:center}
+.bottom-nav .nav-btn.active {background:none!important;color:white}
+#feedback {position:fixed;bottom:calc(98px + var(--insetBottom,env(safe-area-inset-bottom)));left:0;right:0;margin:auto;max-width:90%;width:max-content;padding:12px 18px;font-weight:600;background:var(--deep);color:white;border-radius:18px;pointer-events:none;z-index:60;animation:rise .19s ease-out}
+#goalArc {transition:stroke-dasharray .35s ease}
+#screenCalc .heading {margin-bottom:10px}
+#screenCalc .heading h1 {font-size:1.65rem}
+#screenCalc>.card {margin-bottom:10px}
+#screenCalc>.card:not(.task-card) {padding:12px 14px}
+#screenCalc .sum-num {font-size:2rem}
+#screenCalc .sum-top {gap:6px}
+#screenCalc .sum-label {font-size:.78rem}
+#screenCalc .subj-tab {flex:1;justify-content:center;min-height:39px}
+#ringName {font-size:1.03rem;margin:14px 0 10px}
+.scorePair {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;color:var(--muted);font-size:.85rem;font-weight:550}
+.scorePair>span {font-size:1.45rem;color:var(--purple)}
+.scorePair b {display:block;font-size:clamp(2rem,9vw,2.7rem);font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--text)}
+.scorePair b small {font-size:.45em;color:var(--muted);letter-spacing:0}
+#ringVal {display:inline-block;color:var(--purple)}
+#screenCalc #certificate {margin:8px auto;font-size:.77rem;padding:3px 10px}
+#screenCalc .step-btn {min-width:44px;min-height:44px;color:var(--text)}
+#screenCalc #activeRange {height:42px;width:100%;margin:0;touch-action:pan-y}
+#tasksGrid {grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:6px}
+#tasksGrid .task-pill {min-height:47px;background:var(--card-2);padding:5px 1px;justify-content:center}
+#tasksGrid .task-pill span {color:var(--muted)}
+#tasksGrid .on {background:var(--purple-soft);border-color:var(--purple);outline:none}
+#tasksGrid .on span {color:var(--purple)}
+#tasksGrid .full {background:color-mix(in srgb,var(--mint) 11%,transparent);border-color:color-mix(in srgb,var(--mint) 55%,transparent)}
+#tasksGrid .full span {color:var(--mint)}
+#tasksGrid button:focus-visible {outline:2px solid var(--text)}
+.roomy #screenHome>h1 {position:static;width:auto;height:auto;clip-path:none;margin-bottom:14px}
+.roomy #screenHome .hero {padding:19px;margin-bottom:14px}
+.roomy #screenHome #overview button {padding:12px;grid-template-columns:1fr}
+.roomy #screenHome #overview b {justify-self:start;font-size:1.5rem}
+.roomy #screenHome>.card,.roomy #homeTrend>.card,.roomy #screenCalc>.card:not(.task-card),.roomy #screenMocks>.card.result {padding:18px;margin-bottom:16px}
+.roomy #tasksGrid {grid-template-columns:repeat(4,1fr);gap:8px}
+.roomy #tasksGrid button {min-height:56px}
+.roomy #prefs #settingsMenu button {min-height:80px}
+.roomy .uni-card {padding:19px;margin-bottom:16px}
+body:has(.screen.active)::after {content:"";position:fixed;inset:auto 0 0;height:calc(110px + var(--insetBottom,env(safe-area-inset-bottom)));background:linear-gradient(transparent,var(--bg) 78%);pointer-events:none;z-index:49}
+#screenCalc #activeRange {appearance:none;background:linear-gradient(to right,var(--purple) var(--amount),var(--track) var(--amount)) center/100% 6px no-repeat}
+#activeRange::-webkit-slider-thumb {appearance:none;width:22px;height:22px;border-radius:50%;background:var(--purple);border:3px solid var(--card);box-shadow:0 0 0 1px var(--purple)}
+#activeRange::-moz-range-thumb {width:17px;height:17px;border-radius:50%;background:var(--purple);border:3px solid var(--card);box-shadow:0 0 0 1px var(--purple)}
+#screenCalc .tasks-mini-btn {min-height:36px}
+#tasksGrid .task-pill .t-pts {font-size:.73rem}
+#homePrefs #showBlocks:disabled {color:var(--muted);opacity:1}
+#prefs button[data-page=home] .tile {color:var(--purple)}
+#homePrefs,#moveBlock {max-height:calc(95dvh - var(--insetTop,0px) - var(--insetBottom,0px));overflow:auto}

@@ -41,6 +41,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
             p.route('https://telegram.org/js/**',lambda route:route.fulfill(content_type='application/javascript',body=sdk))
         p.goto(url+('#tgWebAppData=mock' if mini else ''))
         p.locator('#gear').click()
+        p.locator('[data-page="cloud"]').click()
         if not mini:
             with sqlite3.connect(db) as conn:
                 code=issue(conn,42,int(time.time()))

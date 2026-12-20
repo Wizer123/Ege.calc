@@ -34,6 +34,7 @@ function recordTasks(){
   selectSingleMockSubj(activeSubj);
   setMockMode('single');
   switchScreen('Mocks');
+  notifyUI('Пробник сохранён');
   byId('analysisPanel').open=true;
   byId('analysisPanel').scrollIntoView({block:'center'});
 }

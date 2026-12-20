@@ -86,13 +86,14 @@ function openMock(){
 function applyLook() {
   const root = document.documentElement;
   const light = state.theme==='light' || (state.theme==='system' && systemTheme.matches);
+  applyUI();
   root.classList.toggle('light',light);
   root.classList.toggle('still',!state.motion);
   const [,bright,deep] = accents[state.accent];
   root.style.setProperty('--purple',light?deep:bright);
   root.style.setProperty('--deep',deep);
   root.style.setProperty('--bright',bright);
-  document.querySelector('meta[name=theme-color]').content = light ? '#f5f3ff' : '#0c0b14';
+  document.querySelector('meta[name=theme-color]').content = light ? '#f5f3ff' : state.theme==='amoled'?'#000000':'#0c0b14';
   document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===state.theme));
   byId('colors').innerHTML = accents.map(([name,bright,deep],i)=>
     `<button aria-label="${name}" aria-pressed="${i===state.accent}" style="background:linear-gradient(135deg,${bright},${deep})" data-accent="${i}"></button>`).join('');
@@ -102,6 +103,7 @@ function applyLook() {
 function openSettings(focusGoal=false){
   byId('goal').value = targetScore();
   byId('message').textContent='';
+  settingsPage(focusGoal?'profile':'');
   byId('prefs').showModal();
   byId('prefs').scrollTop=0;
   if(focusGoal) byId('goal').select();
@@ -161,7 +163,7 @@ async function restoreData(event){
 function initLook(){
   byId('examMinimums').innerHTML = Object.entries(minimums).map(([key,n])=>
     `<div>${SUBJECTS[key].name} <b>${n}</b></div>`).join('');
-  if(!['light','dark','system'].includes(state.theme)) state.theme='dark';
+  if(!['light','dark','system','amoled'].includes(state.theme)) state.theme='dark';
   if(!Number.isInteger(state.accent)||!accents[state.accent]) state.accent=0;
   state.motion ??= !matchMedia('(prefers-reduced-motion: reduce)').matches;
   byId('gear').onclick=()=>openSettings();

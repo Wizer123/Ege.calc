@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     page.on("dialog",lambda d:d.accept())
     page.goto(url)
     ev=page.evaluate
-    assert '2.1' in page.title()
+    assert '2.2' in page.title()
     assert not any('paid.json' in r for r in requests)
     ev("""()=>{state.singleMocks=[{s:'inf',id:1,v:56,d:'01.12'}];state.fullMocks=[{id:2,scores:{inf:65},sum:65,d:'02.12'}];state.idPts=5;saveState()}""")
     page.reload()
@@ -47,6 +47,7 @@ with sync_playwright() as pw:
                         page.screenshot(path=os.path.join(os.environ["EGE_PREVIEW"],theme+".png"))
         print('OK',w)
     ev("()=>{switchScreen('Home');openSettings()}")
+    page.locator('[data-page="data"]').click()
     with page.expect_download() as download:
         page.locator('#backup').click()
     backup=download.value.path()
@@ -90,7 +91,7 @@ with sync_playwright() as pw:
         """))
         tg.goto(url+'?section=progress#tgWebAppData=mock')
         tg.wait_for_function("state.screen==='Mocks' && !!mini")
-        assert '2.1' in tg.locator('#prefs center').inner_text()
+        assert '2.2' in tg.locator('#prefs center').inner_text()
         assert tg.evaluate("()=>{state.subjectGoals={inf:94};return mini.restore(state)}")
         tg.reload()
         tg.wait_for_function("!!mini")

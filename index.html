@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 2.1 · Cloud Edition · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 2.2 · UI Edition · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -500,10 +500,11 @@
 #syncStatus {color:var(--muted);overflow-wrap:anywhere}
 #syncDelete {color:var(--bad)}
 </style>
+<link rel="stylesheet" href="./ui.css?v=22">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.1</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.2</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
   <div id="storageNotice" role="alert" class="card" hidden></div>
 <main class="screen" id="screenHome">
@@ -532,9 +533,10 @@
   <details id="homeAwards" class="card study"><summary>Достижения <span id="awardCount"></span></summary><div id="awards"></div></details>
 
 </main>
+<dialog id="moveBlock" aria-labelledby="moveTitle"><h3 id="moveTitle"></h3><p>На какое место поставить блок?</p><div id="positions"></div><button class="btn-sec" onclick="this.closest('dialog').close()">Отмена</button></dialog>
 <dialog id="homePrefs" aria-labelledby="homeTitle">
   <div class="heading"><button class="square" aria-label="Назад" onclick="this.closest('dialog').close()"><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button><h2 id="homeTitle">Главный экран</h2></div>
-  <p>Выбери, что показывать на главной. Цель и сумма баллов всегда видны.</p>
+  <p>Перетащи блок за ручку слева или нажми на неё, чтобы изменить порядок.</p>
   <div class="card">
     <label><svg class="glyph" aria-hidden="true"><use href="#i-calc"/></svg>Баллы по предметам<input role="switch" type="checkbox" checked data-block="overview"></label>
     <label><svg class="glyph" aria-hidden="true"><use href="#i-date"/></svg>Ближайший экзамен<input role="switch" type="checkbox" checked data-block="upcoming"></label>
@@ -547,9 +549,21 @@
   <small id="blockStatus" role="status">Настройки сохраняются на этом устройстве</small>
 </dialog>
 <dialog id="prefs">
-  <div class="heading"><button class="square" aria-label="Назад" onclick="byId('prefs').close()"><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button><h1>Настройки</h1></div>
-  <button class="card" id="editHome" onclick="byId('homePrefs').showModal()"><svg class="glyph" aria-hidden="true"><use href="#i-home"/></svg>Главный экран<svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
-  <section class="card" id="syncPanel">
+  <div class="heading"><button class="square" aria-label="Назад" onclick="backSettings()"><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button><h1 id="settingsTitle">Настройки</h1></div>
+<div id="settingsMenu" class="card">
+<button  data-page="profile"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg></span><span><b>Профиль</b><small>Предметы и цель на ЕГЭ</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
+<button  data-page="style"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-filter"/></svg></span><span><b>Оформление</b><small>Тема, цвет и плотность</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
+<button id="editHome" data-page="home"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-home"/></svg></span><span><b>Главный экран</b><small>Блоки и их порядок</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
+<button  data-page="cloud"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-restore"/></svg></span><span><b>Облако</b><small>Telegram и синхронизация</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
+<button  data-page="data"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-share"/></svg></span><span><b>Данные</b><small>Резервные копии и перенос</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
+<button  data-page="about"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>О приложении</b><small>Версия и обновления</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
+</div>
+  <div class="card" data-section="about" hidden>
+    <h3>2.2 · UI Edition</h3><p>Новый калькулятор, плавающая навигация, тема AMOLED и настройка порядка блоков.</p>
+    <h3>2.1 · Cloud Edition</h3><p>Синхронизация сайта и Telegram.</p>
+    <h3>2.0</h3><p>Динамика пробников и разбор заданий.</p>
+  </div>
+  <section class="card" id="syncPanel" data-section="cloud" hidden>
     <h3>Облако Ege.calc <small id="syncBadge"></small></h3>
     <div id="syncLogin">
       <p>После подключения баллы, пробники, цели, занятия, избранное и настройки будут храниться на сервере Ege.calc и обновляться на связанных устройствах.</p>
@@ -571,14 +585,25 @@
       </details>
     </div>
   </section>
-  <div class="card"><h3>Оформление</h3><div class="themes"><button data-theme="light"><span></span>Светлая</button><button data-theme="dark"><span></span>Тёмная</button><button data-theme="system"><span></span>Система</button></div>
-    <h3>Цвет акцента</h3><div id="colors"></div>
-  </div>
-  <div class="card"><h3>Подготовка</h3>
+  <div class="card" data-section="profile" hidden>
     <label><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg>Цель на ЕГЭ<input type="number" inputmode="numeric" id="goal" min="1" max="510"></label>
-    <label><svg class="glyph" aria-hidden="true"><use href="#i-play"/></svg>Анимации<input type="checkbox" id="motion" role="switch"></label>
+    <button id="chooseSubjects"><svg class="glyph" aria-hidden="true"><use href="#i-calc"/></svg>Выбрать предметы<svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
   </div>
-  <div class="card"><h3>Данные</h3>
+  <div class="card" data-section="style" hidden>
+    <h3>Тема</h3>
+    <div class="themes">
+      <button data-theme="light"><span></span>Светлая</button>
+      <button data-theme="dark"><span></span>Тёмная</button>
+      <button data-theme="amoled"><span></span>AMOLED</button>
+      <button data-theme="system"><span></span>Система</button>
+    </div>
+    <h3>Цвет акцента</h3><div id="colors"></div>
+    <h3>Плотность</h3>
+    <div id="density"><button data-density="normal">Обычная</button><button data-density="compact">Компактная</button></div>
+    <label><svg class="glyph" aria-hidden="true"><use href="#i-play"/></svg>Анимации<input type="checkbox" id="motion" role="switch"></label>
+    <label id="buzzRow"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg>Виброотклик<input type="checkbox" id="buzz" role="switch"></label>
+  </div>
+  <div class="card" data-section="data" hidden><h3>Данные</h3>
     <button id="backup"><svg class="glyph" aria-hidden="true"><use href="#i-share"/></svg>Экспорт данных</button>
     <button onclick="byId('restore').click()"><svg class="glyph" aria-hidden="true"><use href="#i-restore"/></svg>Восстановить</button>
     <button id="mergeButton">Объединить прогресс</button>
@@ -586,7 +611,7 @@
     <p class="muted">Для ручного переноса экспортируй данные и выбери «Объединить прогресс» на другом устройстве. Пробники, занятия и избранное добавятся без повторов.</p>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 2.1 · Cloud Edition</center>
+  <center class="muted">Ege.calc 2.2 · UI Edition</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -616,26 +641,17 @@
 
     <div class="card">
       <div class="subj-tabs" id="subjTabs"></div>
-      <div class="ring-box">
-        <svg viewBox="0 0 180 180">
-          <circle class="ring-bg" cx="90" cy="90" r="76" />
-          <circle class="ring-fg" id="ringFg" cx="90" cy="90" r="76" stroke-dasharray="477.52" stroke-dashoffset="477.52" />
-        </svg>
-        <div class="ring-center">
-          <div class="ring-val" id="ringVal">0</div>
-          <div class="ring-sub">из 100</div>
-        </div>
-      </div>
       <h3 id="ringName"></h3>
-      <div id="certificate" aria-live="polite" hidden></div>
-      <div class="slider-head">
-        <span>Первичные баллы</span>
-        <b id="pbLabel">0 из 50</b>
+      <div class="scorePair">
+        <div>Первичные<b id="pbLabel"></b></div>
+        <span aria-hidden="true">→</span>
+        <div>Тестовые<b><span id="ringVal"></span> <small>/ 100</small></b></div>
       </div>
+      <div id="certificate" aria-live="polite" hidden></div>
       <div class="slider-row">
-        <button class="step-btn" onclick="stepPrimary(-1)">−</button>
-        <input type="range" id="activeRange" min="0" max="50" value="0" oninput="onSliderInput(this.value)" />
-        <button class="step-btn" onclick="stepPrimary(1)">+</button>
+        <button class="step-btn" aria-label="Уменьшить первичный балл" onclick="stepPrimary(-1)">−</button>
+        <input type="range" id="activeRange" aria-label="Первичные баллы" min="0" max="50" value="0" oninput="onSliderInput(this.value)" />
+        <button class="step-btn" aria-label="Увеличить первичный балл" onclick="stepPrimary(1)">+</button>
       </div>
     </div>
     <details class="card task-card" id="subjectGoal">
@@ -1014,18 +1030,20 @@
     let citiesList = [];
     let lastShareBlob = null;
     const cityCache = {};
-    const CIRC = 2 * Math.PI * 76;
 
     function switchScreen(name, skipScroll = false) {
       if (!['Home', 'Calc', 'Unis', 'Mocks'].includes(name)) name = 'Calc';
       state.screen = name;
+      document.querySelector('.bottom-nav-inner').style.setProperty('--pos',['Home','Calc','Unis','Mocks'].indexOf(name));
       if (name === 'Home') { renderHome(); renderStudy(); }
       if (name === 'Calc') renderRingCard();
       if (name === 'Mocks') { renderTimers(); renderFullMocks(); renderSingleMocks(); }
       saveState();
       ['Home', 'Calc', 'Unis', 'Mocks'].forEach(n => {
         document.getElementById('screen' + n).classList.toggle('active', n === name);
-        document.getElementById('nav' + n).classList.toggle('active', n === name);
+        const button=byId('nav'+n);
+        button.classList.toggle('active', n === name);
+        button.setAttribute('aria-current',n===name?'page':'false');
       });
       if (name === 'Unis') { ensureCatalog(); if(!skipScroll) renderUnis(); }
       if (!skipScroll) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1355,8 +1373,10 @@
     function syncPrimaryFromTasks() {
       const scores = getTaskScores(activeSubj);
       const sum = scores.reduce((a, b) => a + b, 0);
+      const previous=getTotalUserScore();
       state.primary[activeSubj] = Math.min(SUBJECTS[activeSubj].max, sum);
       saveState();
+      scoreFeedback(previous);
       renderTopCard();
       renderRingCard();
       renderUnis(true);
@@ -1432,13 +1452,12 @@
           </div>`;
         } else {
           const on = val > 0;
-          const st = on ? `border-color:var(--purple); background:color-mix(in srgb,var(--purple) 15%,transparent);` : '';
           const lbl = customLbl ? customLbl.split(' ')[0] : `№${num}`;
-          const ptsTxt = maxP === 1 ? (on ? '✓ 1б' : '1б') : `${val}/${maxP}б`;
-          gridHtml += `<div class="task-pill ${on ? 'on' : ''}" style="${st}" onclick="tapTask(${i})">
+          const ptsTxt = maxP === 1 ? (on ? '✓' : '—') : `${val}/${maxP}`;
+          gridHtml += `<button class="task-pill ${on ? 'on' : ''} ${val===maxP?'full':''}" aria-label="Задание ${num}, ${val} из ${maxP}" onclick="tapTask(${i})">
             <span class="t-num">${lbl}</span>
             <span class="t-pts">${ptsTxt}</span>
-          </div>`;
+          </button>`;
         }
       });
 
@@ -1547,24 +1566,26 @@
         ringValue.animate([{opacity:.6,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],{duration:180});
       }
       ringValue.textContent = sec;
-      const fg = document.getElementById('ringFg');
+
       byId('ringName').textContent = activeSubj === 'math' ? 'Математика · профиль' : s.name;
       renderThreshold(activeSubj, sec);
-      fg.style.stroke = 'var(--purple)';
-      fg.style.strokeDashoffset = CIRC * (1 - sec / 100);
+
 
       const range = document.getElementById('activeRange');
       range.max = s.max;
       range.value = p;
+      range.style.setProperty('--amount',(p/s.max*100)+'%');
       range.style.accentColor = "var(--purple)";
-      document.getElementById('pbLabel').textContent = `${p} из ${s.max}`;
+      byId('pbLabel').innerHTML = `${p} <small>/ ${s.max}</small>`;
 
       renderTasksPanel();
     }
 
     function onSliderInput(val) {
+      const previous=getTotalUserScore();
       state.primary[activeSubj] = parseInt(val, 10) || 0;
       saveState();
+      scoreFeedback(previous);
       renderTopCard();
       renderRingCard();
       renderUnis(true);
@@ -1586,7 +1607,9 @@
       ).join('');
     }
     function setIdPts(val) {
+      const previous=getTotalUserScore();
       state.idPts = Math.min(10, Math.max(0, parseInt(val, 10) || 0));
+      scoreFeedback(previous);
       saveState();
       renderIds();
       renderTopCard();
@@ -1594,6 +1617,7 @@
     }
     function stepId(delta) { setIdPts(getIdPts() + delta); }
     function toggleId(id) {
+      const previous=getTotalUserScore();
       if (state.ids.includes(id)) state.ids = state.ids.filter(x => x !== id);
       else {
         if (id === 'gold') state.ids = state.ids.filter(x => x !== 'silver');
@@ -1603,6 +1627,7 @@
       let s = 0;
       state.ids.forEach(x => { const it = ID_ITEMS.find(i => i.id === x); if (it) s += it.pts; });
       state.idPts = Math.min(10, s);
+      scoreFeedback(previous);
       saveState();
       renderIds();
       renderTopCard();
@@ -2512,17 +2537,19 @@
     });
 
   </script>
-  <script src="./look.js?v=21blocks"></script>
+  <script src="./look.js?v=22"></script>
   <script src="./admission.js?v=191"></script>
-  <script src="./study.js?v=20"></script>
+  <script src="./study.js?v=22"></script>
   <script src="./smart.js?v=21ui"></script>
   <script src="./sync.js?v=21"></script>
+  <div id="feedback" role="status" hidden></div>
+  <script src="./ui.js?v=22"></script>
   <script>
     async function startApp(){
     if(miniLaunch){
       document.body.inert=true;
       try {
-        const mod=await import('./telegram.js?v=21');
+        const mod=await import('./telegram.js?v=22');
         mini=await mod.connect(await miniReady);
       } catch {
         document.querySelector('.brand').after('Telegram недоступен. Данные этой сессии не сохраняются.');

@@ -83,6 +83,7 @@ export async function connect(tg){
   document.querySelector('#prefs center').textContent=`Ege.calc ${version} · Telegram Edition`;
   const card=document.createElement('section');
   card.className='card';
+  card.dataset.section='cloud';card.hidden=true;
   card.innerHTML='<h3>Telegram</h3><p role="status" id="tgStatus">Проверка облака…</p>';
   byId('prefs').querySelector('.heading').after(card);
   const status=byId('tgStatus');
@@ -108,7 +109,9 @@ export async function connect(tg){
     });
     tg.BackButton.onClick(()=>{
       const modal=document.querySelector('dialog[open]');
-      if(modal)modal.close();else switchScreen('Home');
+      if(modal===byId('prefs'))backSettings();
+      else if(modal)modal.close();
+      else switchScreen('Home');
     });
     const back=()=>state.screen==='Home'&&!document.querySelector('dialog[open]')?tg.BackButton.hide():tg.BackButton.show();
     new MutationObserver(back).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','class']});
