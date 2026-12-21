@@ -110,7 +110,7 @@ function bonusField(r){
 function examLine(r){
   if(!r.s?.length || r.l&&!r.source)return 'Уточни экзамены в вузе';
   const slots=r.s.map((s,i)=>formatSubjTags([s])+(r.min?' ≥ '+r.min[i]:''));
-  return 'ЕГЭ · '+slots.join(' + ')+(r.dvi?.length?' · ДВИ · '+r.dvi.map((x,i)=>x+(r.dviMin?' ≥ '+r.dviMin[i]:'')).join(', '):'');
+  return (r.l?'ЕГЭ 2026 · ':'ЕГЭ · ')+slots.join(' + ')+(r.dvi?.length?' · ДВИ · '+r.dvi.map((x,i)=>x+(r.dviMin?' ≥ '+r.dviMin[i]:'')).join(', '):'');
 }
 // A null score is never eligible for a threshold, ranking or strategy tier.
 function evaluateOffer(r,scores,cache,results){
@@ -216,10 +216,24 @@ function delta(score,cut){
   const tier=d>=0?['ok',d===0?'Совпадает':'Выше']:['low','Ниже'];
   return `<small class="gap ${tier[0]}">${tier[1]}${d?' на '+Math.abs(d):''}</small>`;
 }
+function admissionLink(r){
+  if(!r.l)return '';
+  const rules={
+    [hseSlug]:'https://ba.hse.ru/docs',
+    mgu:'https://cpk.msu.ru/files/2026/rules.pdf',
+    kfu:'https://admissions.kpfu.ru/bakalavriat-specialitet/informaciya-o-priyome/pravila-priyoma/',
+    itmo:'https://abit.itmo.ru/page/66'
+  };
+  const url=Object.hasOwn(rules,r.l)?rules[r.l]:null;
+  const href=url||r.source||catalogRoot+r.l;
+  if(!/^https:\/\//.test(href))return '';
+  const label=url?(r.l==='mgu'?'Правила приёма · 2026':'Правила приёма вуза'):r.source?'Источник требований':'Карточка в каталоге';
+  return `<a class="uni-source ruleLink" href="${safe(href)}" target="_blank" rel="noopener">${label} ↗</a>`;
+}
 function summary(r,score){
   return `<div class="fund-grid">${[['Бюджет',r.b,r.places],['Платное',r.c,r.paidSeats]].map(([label,cut,seats])=>
-    `<div><small>${label}${r.l?' · 2026':''}</small><b>${cut||'—'}</b><small>Мест · ${seats??'—'}</small>${delta(score,cut)}</div>`).join('')}</div>
-    <div class="fee-line">${r.l?formats[r.format]:'Свой вуз'} · ${tuitionLabel(r)}${r.tuition?' / год':''}</div>`;
+    `<div><small>${label}${r.l?' · 2026':''}</small><b>${cut||'—'}</b><small>Мест${r.l?' в 2026':''} · ${seats??'—'}</small>${delta(score,cut)}</div>`).join('')}</div>
+    <div class="fee-line">${r.l?formats[r.format]:'Свой вуз'} · ${tuitionLabel(r)}${r.tuition?(r.l?' / год · 2026/27':' / год'):''}</div>`;
 }
 function facts(r){
   if(r.official) return '<p>Приём 2026 · минимум 60 за каждый экзамен. Проходные баллы и стоимость не указаны.</p>';

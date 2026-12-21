@@ -123,6 +123,7 @@ function mergedProgress(local,remote){
   out.subjectGoals={...remote.subjectGoals,...local.subjectGoals};
   out.target=local.target??remote.target;
   out.favs=[...new Set([...local.favs,...remote.favs])];
+  if(local.applicationStages||remote.applicationStages)out.applicationStages={...remote.applicationStages,...local.applicationStages};
   out.favPriorities={...remote.favPriorities,...local.favPriorities};
   if(local.uniBonuses||remote.uniBonuses)out.uniBonuses={...remote.uniBonuses,...local.uniBonuses};
   out.customUnis=[...local.customUnis];

@@ -138,6 +138,7 @@ function validBackup(data){
       (m.points===undefined || Array.isArray(m.points) && m.points.length===SUBJECTS[m.s].tasks.length &&
         m.points.every((v,i)=>int(v,SUBJECTS[m.s].tasks[i]))))
     && (st.subjectGoals===undefined || scores(st.subjectGoals)&&Object.values(st.subjectGoals).every(n=>n>0))
+    && (st.applicationStages===undefined || dict(st.applicationStages)&&Object.values(st.applicationStages).every(n=>int(n,2)))
     && (st.uniBonuses===undefined || dict(st.uniBonuses)&&Object.values(st.uniBonuses).every(n=>int(n,10)))
     && (st.comparisonKeys===undefined || list(st.comparisonKeys,string)&&st.comparisonKeys.length<=5)
     && (st.studyDone===undefined || dict(st.studyDone)&&Object.entries(st.studyDone).every(([k,v])=>

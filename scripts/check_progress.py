@@ -53,6 +53,7 @@ with sync_playwright() as pw:
     tap('#tabMockFull')
     tap('#teamInsights button')
     assert 'несопоставимы' in page.inner_text('#compareResult')
+    assert ev('!compareResult.querySelector(".scoreShift") && compareResult.querySelectorAll(".diffLine").length===3 && !mockList.querySelector(".mock-delta-dn")')
     tap('#compareDialog button')
     tap('#tabCalendar')
     assert ev('activity.querySelectorAll("[data-heat]").length===91')

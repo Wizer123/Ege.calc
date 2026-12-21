@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ege-calc-v241';
-const ASSETS = ['./progress.js?v=23stats','./progress.css?v=23stats','./planner.js?v=23','./ui.js?v=23','./ui.css?v=22n','./sync.js?v=23','./smart.js?v=24','./smart.css?v=24home','./study.css?v=19', './study.js?v=23stats', './data/admission-2026.js?v=24', './admission.js?v=241', './', './index.html', './manifest.json', './icon.svg', './look.css?v=24', './look.js?v=24', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'ege-calc-v25';
+const ASSETS = ['./progress.js?v=25','./progress.css?v=23stats','./planner.js?v=23','./ui.js?v=23','./ui.css?v=22n','./sync.js?v=23','./smart.js?v=25','./smart.css?v=24home','./study.css?v=19', './study.js?v=23stats', './data/admission-2026.js?v=24', './admission.js?v=25', './', './index.html', './manifest.json', './icon.svg', './look.css?v=25', './look.js?v=25', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();

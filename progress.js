@@ -59,6 +59,7 @@ function mockSaved(entry){
 function signed(n){return n>0?'+'+n:String(n)}
 function scoreOf(m){return m.sum??m.v}
 function signature(m){return Object.keys(m.scores||{}).sort().join(',')}
+function sameSubjects(a,b){return !!signature(a) && signature(a)===signature(b)}
 function renderInsights(rows,key){
   const box=byId(key?'personalInsights':'teamInsights');
   const comparable=key || new Set(rows.map(signature)).size<=1;
@@ -85,13 +86,13 @@ function openComparison(rows,key){
       <strong class="${w>v?'up23':w<v?'down23':''}">${v==null||w==null?'—':signed(w-v)}</strong></div>`;
     let details='';
     if(!key){
-      if(signature(x)!==signature(y))details='<p>Состав предметов отличается. Суммы напрямую несопоставимы.</p>';
+      if(!sameSubjects(x,y))details='<p>Состав предметов отличается. Суммы напрямую несопоставимы.</p>';
       details+=[...new Set([...Object.keys(x.scores),...Object.keys(y.scores)])].map(k=>line(SUBJECTS[k].name,x.scores[k],y.scores[k])).join('');
     }else if(x.points && y.points){
       details='<h3>Изменения по заданиям</h3><small>Первичные баллы</small>';
       details+=x.points.map((v,i)=>v===y.points[i]?'':line('№ '+(i+1),v,y.points[i])).join('') || '<p>По всем заданиям одинаковые баллы.</p>';
     }else details='<p>Для сравнения по номерам нужны две работы с разбивкой по заданиям.</p>';
-    result.innerHTML=`<div class="scoreShift">${scoreOf(x)} → ${scoreOf(y)} <b class="${delta<0?'down23':'up23'}">${signed(delta)}</b></div>${details}`;
+    result.innerHTML=!key&&!sameSubjects(x,y)?details:`<div class="scoreShift">${scoreOf(x)} → ${scoreOf(y)} <b class="${delta<0?'down23':'up23'}">${signed(delta)}</b></div>${details}`;
   };
   pick.onchange();
   byId('compareDialog').showModal();
