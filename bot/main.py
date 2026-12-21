@@ -22,7 +22,7 @@ COMMANDS = {
     "start": "Открыть главное меню",
     "calc": "Сложить баллы ЕГЭ · /calc 67 67 69",
     "universities": "Подобрать вуз на бюджет или платное",
-    "favorites": "Посмотреть избранные направления",
+    "favorites": "Список поступления и статусы заявлений",
     "progress": "Записать пробник и посмотреть график",
     "profile": "Посмотреть баллы и цель",
     "exam": "Напомнить об экзамене за неделю и за день",
@@ -142,7 +142,7 @@ def respond(db, msg, now):
         deleted=db.execute("DELETE FROM reminders WHERE chat=? AND id=?",(chat,int(arg))).rowcount
         return {"text":"Напоминание удалено." if deleted else "Такого напоминания нет."}
     if cmd in SECTIONS:
-        note={"settings":HELP,"calc":"Быстрая сумма в чате — /calc 72 86 64"}.get(cmd,"Открой нужный раздел в Ege.calc.")
+        note={"favorites":"Список поступления · выбери статус в избранном. Отметка «Подал документы» сохраняется для тебя и не отправляет заявление в вуз.","settings":HELP,"calc":"Быстрая сумма в чате — /calc 72 86 64"}.get(cmd,"Открой нужный раздел в Ege.calc.")
         return {"text":note,"reply_markup":{"inline_keyboard":[[button(cmd)]]}}
     name=" ".join(msg.get("from",{}).get("first_name","").split())[:48]
     greeting="Привет"+(", "+escape(name) if name else "")+"! 👋"

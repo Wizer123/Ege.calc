@@ -1,4 +1,4 @@
-# Ege.calc 2.4.1 · Quality Update
+# Ege.calc 2.5 · Поступление
 
 ## Подключение
 

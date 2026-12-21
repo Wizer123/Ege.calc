@@ -33,7 +33,8 @@ class Bot(unittest.TestCase):
         self.assertIn("Напомню",respond(self.db,msg,1800000000)["text"])
         self.assertEqual(self.reply("/reminders")["text"].count("Русский язык"),2)
         self.assertIn("Для экзамена",self.reply("/exam 01.01.0001 Тест")["text"])
-        self.assertIn("2.4.1",self.reply("/help")["text"])
+        self.assertIn("2.5",self.reply("/help")["text"])
+        self.assertIn("Список поступления",self.reply("/favorites")["text"])
 
     def test_sections(self):
         for section in SECTIONS:
