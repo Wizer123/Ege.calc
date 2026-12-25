@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     page.on("dialog",lambda d:d.accept())
     page.goto(url)
     ev=page.evaluate
-    assert '2.5' in page.title()
+    assert '2.6' in page.title()
     assert not any('paid.json' in r for r in requests)
     ev("""()=>{state.singleMocks=[{s:'inf',id:1,v:56,d:'01.12'}];state.fullMocks=[{id:2,scores:{inf:65},sum:65,d:'02.12'}];state.idPts=5;saveState()}""")
     page.reload()
@@ -77,12 +77,15 @@ with sync_playwright() as pw:
     assert page.locator('#storageNotice').is_visible()
     assert ev("!validBackup({app:'ege.calc',version:1,state:{...state,studyDone:{bad:5}}})")
     if url.startswith('http://localhost'):
-        tg=browser.new_page(service_workers='block')
+        tg=browser.new_page(service_workers='block',viewport={'width':360,'height':800},is_mobile=True,has_touch=True)
         tg.on('pageerror',lambda e:errors.append(str(e)))
         tg.route('https://telegram.org/js/**',lambda route:route.fulfill(content_type='application/javascript',body="""
             const store=localStorage;
             window.Telegram={WebApp:{initData:'mock',ready(){},expand(){},
-              isVersionAtLeast:v=>v==='6.9',CloudStorage:{
+              isVersionAtLeast:v=>['6.1','6.9'].includes(v),
+              HapticFeedback:{selectionChanged(){}},
+              BackButton:{onClick(fn){window.miniBack=fn},hide(){},show(){}},
+              CloudStorage:{
                 getItem(k,cb){cb(null,store.getItem(k))},
                 setItem(k,v,cb){store.setItem(k,v);cb(null,true)},
                 getItems(keys,cb){cb(null,Object.fromEntries(keys.map(k=>[k,store.getItem(k)])))},
@@ -91,10 +94,19 @@ with sync_playwright() as pw:
         """))
         tg.goto(url+'?section=progress#tgWebAppData=mock')
         tg.wait_for_function("state.screen==='Mocks' && !!mini")
-        assert '2.5' in tg.locator('#prefs center').inner_text()
+        assert '2.6' in tg.locator('#prefs center').inner_text()
         assert tg.evaluate("()=>{state.subjectGoals={inf:94};return mini.restore(state)}")
         tg.reload()
         tg.wait_for_function("!!mini")
         assert tg.evaluate("state.subjectGoals.inf===94")
         assert not errors,errors
-        print('Telegram mock round trip OK')
+        tg.tap('#navUnis')
+        tg.wait_for_function('cityCache.kazan && supplement.kazan')
+        original=tg.evaluate("JSON.stringify(state.primary)")
+        tg.tap('#openSim')
+        tg.locator('#simTotal').fill('240')
+        tg.wait_for_function("simValue.value==='240' && !!simResults.children.length")
+        tg.evaluate("miniBack()")
+        assert tg.evaluate("!simulator.open && state.screen==='Unis' && JSON.stringify(state.primary)") == original
+        assert not errors,errors
+        print('Telegram mock round trip and simulator back button OK')
