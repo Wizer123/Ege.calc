@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 2.6 · Симулятор поступления · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 2.7 · От пробника до вуза · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -501,12 +501,12 @@
 #syncDelete {color:var(--bad)}
 </style>
 <link rel="stylesheet" href="./ui.css?v=22n">
-<link rel="stylesheet" href="./progress.css?v=23stats">
-<link rel="stylesheet" href="./simulator.css?v=26">
+<link rel="stylesheet" href="./progress.css?v=27">
+<link rel="stylesheet" href="./simulator.css?v=27">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.6</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.7</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
   <div id="storageNotice" role="alert" class="card" hidden></div>
 <main class="screen" id="screenHome">
@@ -561,6 +561,7 @@
 <button  data-page="about"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>О приложении</b><small>Версия и обновления</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 </div>
   <div class="card" data-section="about" hidden>
+    <h3>2.7 · От пробника до вуза</h3><p>Проверь вузы по сохранённому пробнику. Найди направления, до которых не хватает нескольких баллов, и попробуй изменить один предмет.</p>
     <h3>2.6 · Симулятор поступления</h3><p>Меняй сумму ЕГЭ или баллы по предметам в разделе «Вузы». Сравнивай направления и избранное с проходными 2026 года. Баллы в калькуляторе остаются прежними.</p>
     <h3>2.5 · Поступление</h3><p>Статусы в избранном, источники данных и сравнение пробников по одинаковым предметам.</p>
     <h3>2.4.1 · Quality Update</h3><p>Исправлены сравнение вузов, работа без сети и напоминания Telegram.</p>
@@ -624,7 +625,7 @@
     <p class="muted">Для ручного переноса экспортируй данные и выбери «Объединить прогресс» на другом устройстве. Пробники, занятия и избранное добавятся без повторов.</p>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 2.6 · Симулятор поступления</center>
+  <center class="muted">Ege.calc 2.7 · От пробника до вуза</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -897,6 +898,11 @@
   <dialog class="sheet23" id="compareDialog" aria-labelledby="compareTitle">
     <div class="heading"><h2 id="compareTitle">Сравнение</h2><button class="square" aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div>
     <div id="comparePick"></div><div id="compareResult" aria-live="polite"></div>
+    <button id="simCompare" hidden>
+      <svg class="glyph" aria-hidden="true"><use href="#i-uni"/></svg>
+      Сравнить подбор вузов
+      <svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg>
+    </button>
   </dialog>
   <div class="screen" id="screenMocks"><div class="heading"><h1>Пробники</h1><button class="square" aria-label="Поделиться результатами" onclick="openShareModal()"><svg class="glyph" aria-hidden="true"><use href="#i-share"/></svg></button><button class="square" aria-label="Добавить пробник" onclick="openMock()"><svg class="glyph" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
     <div id="mockTracker" class="card" style="overflow: visible;">
@@ -915,10 +921,12 @@
         <button data-range="7">7 дней</button><button data-range="30">30 дней</button><button data-range="0" aria-pressed="true">Всё время</button>
       </div>
       <div id="mockModeFull" style="display:none">
+        <select id="mockSet" aria-label="Набор предметов в пробниках" hidden></select>
 <div class="card result"><div id="mockChartLatest"></div>
         <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="mockChart" viewBox="0 0 320 140"></svg>
         <div id="mockChartGoal"></div><div id="teamInsights"></div></div><h2>История</h2><div class="card">
         <div id="mockList" style="margin-top:8px;"></div></div><details id="entryFull" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="mock-inputs-grid" id="mockInputsGrid"></div>
+        <div id="mockScoreError" role="alert" class="muted"></div>
         <button class="btn" style="width:100%;" onclick="addFullMock()">Сохранить пробник (<span id="mockPreviewSum">0</span> б.)</button>
 </div></details>
       </div>
@@ -929,7 +937,7 @@
         <div id="singleMockChartGoal"></div><div id="personalInsights"></div></div>
         <details class="card study" id="analysisPanel"><summary>Все задания и ошибки</summary><div id="analysisBody"></div></details><h2>История</h2><div class="card">
         <div id="singleMockList" style="margin-top:8px;"></div></div><details id="entrySingle" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="row-flex">
-          <input type="number" id="singleMockScore" required aria-label="Тестовые баллы" min="0" max="100" placeholder="Балл (0–100)" oninput="clampInput100(this)" />
+          <input type="number" id="singleMockScore" required aria-label="Тестовые баллы" min="0" max="100" placeholder="Балл (0–100)" inputmode="numeric" />
           <button class="btn" style="flex:0 0 auto; min-width:auto; padding:9px 16px;" onclick="addSingleMock()">Сохранить</button>
         </div>
 </div></details>
@@ -1048,6 +1056,10 @@
         .join('');
     }
 
+    function uniTokens(value) {
+      return value.trim().toLowerCase().replace(/ё/g,'е').split(/\s+/)
+        .filter(Boolean).map(t=>[t, ruToLat(t.replace(/[^а-яa-z0-9]/g,''))]);
+    }
     const searchIndex = new WeakMap();
     function matchesUniQuery(item, tokens) {
       let entry = searchIndex.get(item);
@@ -1167,12 +1179,6 @@
       return s;
     }
     function escAttr(str) { return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
-    function clampInput100(el) {
-      if (el.value !== '') {
-        let v = parseInt(el.value, 10);
-        el.value = isNaN(v) || v < 0 ? 0 : (v > 100 ? 100 : v);
-      }
-    }
     function toggleCard(el) { el.parentElement.classList.toggle('collapsed'); }
     function togglePicker() {
       const w = document.getElementById('pickerWrap');
@@ -1338,7 +1344,7 @@
 
           // Мини-график справа
           const gx = 590, gy = y + 44, gw = 380, gh = 122;
-          const maxV = Math.max(maxTotal, ...mocks.map(m => m.sum), 300);
+          const maxV = Object.keys(firstM.scores).length*100;
           ctx.strokeStyle = accent;
           ctx.lineWidth = 6;
           ctx.lineCap = 'round';
@@ -1389,7 +1395,7 @@
       if (state.fullMocks.length >= 2) {
         const firstM = state.fullMocks[0], lastM = state.fullMocks[state.fullMocks.length - 1];
         const diff = lastM.sum - firstM.sum;
-        if(!sameSubjects(firstM,lastM))lines.push('', 'Пробники · разные наборы предметов, суммы не сравниваются.');
+        if(!state.fullMocks.every(m=>sameSubjects(m,firstM)))lines.push('', 'Пробники · разные наборы предметов, суммы не сравниваются.');
         else lines.push('', `📈 Пробники (${state.fullMocks.length} шт.): ${firstM.sum} → ${lastM.sum} б. (${diff >= 0 ? '+' : ''}${diff})`);
       } else if (state.fullMocks.length === 1) {
         lines.push('', `📈 Последний пробник: ${state.fullMocks[0].sum} б.`);
@@ -1872,16 +1878,44 @@
     cityInp.addEventListener('focus', () => renderCityDropdown(cityInp.value));
     cityInp.addEventListener('input', e => renderCityDropdown(e.target.value));
 
-    async function fetchOneCity(cityId) {
-      if (cityCache[cityId]) return cityCache[cityId];
-      const cObj = citiesList.find(x => x.id === cityId);
-      const cName = cObj ? cleanTitle(cObj.name) : cityId;
-      const res = await fetch(`./data/${cityId}.json`, { cache: 'no-store' });
-      if (!res.ok) throw new Error();
-      const arr = await res.json();
-      arr.forEach(it => { it._cid = cityId; it._cname = cName; });
-      cityCache[cityId] = arr;
-      return arr;
+    const pendingCities = new Map();
+    let cachedBundle;
+    async function readCityBundle(response) {
+      if (!response?.ok) throw new Error('Bundle unavailable');
+      const bytes = new Uint8Array(await response.arrayBuffer());
+      const body = new Blob([bytes]).stream();
+      return new Response(bytes[0] === 31
+        ? body.pipeThrough(new DecompressionStream('gzip')) : body).json();
+    }
+
+    function fetchOneCity(cityId) {
+      if (cityCache[cityId]) return Promise.resolve(cityCache[cityId]);
+      if (!pendingCities.has(cityId)) {
+        pendingCities.set(cityId,requestCity(cityId).finally(()=>pendingCities.delete(cityId)));
+      }
+      return pendingCities.get(cityId);
+    }
+
+    async function requestCity(cityId) {
+      const city = citiesList.find(x=>x.id===cityId);
+      let rows;
+      try {
+        const response = await fetch(`./data/${cityId}.json`,{cache:'no-store'});
+        if (!response.ok) throw new Error('City unavailable');
+        rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error('Invalid city data');
+      } catch (error) {
+        // A previous nationwide search stores the archive, not individual
+        // files. Never download the entire country as a fallback for one city.
+        if (!city || !('caches' in window)) throw error;
+        cachedBundle ??= caches.match('./data/russia.json.gz').then(readCityBundle)
+          .catch(reason=>{cachedBundle=null;throw reason});
+        rows = (await cachedBundle)[cityId];
+        if (!Array.isArray(rows) || rows.length!==city.count) throw error;
+      }
+      const name = city ? cleanTitle(city.name) : cityId;
+      for (const row of rows) {row._cid=cityId;row._cname=name}
+      return cityCache[cityId] = rows;
     }
 
     async function loadSelectedCities() {
@@ -1893,10 +1927,18 @@
       renderUnis(true);
     }
 
-    async function loadAllRussiaData() {
-      if (allRussiaLoading) return;
+    let nationwideRequest;
+    function loadAllRussiaData() {
+      return nationwideRequest ??= loadNationwideCatalog().finally(()=>{
+        nationwideRequest = null;
+        allRussiaLoading = false;
+        byId('openSim').disabled = false;
+        renderUnis(true);
+      });
+    }
+    async function loadNationwideCatalog() {
       let missing = citiesList.filter(c => !cityCache[c.id]);
-      if (!missing.length) { renderUnis(true); return; }
+      if (!missing.length) return;
 
       allRussiaLoading = true;
       byId('openSim').disabled = true;
@@ -1911,11 +1953,8 @@
       if (missing.length > 15 && 'DecompressionStream' in window) {
         try {
           const response = await fetch('./data/russia.json.gz', { cache: 'no-store' });
-          if (!response.ok) throw new Error('Bundle unavailable');
-          const bytes = new Uint8Array(await response.arrayBuffer());
-          const body = new Blob([bytes]).stream();
-          const json = await new Response(bytes[0] === 31
-            ? body.pipeThrough(new DecompressionStream('gzip')) : body).json();
+          const json = await readCityBundle(response);
+          cachedBundle = null;
           for (const city of missing) {
             const rows = json[city.id];
             if (!Array.isArray(rows) || rows.length !== city.count) continue;
@@ -1930,7 +1969,7 @@
       for (let i = 0; i < missing.length; i += BATCH) {
         if (!allRussia) break;
         const chunk = missing.slice(i, i + BATCH);
-        await Promise.all(chunk.map(c => fetchOneCity(c.id).catch(() => {})));
+        await Promise.allSettled(chunk.map(c=>fetchOneCity(c.id)));
         done += chunk.length;
         if (allRussia) {
           infoEl.textContent = `Загрузка базы РФ: ${done} / ${total}...`;
@@ -1938,18 +1977,19 @@
         }
       }
 
-      allRussiaLoading = false;
-      byId('openSim').disabled = false;
-      renderUnis(true);
     }
 
     // Each exam may fill only one slot, even when alternatives overlap.
-    function bestExamSum(requirements, scores, minimums) {
+    function bestExamSum(requirements, scores, minimums, chosenKeys) {
       const used = new Set();
       let best = null;
       function visit(index, sum) {
         if (index === requirements.length) {
-          best = best === null ? sum : Math.max(best, sum);
+          if (best===null || sum>best) {
+            best = sum;
+            // Set preserves the order in which the slots were filled.
+            if (chosenKeys) chosenKeys.splice(0,chosenKeys.length,...used);
+          }
           return;
         }
         const slot = requirements[index];
@@ -2139,8 +2179,7 @@
       const multiCity = allRussia || state.cities.length > 1;
       const activeIds = allRussia ? citiesList.map(c => c.id) : state.cities;
       const all = programsForCities(activeIds);
-      const tokens = byId('uniSearch').value.trim().toLowerCase().replace(/ё/g,'е').split(/\s+/)
-        .filter(Boolean).map(t=>[t, ruToLat(t.replace(/[^а-яa-z0-9]/g,''))]);
+      const tokens = uniTokens(byId('uniSearch').value);
       const [seats,price,pass] = ['minSeats','maxPrice','maxPass'].map(id=>Math.max(0,Number(byId(id).value)));
       const mode = byId('extraMode').value, order = byId('offerSort').value;
       const accept=admissionFilter();
@@ -2349,7 +2388,7 @@
     }
 
     function drawChart(svgEl, items, maxVal, target) {
-      const stats = mockStats(items, target);
+      const stats = mockStats(items, target ?? maxVal);
       const summary = byId(svgEl.id+'Latest');
       const goal = byId(svgEl.id+'Goal');
       svgEl.toggleAttribute('hidden', !stats);
@@ -2367,7 +2406,9 @@
         <div>Средний<strong>${mean.toLocaleString('ru-RU',{maximumFractionDigits:1})}</strong></div>
         <div>Лучший<strong>${best}</strong></div></div>
         <div class="mock-change muted">${change}</div>`;
-      goal.innerHTML = `<div class="mock-status"><b>Цель · ${target}</b><span>${percent}%</span></div>
+      if (target===null) {
+        goal.innerHTML = '<small class="muted">Цель профиля относится к другому набору ЕГЭ.</small>';
+      } else goal.innerHTML = `<div class="mock-status"><b>Цель · ${target}</b><span>${percent}%</span></div>
         <div class="mock-progress"><div style="width:${percent}%"></div></div>
         <small class="muted">${gap ? 'Осталось набрать баллов: '+gap : '✓ Цель достигнута'}</small>`;
       drawSeries(svgEl,items,maxVal,target);
@@ -2384,7 +2425,7 @@
                 <text x="${padL - 5}" y="${y + 3}" text-anchor="end" fill="#8e8aa8" font-size="9">${val}</text>`;
       }).join('');
       const goalY = padT + h - target / maxVal * h;
-      html += `<line class="target" x1="${padL}" x2="${padL+w}" y1="${goalY}" y2="${goalY}" stroke-dasharray="6 4" stroke-width="1.6"/>`;
+      if (target!==null) html += `<line class="target" x1="${padL}" x2="${padL+w}" y1="${goalY}" y2="${goalY}" stroke-dasharray="6 4" stroke-width="1.6"/>`;
       if (items.length) {
         const coords = items.map((m, i) => ({ x: padL + (items.length === 1 ? 0.5 : i / (items.length - 1)) * w, y: padT + h - (m.val / maxVal) * h, val: m.val, d: m.d }));
         const uid = svgEl.id+'Fill';
@@ -2404,28 +2445,43 @@
       const grid = document.getElementById('mockInputsGrid');
       grid.style.gridTemplateColumns = `repeat(${Math.min(3, state.selected.length)}, minmax(0, 1fr))`;
       grid.innerHTML = state.selected.map(k =>
-        `<div class="mock-inp-card"><label style="color:var(--purple)">${SUBJECTS[k].short}</label>
-         <input type="number" class="mock-subj-inp" data-subj="${k}" min="0" max="100" value="${getSec(k)}" oninput="clampInput100(this); updateMockPreview();" /></div>`
+        `<div class="mock-inp-card"><label for="mockScore-${k}" style="color:var(--purple)">${SUBJECTS[k].short}</label>
+         <input id="mockScore-${k}" type="number" required inputmode="numeric" class="mock-subj-inp" data-subj="${k}" min="0" max="100" value="${getSec(k)}" oninput="updateMockPreview()" /></div>`
       ).join('');
       updateMockPreview();
     }
     function updateMockPreview() {
-      let sum = 0;
-      document.querySelectorAll('.mock-subj-inp').forEach(inp => sum += Math.min(100, Math.max(0, parseInt(inp.value, 10) || 0)));
-      document.getElementById('mockPreviewSum').textContent = sum;
+      const fields = [...document.querySelectorAll('.mock-subj-inp')];
+      const invalid = fields.find(input => !input.validity.valid);
+      const sum = fields.reduce((n,input) => n+input.valueAsNumber,0);
+      byId('mockPreviewSum').textContent = invalid ? '—' : sum;
+      byId('mockScoreError').textContent = '';
+      return {fields,invalid,sum};
     }
     function addFullMock() {
-      const scores = {}; let sum = 0;
-      document.querySelectorAll('.mock-subj-inp').forEach(inp => {
-        const v = Math.min(100, Math.max(0, parseInt(inp.value, 10) || 0));
-        scores[inp.dataset.subj] = v; sum += v;
-      });
+      const {fields,invalid,sum} = updateMockPreview();
+      if (invalid) {
+        const subject = SUBJECTS[invalid.dataset.subj].name;
+        byId('mockScoreError').textContent = subject+' · Укажи целый балл от 0 до 100.';
+        invalid.focus();
+        return;
+      }
+      const scores = Object.fromEntries(fields.map(input=>[input.dataset.subj,input.valueAsNumber]));
       state.fullMocks.push({ id: Date.now(), d: new Date().toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }), scores, sum });
+      // Keep a newly saved attempt visible even if history showed another set.
+      const filter = byId('mockSet');
+      if (filter.value && filter.value!==signature({scores})) filter.value='';
       saveState(); renderFullMocks(); renderSingleMocks(); mockSaved('entryFull');
     }
     function delFullMock(id) { if(!confirm('Удалить этот пробник по всем предметам?'))return; state.fullMocks = state.fullMocks.filter(m => m.id !== id); saveState(); renderFullMocks(); renderSingleMocks(); renderRewards(); }
+    function canSimulateMock(mock) {
+      const entries = Object.entries(mock.scores||{});
+      return Number.isSafeInteger(mock.id) && entries.length>0 &&
+        entries.every(([k,v])=>Object.hasOwn(SUBJECTS,k) && Number.isInteger(v) && v>=0 && v<=100) &&
+        entries.reduce((n,[,v])=>n+v,0)===mock.sum;
+    }
     function renderFullMocks() {
-      const list = inPeriod(state.fullMocks);
+      const list = filterMockSets(inPeriod(state.fullMocks));
       renderInsights(list,null);
       const mixed=list.length>1 && !list.every(m=>sameSubjects(m,list[0]));
       if(mixed){
@@ -2433,13 +2489,18 @@
         byId('mockChart').replaceChildren();
         byId('mockChartLatest').textContent='Последний пробник · '+list.at(-1).sum+' б.';
         byId('mockChartGoal').replaceChildren();
-      }else drawChart(document.getElementById('mockChart'), list.map(m => ({ val: m.sum, d: m.d })), Math.max(state.selected.length * 100, ...list.map(m => m.sum), 300), targetScore());
+      }else {
+        const subjectCount = list.length ? Object.keys(list[0].scores).length : state.selected.length;
+        const matches = !list.length || signature(list[0]) === state.selected.slice().sort().join(',');
+        drawChart(byId('mockChart'),list.map(m=>({val:m.sum,d:m.d})),subjectCount*100,matches?targetScore():null);
+      }
       document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 && sameSubjects(m,list[i-1]) ? m.sum - list[i - 1].sum : 0;
         const dHtml = diff > 0 ? `<span class="mock-delta-up">+${diff}</span>` : (diff < 0 ? `<span class="mock-delta-dn">${diff}</span>` : '');
         const parts = Object.entries(m.scores || {}).map(([k, v]) => `${SUBJECTS[k]?.short || k}: ${v}`).join(' • ');
-        return `<div class="mock-item"><div><div><b>${m.sum} б.</b>${dHtml} <span class="muted">(${m.d})</span></div><div class="mock-breakdown">${parts}</div></div><button aria-label="Удалить пробник" class="del-x" onclick="delFullMock(${m.id})">✕</button></div>`;
+        const action=canSimulateMock(m) ? `<button class="mockToSim" data-sim-mock="${m.id}" aria-haspopup="dialog">${glyph('uni')} Проверить вузы ${glyph('next')}</button>` : '';
+        return `<div class="mock-item"><div><div><b>${m.sum} б.</b>${dHtml} <span class="muted">(${safe(m.d)})</span></div><div class="mock-breakdown">${safe(parts)}</div>${action}</div><button aria-label="Удалить пробник" class="del-x" onclick="delFullMock(${m.id})">✕</button></div>`;
       }).join('') || '<div class="muted">Пока нет записей</div>';
     }
 
@@ -2688,7 +2749,7 @@
   <script src="./sync.js?v=23"></script>
   <div id="feedback" role="status" hidden></div>
   <script src="./ui.js?v=23"></script>
-  <script src="./progress.js?v=25"></script>
+  <script src="./progress.js?v=27"></script>
   <script src="./planner.js?v=23"></script>
   <dialog id="simulator" aria-labelledby="simTitle">
     <div class="simHeader">
@@ -2697,13 +2758,18 @@
       <button id="simReset" aria-label="Сбросить сценарий">Сбросить</button>
     </div>
     <p id="simLoading" role="status"></p>
+    <button id="simRetry" hidden>Повторить загрузку</button>
     <div id="simBody" hidden>
       <div id="simScope"></div>
+      <label id="simOrigin" hidden>Основа
+        <select id="simSource" aria-label="Откуда взять баллы"></select>
+      </label>
+      <p id="simSubjectNames"></p>
       <div id="simFunding" class="subject-modes" role="group" aria-label="Основа обучения в симуляторе">
         <button data-basis="b">Бюджет</button><button data-basis="c">Платное</button>
       </div>
       <section class="simHero">
-        <div class="simCaption">Сумма ЕГЭ <span>Только для расчёта</span></div>
+        <div class="simCaption">Сумма ЕГЭ <span id="simCaption">Только для расчёта</span></div>
         <div class="simScore"><span id="simBase"></span><span class="simArrow">→</span><output id="simValue" for="simTotal"></output><strong id="simDiff"></strong></div>
         <div class="simAdjust">
           <button data-step="-1" aria-label="Убавить один балл">−</button>
@@ -2712,10 +2778,26 @@
         </div>
         <details id="simDetails">
           <summary>По предметам <span id="simSplit"></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></summary>
+          <label id="simPairChoice" hidden>Подставить баллы
+            <select id="simPairPick"></select>
+          </label>
           <div id="simSubjects"></div>
           <p>Общий ползунок делит разницу поровну между предметами в пределах 0–100. Баллы условные, без привязки к шкале перевода.</p>
         </details>
       </section>
+      <div id="simTrial" hidden>
+        <div role="status">
+          <b id="simTrialTitle"></b>
+          <p id="simTrialSubject"></p>
+          <strong id="simTrialScore"></strong>
+        </div>
+        <button id="simUndo" aria-label="Отменить замену баллов">Отменить</button>
+      </div>
+      <div class="simSearchBar">
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="simQuery" aria-label="Поиск в симуляторе" placeholder="Вуз, город, код или направление" autocomplete="off" enterkeyhint="search">
+        <button id="simClear" aria-label="Очистить поиск" hidden>×</button>
+      </div>
       <div class="simStats" aria-live="polite" aria-atomic="true">
         <div><span>Направления</span><div id="simPrograms"></div></div>
         <div><span>Вузы</span><div id="simSchools"></div></div>
@@ -2726,18 +2808,19 @@
         <button data-view="added">Новые</button>
         <button data-view="universities" aria-label="Новые вузы">Вузы</button>
         <button data-view="lost">Потери</button>
+        <button data-view="near">Рядом</button>
         <button data-view="saved">Избранное</button>
       </div>
       <p id="simMessage" role="status"></p>
       <div id="simResults"></div>
       <button id="simMore" class="btn-sec">Показать ещё</button>
       <details class="simInfo"><summary>Как считается результат</summary>
-        <p>Слева — баллы из калькулятора, справа — пробный сценарий. Считаем только нужные ЕГЭ, сохранённые ДВИ и достижения по каждому вузу. Проверяем минимумы, если они есть в базе. При закрытии сценарий сбросится.</p>
-        <p>Сравниваем направления в выбранных городах без остальных фильтров каталога. Филиалы в разных городах считаем отдельно. Учитываем только известные проходные и программы, для которых можно рассчитать балл. Проверь требования на сайте вуза.</p>
+        <p>Слева — исходные баллы из калькулятора или пробника, справа — пробный сценарий. Считаем только нужные ЕГЭ, сохранённые ДВИ и достижения по каждому вузу. Проверяем минимумы, если они есть в базе. При закрытии сценарий сбросится.</p>
+        <p>Используем города и строку поиска из раздела «Вузы». Остальные фильтры каталога не учитываем. Из истории пробников открываем расчёт с пустым поиском. Изменения поиска внутри симулятора действуют только здесь. Филиалы в разных городах считаем отдельно. Учитываем только известные проходные и программы, для которых можно рассчитать балл. Проверь требования на сайте вуза.</p>
       </details>
     </div>
   </dialog>
-  <script src="./simulator.js?v=26"></script>
+  <script src="./simulator.js?v=27"></script>
   <script>
     async function startApp(){
     if(miniLaunch){

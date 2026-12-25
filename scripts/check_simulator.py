@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     tap('#simMore')
     assert ev('simResults.children.length===48')
     tap('[data-view=saved]')
-    assert ev("simMessage.innerText.includes('звёздочкой')")
+    assert ev("simMessage.innerText.includes('В избранное')")
     tap('[data-basis=c]')
     paint()
     verify('c')

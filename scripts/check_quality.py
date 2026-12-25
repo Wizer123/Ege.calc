@@ -35,5 +35,5 @@ with sync_playwright() as pw:
     page.context.set_offline(True)
     page.goto('http://localhost:8766/?offline=1')
     page.wait_for_function("typeof renderUnis==='function' && cityCache.kazan && supplement.kazan",timeout=6000)
-    assert '2.6' in page.title() and not errors,errors
+    assert '2.7' in page.title() and not errors,errors
     print('Offline navigation, catalog, icons and sorting OK')

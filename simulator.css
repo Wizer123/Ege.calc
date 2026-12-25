@@ -126,3 +126,88 @@ html:has(#simulator[open]) {overflow:hidden}
   #simTabs button {padding:5px 8px;font-size:.76rem}
   #simSplit {font-size:.74rem}
 }
+
+/* A full mock uses its own subject set, independently of the calculator. */
+#mockList .mock-item {align-items:flex-start;gap:8px}
+#mockList .mock-breakdown {font-size:.82rem;line-height:1.45;margin:3px 0}
+#mockList .del-x {flex:none}
+.mockToSim {
+  display:inline-flex;align-items:center;gap:7px;
+  color:var(--purple);background:none;border:0;min-height:40px;font-weight:650;font-size:.86rem;
+}
+.mockToSim .glyph {height:17px;width:17px}
+#mockScoreError:not(:empty) {margin-bottom:10px;color:var(--purple)}
+#simOrigin {
+  display:flex;gap:9px;align-items:center;margin:0 0 10px;
+  color:var(--muted);font-size:.82rem;
+}
+#simSource,#simPairPick {
+  flex:1;min-width:0;max-width:100%;min-height:44px;padding:8px;
+  color:var(--text);background:var(--card);border:1px solid var(--border);
+  border-radius:12px;font-size:.85rem;font-weight:560;text-overflow:ellipsis;
+}
+#simSubjectNames {margin:-3px 0 10px}
+.simSearchBar {
+  display:flex;gap:9px;align-items:center;margin:12px 0 0;padding-left:12px;
+  height:45px;background:var(--card);border:1px solid var(--border);border-radius:13px;
+}
+.simSearchBar:focus-within {border-color:var(--purple)}
+.simSearchBar .glyph {width:18px;height:18px;color:var(--muted)}
+#simQuery {
+  flex:1;min-width:0;border:0;outline:none;padding:0 5px 0 0;
+  height:100%;font-size:1rem;background:none;color:var(--text);
+}
+#simQuery::placeholder {font-size:.85rem;color:var(--muted)}
+#simQuery::-webkit-search-cancel-button {display:none}
+#simClear {border:0;color:var(--muted);background:none;width:43px;height:100%;font-size:1.32rem}
+.simLinks {display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:9px}
+#simulator .simSave,.simLinks .ruleLink {
+  display:inline-flex;align-items:center;font-weight:650;color:var(--purple);font-size:.82rem;
+  background:none;border:0;min-height:42px;padding:0;margin:0;
+}
+#simulator .simSave:disabled {color:var(--mint);opacity:1}
+.simTargets:not(:empty) {border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+.simTargets h3 {font-size:.95rem;letter-spacing:-.02em;margin:0}
+#simulator .simTargets p {margin-bottom:11px}
+.simTry {
+  display:grid;align-items:center;grid-template-columns:auto 1fr auto auto;gap:9px;
+  text-align:left;padding:11px 9px;width:100%;margin:6px 0;border:1px solid var(--border);
+  border-radius:13px;background:var(--card-2);color:var(--text);
+}
+.simTry span:nth-child(3) {text-align:right}
+.simTry span:nth-child(3) b,.simTry .glyph {color:var(--purple)}
+.simTry .glyph {width:18px;height:18px}
+.simTry .glyph:last-child {width:13px}
+.simResult .simTry b {font-size:.86rem;margin:0}
+.simTry small {display:block;font-size:.73rem;color:var(--muted);margin-top:3px}
+#simTrial {
+  display:flex;align-items:center;gap:9px;justify-content:space-between;padding:13px;
+  border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--mint) 30%,var(--border));
+  margin-top:12px;font-size:.86rem;background:color-mix(in srgb,var(--mint) 6%,var(--card));
+}
+#simTrial strong {color:var(--mint);font-size:.83rem}
+#simTrialSubject {margin:5px 0}
+#simUndo {flex:none;white-space:nowrap;min-height:44px;border:none;background:none;color:var(--mint);font-size:.83rem;font-weight:650}
+@media (max-width:355px) {
+  .simTry>span:first-child {display:none}
+  .simTry {grid-template-columns:1fr auto auto;gap:5px}
+  #simTrial {display:block}
+  .simStats>div>div {font-size:.87rem;gap:4px}
+  .simStats b {font-size:1.1rem}
+  .simStats strong {font-size:.71rem;padding:3px 4px}
+}
+#simCompare:not([hidden]) {
+  display:flex;align-items:center;gap:8px;border:1px solid var(--purple-soft);
+  color:var(--purple);font-size:.88rem;font-weight:670;min-height:46px;margin-top:14px;
+  background:var(--purple-soft);border-radius:13px;width:100%;padding:8px 12px;text-align:left;
+}
+#simCompare .glyph {width:20px}
+#simCompare .glyph:last-child {margin-left:auto;width:16px}
+#simCaption {text-align:right}
+#simPairChoice {display:block;margin:3px 0 14px;font-size:.8rem;color:var(--muted)}
+#simPairPick {display:block;width:100%;margin-top:6px;background:var(--card-2)}
+#simRetry {
+  min-height:42px;padding:8px 14px;margin-bottom:12px;border-radius:12px;
+  border:1px solid var(--purple-soft);color:var(--purple);background:var(--purple-soft);
+  font-size:.86rem;font-weight:640;
+}

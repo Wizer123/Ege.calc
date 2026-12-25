@@ -16,7 +16,7 @@
 .addScore {padding:0 12px;border-radius:12px;white-space:nowrap;min-height:36px}
 .calendarLink {width:100%;margin-top:10px;border-radius:12px}
 #mockTracker select,.sheet23 select,.sheet23 input {width:100%;min-width:0;background:var(--card-2);border:1px solid var(--border);color:var(--text);border-radius:13px;font:inherit;padding:12px;min-height:46px;font-size:1rem}
-#mockTracker #singleMockSubjInput {margin-bottom:12px;background:var(--card);font-weight:650}
+#mockTracker #mockSet,#mockTracker #singleMockSubjInput {margin-bottom:12px;background:var(--card);font-weight:650}
 #mockTracker .mock-summary {font-size:.83rem}
 #mockTracker .mock-summary strong {font-size:1.65rem;letter-spacing:-.03em}
 #mockTracker .mock-summary>div:last-child {text-align:right}

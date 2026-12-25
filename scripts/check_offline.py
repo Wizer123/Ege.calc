@@ -1,0 +1,77 @@
+"""Test the PWA with the HTTP origin really stopped, including its service worker."""
+import os
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+
+class Site(SimpleHTTPRequestHandler):
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,directory=Path(__file__).resolve().parents[1],**kwargs)
+
+    def log_message(self,*args):
+        pass
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.getenv('CHROME'))
+    page = browser.new_page(viewport={'width':360,'height':800},is_mobile=True,has_touch=True)
+    page.set_default_timeout(9000)
+    errors = []
+    page.on('pageerror',lambda error:errors.append(str(error)))
+    with ThreadingHTTPServer(('127.0.0.1',0),Site) as server:
+        thread = threading.Thread(target=server.serve_forever,daemon=True)
+        thread.start()
+        url = f'http://127.0.0.1:{server.server_port}/'
+        try:
+            # With no archive, a failed city must not be reported as zero matches.
+            # Retrying after reconnecting preserves the temporary scenario.
+            trial = browser.new_page(service_workers='block',viewport={'width':320,'height':720},is_mobile=True,has_touch=True)
+            trial.on('pageerror',lambda error:errors.append(str(error)))
+            trial.route('**/data/kazan.json',lambda route:route.abort())
+            trial.goto(url)
+            trial.tap('#navUnis')
+            trial.tap('#openSim')
+            trial.wait_for_selector('#simRetry')
+            trial.wait_for_function("simPrograms.textContent==='—'")
+            trial.locator('#simTotal').fill('245')
+            trial.unroute('**/data/kazan.json')
+            trial.tap('#simRetry')
+            trial.wait_for_function("simLoading.textContent==='' && !!simPrograms.querySelector('b')")
+            assert trial.evaluate("simValue.value==='245' && simRetry.hidden && Number(simPrograms.querySelector('b').textContent)>0")
+            trial.close()
+            page.goto(url)
+            page.wait_for_function('!!navigator.serviceWorker.controller')
+            page.tap('#navUnis')
+            page.wait_for_function('cityCache.kazan && supplement.kazan')
+            page.tap('#btnAllRussia')
+            page.wait_for_function('allRussia&&!allRussiaLoading&&cityCache.moskva',timeout=40000)
+            page.wait_for_function("""async()=>!!await caches.match('./data/russia.json.gz') &&
+              !!await caches.match('./data/cities.json') && !!await caches.match('./data/paid.json')""")
+            assert not page.evaluate("async()=>!!await caches.match('./data/moskva.json')")
+            expected=page.evaluate("""()=>{
+                state.cities=['moskva'];
+                state.favs=[identity(expanded('kazan',cityCache.kazan).find(r=>!!r.b))];
+                state.primary={math:17,rus:41,inf:19};saveState();
+                const rows=expanded('moskva',cityCache.moskva).filter(r=>!r.legacyGroup && r.b>0);
+                const scores=new Map(state.selected.map(k=>[k,getSec(k)]));
+                return rows.filter(r=>evaluateOffer(r,scores,new Map()).score>=r.b).length;
+            }""")
+            assert expected > 0
+        finally:
+            server.shutdown()
+            thread.join()
+    page.goto(url+'?offline=true')
+    page.wait_for_function('citiesList.length && supplement.kazan')
+    page.tap('#openSim')
+    page.wait_for_selector('#simBody')
+    page.wait_for_function("!!simPrograms.querySelector('b')")
+    actual=page.evaluate("[!!cityCache.moskva,simLoading.innerText,Number(simPrograms.querySelector('b').textContent)]")
+    assert actual==[True,'',expected],(expected,actual)
+    page.locator('#simTotal').fill('250')
+    page.wait_for_function("Number(simPrograms.querySelector('b').textContent)>"+str(expected))
+    page.tap('[data-view=saved]')
+    assert page.evaluate("simResults.innerText.includes('Казань')")
+    assert not errors,errors
+    print('Offline reload with origin stopped, bundled city, other-city favorite and score changes OK')

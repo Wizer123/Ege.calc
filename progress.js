@@ -60,11 +60,32 @@ function signed(n){return n>0?'+'+n:String(n)}
 function scoreOf(m){return m.sum??m.v}
 function signature(m){return Object.keys(m.scores||{}).sort().join(',')}
 function sameSubjects(a,b){return !!signature(a) && signature(a)===signature(b)}
+function filterMockSets(rows){
+  const control=byId('mockSet');
+  const selected=control.value;
+  const groups=new Map();
+  for(const row of rows){
+    const set=signature(row);
+    if(set)groups.set(set,(groups.get(set)||0)+1);
+  }
+  control.hidden=groups.size<2;
+  const options=[new Option('Все наборы ЕГЭ · '+rows.length,'')];
+  for(const [set,count] of groups){
+    const keys=set.split(',');
+    const title=Object.keys(SUBJECTS).filter(k=>keys.includes(k)).map(k=>SUBJECTS[k].short).join(' + ');
+    options.push(new Option(title+' · '+count,set));
+  }
+  control.replaceChildren(...options);
+  control.value=!control.hidden && groups.has(selected) ? selected : '';
+  return control.value ? rows.filter(m=>signature(m)===control.value) : rows;
+}
+byId('mockSet').onchange=renderFullMocks;
+
 function renderInsights(rows,key){
   const box=byId(key?'personalInsights':'teamInsights');
   const comparable=key || new Set(rows.map(signature)).size<=1;
   const estimate=comparable && forecast(rows.map(m=>({v:scoreOf(m)})),key?100:Math.max(100,Object.keys(rows[0]?.scores||{}).length*100));
-  const help=!comparable?'В суммах разные наборы предметов. Сравни результаты по предмету.':
+  const help=!comparable?'Для графика выбери один набор ЕГЭ над карточкой.':
     estimate?`<details class="estimate"><summary>Ориентир на ЕГЭ <strong>${estimate.low}–${estimate.high}</strong></summary>
     Учитываем последние работы за период (${estimate.n}), их разброс и динамику. Свежие баллы имеют больший вес. Диапазон приблизительный.</details>`:
     'Для прогноза нужны три пробника за период.';
@@ -80,11 +101,18 @@ function openComparison(rows,key){
   const [a,b]=pick.querySelectorAll('select');
   a.value=rows.length-2;
   pick.onchange=()=>{
+    const sim=byId('simCompare');
+    sim.hidden=true;
     if(a.value===b.value){result.textContent='Выбери две разные работы.';return}
     const x=rows[a.value], y=rows[b.value],delta=scoreOf(y)-scoreOf(x);
     const line=(name,v,w)=>`<div class="diffLine"><span>${name}</span><b>${v??'—'} → ${w??'—'}</b>
       <strong class="${w>v?'up23':w<v?'down23':''}">${v==null||w==null?'—':signed(w-v)}</strong></div>`;
     let details='';
+    if(!key && sameSubjects(x,y) && canSimulateMock(x) && canSimulateMock(y)){
+      sim.dataset.first=x.id;
+      sim.dataset.second=y.id;
+      sim.hidden=false;
+    }
     if(!key){
       if(!sameSubjects(x,y))details='<p>Состав предметов отличается. Суммы напрямую несопоставимы.</p>';
       details+=[...new Set([...Object.keys(x.scores),...Object.keys(y.scores)])].map(k=>line(SUBJECTS[k].name,x.scores[k],y.scores[k])).join('');
