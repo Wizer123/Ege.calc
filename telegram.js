@@ -145,8 +145,9 @@ export async function connect(tg){
         byId('vibrate').onchange=e=>{state.vibrate=e.target.checked;saveState()};
       }
       const route=new URLSearchParams(location.search).get('section');
-      const screens={calc:'Calc',universities:'Unis',favorites:'Unis',progress:'Mocks',profile:'Home'};
+      const screens={calc:'Calc',universities:'Unis',simulator:'Unis',favorites:'Unis',progress:'Mocks',profile:'Home'};
       if(Object.hasOwn(screens,route))switchScreen(screens[route]);
+      if(route==='simulator')byId('openSim').click();
       if(route==='favorites'){
         await ensureCatalog();
         if(state.screen!=='Unis')return;

@@ -109,4 +109,9 @@ with sync_playwright() as pw:
         tg.evaluate("miniBack()")
         assert tg.evaluate("!simulator.open && state.screen==='Unis' && JSON.stringify(state.primary)") == original
         assert not errors,errors
+        tg.goto(url+'?section=simulator#tgWebAppData=mock')
+        tg.wait_for_function("state.screen==='Unis' && simulator.open && !simBody.hidden && !!simResults.children.length")
+        tg.evaluate("miniBack()")
+        assert tg.evaluate("!simulator.open && state.screen==='Unis'")
+        assert not errors,errors
         print('Telegram mock round trip and simulator back button OK')

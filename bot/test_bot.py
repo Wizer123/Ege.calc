@@ -33,7 +33,10 @@ class Bot(unittest.TestCase):
         self.assertIn("Напомню",respond(self.db,msg,1800000000)["text"])
         self.assertEqual(self.reply("/reminders")["text"].count("Русский язык"),2)
         self.assertIn("Для экзамена",self.reply("/exam 01.01.0001 Тест")["text"])
-        self.assertIn("2.5",self.reply("/help")["text"])
+        sim=self.reply("/simulator")
+        self.assertIn("Рядом",sim["text"])
+        self.assertTrue(sim["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("?section=simulator"))
+        self.assertIn("2.7",self.reply("/help")["text"])
         self.assertIn("Список поступления",self.reply("/favorites")["text"])
 
     def test_sections(self):

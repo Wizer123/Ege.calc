@@ -17,13 +17,14 @@ from urllib.error import HTTPError
 URL = "https://wizer123.github.io/Ege.calc/"
 MSK = timezone(timedelta(hours=3))
 SECTIONS = dict(calc="Баллы", universities="Вузы", profile="Мой прогресс",
-                progress="Пробники", favorites="Избранное", settings="Настройки")
+                simulator="Симулятор поступления", progress="Пробники", favorites="Избранное", settings="Настройки")
 COMMANDS = {
     "start": "Открыть главное меню",
     "calc": "Сложить баллы ЕГЭ · /calc 67 67 69",
     "universities": "Подобрать вуз на бюджет или платное",
+    "simulator": "Проверить поступление по баллам или пробнику",
     "favorites": "Список поступления и статусы заявлений",
-    "progress": "Записать пробник и посмотреть график",
+    "progress": "Сравнить пробники и подбор вузов",
     "profile": "Посмотреть баллы и цель",
     "exam": "Напомнить об экзамене за неделю и за день",
     "remind": "Создать напоминание на дату и время",
@@ -61,7 +62,7 @@ def api(method, **payload):
 
 
 def button(section):
-    icons=dict(calc="🧮",universities="🏛",favorites="⭐",progress="📈",settings="⚙️",profile="🎯")
+    icons=dict(simulator="🎯",calc="🧮",universities="🏛",favorites="⭐",progress="📈",settings="⚙️",profile="🎯")
     return {"text":icons.get(section,"🚀")+" "+SECTIONS.get(section,"Открыть Ege.calc"),
             "web_app":{"url":URL+"?section="+section}}
 
@@ -142,14 +143,16 @@ def respond(db, msg, now):
         deleted=db.execute("DELETE FROM reminders WHERE chat=? AND id=?",(chat,int(arg))).rowcount
         return {"text":"Напоминание удалено." if deleted else "Такого напоминания нет."}
     if cmd in SECTIONS:
-        note={"favorites":"Список поступления · выбери статус в избранном. Отметка «Подал документы» сохраняется для тебя и не отправляет заявление в вуз.","settings":HELP,"calc":"Быстрая сумма в чате — /calc 72 86 64"}.get(cmd,"Открой нужный раздел в Ege.calc.")
+        note={"simulator":"Выбери баллы из калькулятора или пробника. В разделе «Рядом» — программы, до которых не хватает от 1 до 10 баллов. Проходные 2026 года не гарантируют зачисление.",
+              "progress":"Открой «Сумма» → «Сравнить пробники». Для работ с одинаковыми предметами доступно сравнение вузов.",
+              "favorites":"Список поступления · выбери статус в избранном. Отметка «Подал документы» сохраняется для тебя и не отправляет заявление в вуз.","settings":HELP,"calc":"Быстрая сумма в чате — /calc 72 86 64"}.get(cmd,"Открой нужный раздел в Ege.calc.")
         return {"text":note,"reply_markup":{"inline_keyboard":[[button(cmd)]]}}
     name=" ".join(msg.get("from",{}).get("first_name","").split())[:48]
     greeting="Привет"+(", "+escape(name) if name else "")+"! 👋"
-    return {"text":f"<b>{greeting}</b>\n\nЗдесь можно посчитать баллы ЕГЭ, подобрать вузы и следить за результатами пробников.\n\nБыстрый расчёт в чате — <code>/calc 67 67 69</code>\nВсе команды — /help",
+    return {"text":f"<b>{greeting}</b>\n\nЗдесь можно посчитать баллы ЕГЭ, подобрать вузы и следить за результатами пробников.\n\nСимулятор поступления — /simulator\nБыстрый расчёт в чате — <code>/calc 67 67 69</code>\nВсе команды — /help",
             "parse_mode":"HTML","banner":cmd=="start",
             "reply_markup":{"inline_keyboard":[[button("home")],[button("calc"),button("universities")],
-            [button("progress"),button("favorites")],[button("profile"),button("settings")]]}}
+            [button("simulator")],[button("progress"),button("favorites")],[button("profile"),button("settings")]]}}
 
 
 def send_reply(chat,reply):
