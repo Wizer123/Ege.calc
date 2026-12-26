@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 2.8.1 · Smart Compare · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 2.9 · Журнал ошибок · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -504,10 +504,11 @@
 <link rel="stylesheet" href="./progress.css?v=27">
 <link rel="stylesheet" href="./simulator.css?v=28">
 <link rel="stylesheet" href="./compare.css?v=281">
+<link rel="stylesheet" href="./journal.css?v=29">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.8.1</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.9</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
   <div id="storageNotice" role="alert" class="card" hidden></div>
 <main class="screen" id="screenHome">
@@ -566,6 +567,7 @@
 <button  data-page="about"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>О приложении</b><small>Версия и обновления</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 </div>
   <div class="card" data-section="about" hidden>
+    <h3>2.9 · Журнал ошибок</h3><p>В «Пробниках» можно отмечать ошибки по номерам, записывать причины и возвращаться к заданиям. После повторного решения исходный балл остаётся в истории.</p>
     <h3>2.8.1 · Мои вузы</h3><p>Ищи сохранённые программы по городу, вузу или коду. Меняй статус и приоритет прямо в списке. В архиве сравнения скрыты расчёты текущего года.</p>
     <h3>2.8 · Smart Compare</h3><p>Сравнивай программы по баллам калькулятора, пробника или симулятора. Смотри историю проходных баллов и открывай избранное с главной. Обновлены данные ВШЭ в Санкт-Петербурге, Нижнем Новгороде и Перми.</p>
     <h3>2.7 · От пробника до вуза</h3><p>Проверь вузы по сохранённому пробнику. Найди направления, до которых не хватает нескольких баллов, и попробуй изменить один предмет.</p>
@@ -632,7 +634,7 @@
     <p class="muted">Для ручного переноса экспортируй данные и выбери «Объединить прогресс» на другом устройстве. Пробники, занятия и избранное добавятся без повторов.</p>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 2.8.1 · Smart Compare</center>
+  <center class="muted">Ege.calc 2.9 · Журнал ошибок</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -940,6 +942,11 @@
 <div class="card result"><div id="singleMockChartLatest"></div>
         <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="singleMockChart" viewBox="0 0 320 140"></svg>
         <div id="singleMockChartGoal"></div><div id="personalInsights"></div></div>
+        <button class="bookLink" id="openBook" aria-haspopup="dialog">
+          <svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg>
+          <span>Журнал ошибок<small id="bookHint"></small></span>
+          <svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg>
+        </button>
         <details class="card study" id="analysisPanel"><summary>Все задания и ошибки</summary><div id="analysisBody"></div></details><h2>История</h2><div class="card">
         <div id="singleMockList" style="margin-top:8px;"></div></div><details id="entrySingle" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="row-flex">
           <input type="number" id="singleMockScore" required aria-label="Тестовые баллы" min="0" max="100" placeholder="Балл (0–100)" inputmode="numeric" />
@@ -990,6 +997,75 @@
     </div>
   </nav>
 
+  <dialog id="mistakeBook" class="sheet23 review29" aria-labelledby="bookTitle">
+    <div class="heading">
+      <h2 id="bookTitle">Журнал ошибок</h2>
+      <button class="square" id="closeBook" aria-label="Закрыть журнал">×</button>
+    </div>
+    <div id="bookScroll">
+    <div class="bookSubject">
+      <select id="bookSubject" aria-label="Предмет журнала"></select>
+      <span id="bookPeriod"></span>
+    </div>
+    <button id="bookScope" aria-label="Показать все пробники" hidden></button>
+    <div class="bookStats">
+      <div><strong id="bookProgress"></strong><small id="bookRatio"></small></div>
+      <progress id="bookBar" aria-label="Задания, решённые повторно"></progress>
+    </div>
+    <div class="bookTabs" role="group" aria-label="Статус разбора">
+      <button id="bookPending" aria-pressed="true">Повторить</button>
+      <button id="bookDone" aria-pressed="false">Решено</button>
+    </div>
+    <div class="bookFilters" id="bookFilters">
+      <select id="bookReason" aria-label="Фильтр по причине"></select>
+      <select id="bookNumber" aria-label="Фильтр по номеру"></select>
+    </div>
+    <div id="bookRows"></div>
+    </div>
+    <p id="bookMessage" role="status"></p>
+    <div id="bookActions">
+      <button id="practiceStart" class="btn-sec" hidden>Самопроверка</button>
+      <button class="btn" id="newMistake">＋ Добавить ошибку</button>
+    </div>
+  </dialog>
+  <dialog id="practiceBook" class="sheet23 review29" aria-labelledby="practiceTitle">
+    <div class="heading">
+      <h2 id="practiceTitle">Самопроверка</h2>
+      <button class="square" id="leavePractice" aria-label="Закрыть самопроверку">×</button>
+    </div>
+    <div id="practiceContent" aria-live="polite"></div>
+    <button id="practiceReveal" class="btn">Показать запись</button>
+    <div id="practiceDecide" hidden>
+      <button id="practiceSolved" class="btn">✓ Решил заново</button>
+      <button id="practiceLater" class="btn-sec">Оставить на потом</button>
+    </div>
+    <button id="practiceFinish" class="btn" hidden>К журналу</button>
+  </dialog>
+  <dialog id="mistakeEditor" class="sheet23 review29" aria-labelledby="mistakeTitle">
+    <div class="heading">
+      <h2 id="mistakeTitle">Новая ошибка</h2>
+      <button class="square" id="cancelMistake" aria-label="Закрыть редактор">×</button>
+    </div>
+    <form id="mistakeForm">
+      <label id="attemptLabel">Пробник<select id="mistakeAttempt"></select></label>
+      <div id="taskPicker">
+        <div class="taskHeading"><h3>Задания</h3><button type="button" id="pickGames">№ 19–21</button></div>
+        <p id="taskHint"></p>
+        <div id="mistakeTasks" role="group" aria-label="Номера заданий"></div>
+      </div>
+      <div id="mistakeFields">
+        <label>Причина<select id="mistakeReason" required></select></label>
+        <label>Заметка <small>по желанию</small>
+          <textarea rows="2" maxlength="180" placeholder="Что пошло не так?" id="mistakeNote"></textarea>
+        </label>
+        <p id="mistakeWarning" role="alert"></p>
+        <button class="btn" id="saveMistake" type="submit">Добавить</button>
+        <button id="removeMistake" type="button">Удалить запись</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="./journal.js?v=29"></script>
   <script>
     const SUBJECTS = {
       rus:  { name: 'Русский язык', short: 'Рус', max: 50, min: 40, date: '2027-06-04', dateLbl: '4 июня',
@@ -1111,6 +1187,7 @@
           st.cities = st.city ? [st.city] : ['kazan'];
         }
         ['ids', 'favs', 'customUnis', 'fullMocks', 'singleMocks'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
+        if (!st.singleMocks.every(m=>errorBook.valid(m,false)) || !st.fullMocks.every(m=>errorBook.valid(m,true))) throw Error('mistakes');
         if(!st.favs.every(k=>typeof k==='string'))throw Error('favs');
         if (!st.favPriorities || typeof st.favPriorities !== 'object') st.favPriorities = {};
         if(st.uniBonuses!==undefined && (!st.uniBonuses || typeof st.uniBonuses!=='object' ||
@@ -2385,7 +2462,7 @@
 
     function subjectHistory(data, key) {
       const full = data.fullMocks.filter(m => Number.isFinite(m.scores[key]))
-        .map(m => ({id:m.id, d:m.d, v:m.scores[key], full:true}));
+        .map(m => ({id:m.id, d:m.d, v:m.scores[key], full:true, mistakes:m.mistakes}));
       return data.singleMocks.filter(m => m.s === key).concat(full).sort((a,b) => a.id - b.id);
     }
 
@@ -2488,7 +2565,7 @@
       if (filter.value && filter.value!==signature({scores})) filter.value='';
       saveState(); renderFullMocks(); renderSingleMocks(); mockSaved('entryFull');
     }
-    function delFullMock(id) { if(!confirm('Удалить этот пробник по всем предметам?'))return; state.fullMocks = state.fullMocks.filter(m => m.id !== id); saveState(); renderFullMocks(); renderSingleMocks(); renderRewards(); }
+    function delFullMock(id) { if(!confirm('Удалить пробник по всем предметам и его записи из журнала ошибок?'))return; state.fullMocks = state.fullMocks.filter(m => m.id !== id); saveState(); renderFullMocks(); renderSingleMocks(); renderRewards(); }
     function canSimulateMock(mock) {
       const entries = Object.entries(mock.scores||{});
       return Number.isSafeInteger(mock.id) && entries.length>0 &&
@@ -2546,20 +2623,29 @@
       recordScore(singleMockSubjKey,inp.valueAsNumber);
       inp.value = ''; saveState(); renderSingleMocks(); mockSaved('entrySingle');
     }
-    function delSingleMock(id) { if(!confirm('Удалить пробник и его разбор?'))return; state.singleMocks = state.singleMocks.filter(m => m.id !== id); saveState(); renderSingleMocks(); renderRewards(); }
+    function delSingleMock(id) { if(!confirm('Удалить пробник, его разбор и записи из журнала ошибок?'))return; state.singleMocks = state.singleMocks.filter(m => m.id !== id); saveState(); renderSingleMocks(); renderRewards(); }
     function renderSingleMocks() {
       if (!SUBJECTS[singleMockSubjKey]) singleMockSubjKey = activeSubj || 'rus';
       byId('singleMockSubjInput').value = singleMockSubjKey;
       const list = inPeriod(subjectHistory(state,singleMockSubjKey));
       renderInsights(list,singleMockSubjKey);
       showAnalysis(singleMockSubjKey,list);
+      errorBook.refresh(list);
       drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, subjectGoal(singleMockSubjKey));
+      const dates=new Map();
+      for(const m of list)dates.set(m.d,(dates.get(m.d)||0)+1);
       document.getElementById('singleMockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
+        const when=safe(m.d)+(dates.get(m.d)>1?' · '+errorBook.clock(m):'');
         const diff = i > 0 ? m.v - list[i - 1].v : 0;
         const dHtml = diff > 0 ? `<span class="mock-delta-up">+${diff}</span>` : (diff < 0 ? `<span class="mock-delta-dn">${diff}</span>` : '');
-        return `<div class="mock-item"><div><b>${m.v} б.</b>${dHtml} <span class="muted">(${m.d})</span>${m.points?" · По заданиям":""}</div>${m.full ? `<small class="muted">Из суммы</small>` : `<button aria-label="Удалить пробник" class="del-x" onclick="delSingleMock(${m.id})">✕</button>`}</div>`;
+        return `<div class="mock-item"><div><b>${m.v} б.</b>${dHtml} <span class="muted">(${when})</span>${m.points?" · По заданиям":""}
+          <button class="reviewLink" data-review="${i}" aria-haspopup="dialog">${errorBook.label(m,singleMockSubjKey)} →</button></div>${m.full ? `<small class="muted">Из суммы</small>` : `<button aria-label="Удалить пробник" class="del-x" onclick="delSingleMock(${m.id})">✕</button>`}</div>`;
       }).join('') || '<div class="muted">Пока нет записей</div>';
+      byId('singleMockList').onclick=e=>{
+        const btn=e.target.closest('[data-review]');
+        if(btn)errorBook.open(list[Number(btn.dataset.review)]);
+      };
     }
 
     function selectScaleSubj(k) { scaleSubjKey = k; document.getElementById('scaleSubjInput').value = SUBJECTS[k].name; document.getElementById('scaleSubjDropdown').classList.add('hidden'); renderScale(); }
@@ -2756,16 +2842,16 @@
     });
 
   </script>
-  <script src="./look.js?v=28"></script>
+  <script src="./look.js?v=29"></script>
   <script src="./data/admission-2026.js?v=28"></script>
   <script src="./admission.js?v=281"></script>
   <script src="./compare.js?v=281"></script>
   <script src="./study.js?v=23stats"></script>
-  <script src="./smart.js?v=28"></script>
+  <script src="./smart.js?v=29"></script>
   <script src="./sync.js?v=28"></script>
   <div id="feedback" role="status" hidden></div>
   <script src="./ui.js?v=28"></script>
-  <script src="./progress.js?v=27"></script>
+  <script src="./progress.js?v=29"></script>
   <script src="./planner.js?v=23"></script>
   <dialog id="simulator" aria-labelledby="simTitle">
     <div class="simHeader">
@@ -2843,12 +2929,13 @@
     if(miniLaunch){
       document.body.inert=true;
       try {
-        const mod=await import('./telegram.js?v=28');
+        const mod=await import('./telegram.js?v=29');
         mini=await mod.connect(await miniReady);
       } catch {
         document.querySelector('.brand').after('Telegram недоступен. Данные этой сессии не сохраняются.');
       } finally {document.body.inert=false}
     }
+    errorBook.init();
     initProgress();
     initLook();
     if (!miniLaunch && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});

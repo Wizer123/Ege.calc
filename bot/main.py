@@ -17,7 +17,7 @@ from urllib.error import HTTPError
 URL = "https://wizer123.github.io/Ege.calc/"
 MSK = timezone(timedelta(hours=3))
 SECTIONS = dict(calc="Баллы", universities="Вузы", profile="Мой прогресс",
-                compare="Сравнить", myunis="Мои вузы",
+                compare="Сравнить", myunis="Мои вузы", mistakes="Журнал ошибок",
                 simulator="Симулятор поступления", progress="Пробники", favorites="Избранное", settings="Настройки")
 COMMANDS = {
     "start": "Открыть главное меню",
@@ -28,6 +28,7 @@ COMMANDS = {
     "myunis": "Мои вузы, приоритеты и статусы",
     "favorites": "Список поступления и статусы заявлений",
     "progress": "Сравнить пробники и подбор вузов",
+    "mistakes": "Разобрать ошибки в пробниках и отметить повторение",
     "profile": "Посмотреть баллы и цель",
     "exam": "Напомнить об экзамене за неделю и за день",
     "remind": "Создать напоминание на дату и время",
@@ -65,7 +66,7 @@ def api(method, **payload):
 
 
 def button(section):
-    icons=dict(compare="↔️",myunis="⭐",simulator="🎯",calc="🧮",universities="🏛",favorites="⭐",progress="📈",settings="⚙️",profile="🎯")
+    icons=dict(mistakes="📝",compare="↔️",myunis="⭐",simulator="🎯",calc="🧮",universities="🏛",favorites="⭐",progress="📈",settings="⚙️",profile="🎯")
     return {"text":icons.get(section,"🚀")+" "+SECTIONS.get(section,"Открыть Ege.calc"),
             "web_app":{"url":URL+"?section="+section}}
 
@@ -146,7 +147,8 @@ def respond(db, msg, now):
         deleted=db.execute("DELETE FROM reminders WHERE chat=? AND id=?",(chat,int(arg))).rowcount
         return {"text":"Напоминание удалено." if deleted else "Такого напоминания нет."}
     if cmd in SECTIONS:
-        note={"compare":"Сравни до пяти программ по баллам калькулятора, пробника или симулятора. Листай таблицу вбок. Нажми на название для подробностей. Прошлые баллы не гарантируют поступление.",
+        note={"mistakes":"Выбери пробник и номера заданий. Запиши причину ошибки. После повторного решения нажми «Решил заново». Исходный балл сохранится.",
+              "compare":"Сравни до пяти программ по баллам калькулятора, пробника или симулятора. Листай таблицу вбок. Нажми на название для подробностей. Прошлые баллы не гарантируют поступление.",
               "myunis":"Ищи сохранённые программы по вузу, городу или коду. Фильтруй по статусу. Нажми на № рядом с программой, чтобы изменить приоритет.",
               "simulator":"Выбери баллы из калькулятора или пробника. В разделе «Рядом» — программы, до которых не хватает от 1 до 10 баллов. Проходные 2026 года не гарантируют зачисление.",
               "progress":"Открой «Сумма» → «Сравнить пробники». Для работ с одинаковыми предметами доступно сравнение вузов.",
@@ -154,10 +156,10 @@ def respond(db, msg, now):
         return {"text":note,"reply_markup":{"inline_keyboard":[[button(cmd)]]}}
     name=" ".join(msg.get("from",{}).get("first_name","").split())[:48]
     greeting="Привет"+(", "+escape(name) if name else "")+"! 👋"
-    return {"text":f"<b>{greeting}</b>\n\nЗдесь можно посчитать баллы ЕГЭ, подобрать вузы и следить за результатами пробников.\n\nМои вузы — /myunis · Сравнить — /compare\nСимулятор поступления — /simulator\nБыстрый расчёт в чате — <code>/calc 67 67 69</code>\nВсе команды — /help",
+    return {"text":f"<b>{greeting}</b>\n\nЗдесь можно посчитать баллы ЕГЭ, подобрать вузы и следить за результатами пробников.\n\nМои вузы — /myunis · Сравнить — /compare\nСимулятор поступления — /simulator\nЖурнал ошибок — /mistakes\nБыстрый расчёт в чате — <code>/calc 67 67 69</code>\nВсе команды — /help",
             "parse_mode":"HTML","banner":cmd=="start",
             "reply_markup":{"inline_keyboard":[[button("home")],[button("calc"),button("universities")],
-            [button("simulator")],[button("compare"),button("myunis")],[button("progress"),button("favorites")],[button("profile"),button("settings")]]}}
+            [button("simulator")],[button("compare"),button("myunis")],[button("progress"),button("mistakes")],[button("favorites")],[button("profile"),button("settings")]]}}
 
 
 def send_reply(chat,reply):

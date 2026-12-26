@@ -1,0 +1,78 @@
+/* A single entry point sits beside the existing per-task report. */
+.bookLink,.reviewLink {color:var(--purple);border:0;min-height:44px;text-align:left;font:inherit;font-weight:650}
+.bookLink {display:flex;align-items:center;gap:11px;width:100%;padding:12px;margin:0 0 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}
+.bookLink .glyph:first-child {background:var(--purple-soft);border-radius:12px;width:40px;height:40px;padding:9px}
+.bookLink .glyph:last-child {width:17px;margin-left:auto}
+.bookLink span {font-size:.96rem;color:var(--text)}
+.bookLink small {display:block;color:var(--muted);font-size:.77rem;font-weight:500;margin-top:3px}
+.reviewLink {display:block;background:none;padding:4px 6px 0 0;font-size:.86rem}
+#singleMockList .mock-item {gap:6px}
+#singleMockList .mock-item .del-x {flex:none;width:44px;min-height:44px}
+body:has(.review29[open]) {overflow:hidden}
+dialog.review29 {width:min(94vw,458px);padding:0 15px 15px;background:var(--card);overflow-y:auto;overflow-wrap:anywhere;scroll-padding:60px 0 12px}
+.review29 [hidden],.review29 p:empty {display:none!important}
+.review29>.heading {position:sticky;top:0;z-index:1;min-height:61px;margin:0 0 12px;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--card)}
+.review29 button,.review29 select {min-height:44px}
+.review29 .square {width:44px}
+.review29 select {padding:8px 7px;font-size:.89rem;white-space:nowrap;text-overflow:ellipsis}
+.review29 .bookSubject,.bookStats>div,.bookRow footer,.taskHeading {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bookSubject select {margin:0;font-weight:600;font-size:1rem}
+.bookSubject span {color:var(--muted);white-space:nowrap;font-size:.82rem}
+#bookScope,.bookRow footer button,#pickGames,#removeMistake {border:0;color:var(--purple);background:none;font-size:.86rem;padding:6px 2px;font-weight:650}
+#bookScope {width:100%;background:var(--purple-soft);border-radius:12px;margin-top:10px}
+.bookStats {padding:15px 1px 16px}
+.bookStats strong {font-size:.88rem;font-weight:580}
+.bookStats small {font-size:.9rem;color:var(--mint);font-weight:700}
+#bookBar {display:block;width:100%;height:6px;margin-top:9px;border-radius:8px;border:none;overflow:hidden;appearance:none;background:var(--track);accent-color:var(--mint)}
+#bookBar::-webkit-progress-bar {background:var(--track)}
+#bookBar::-webkit-progress-value {background:var(--mint);border-radius:8px}
+#bookBar::-moz-progress-bar {background:var(--mint)}
+.bookTabs,.bookFilters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.bookTabs {background:var(--card-2);border:1px solid var(--border);border-radius:15px;padding:3px}
+.bookTabs button {font-size:.86rem;background:none;color:var(--muted);font-weight:650;border:0;border-radius:12px;padding:5px 2px}
+.bookTabs [aria-pressed=true] {color:white;background:var(--gradient)}
+.bookFilters {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-top:5px;gap:6px}
+.bookFilters select {font-size:.8rem;border-radius:11px}
+.bookRow {padding:13px 0 5px;border-bottom:1px solid var(--border)}
+.bookRow>button {width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:0;background:none;color:var(--text);padding:0;font-size:.95rem}
+.bookRow .glyph {width:16px;margin-left:auto;color:var(--muted)}
+.bookRow small {display:block;color:var(--muted);font-size:.8rem;margin-top:4px}
+.bookBadge {flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--purple-soft);color:var(--purple);font-size:1.05rem;font-weight:700}
+#mistakeBook:has(#bookDone[aria-pressed=true]) .bookBadge {color:var(--mint);background:color-mix(in srgb,var(--mint) 12%,transparent)}
+.bookNote {line-height:1.42;font-size:.92rem;margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:var(--card-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.review29 .bookEmpty {text-align:center;padding:19px 5px 12px}
+#bookMessage {color:var(--mint);text-align:center}
+#mistakeBook[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
+#bookScroll {min-width:0;overflow-y:auto;overscroll-behavior:contain}
+#bookActions {display:flex;gap:8px;padding-top:10px;background:var(--card)}
+#bookActions button,#practiceDecide button {width:100%;min-width:0;min-height:46px;font:inherit;font-weight:650;font-size:.86rem;margin:0;padding:8px 5px}
+#bookActions #practiceStart {flex:1.25}
+#bookActions #newMistake {flex:1}
+#practiceContent {text-align:center}
+.practiceCard {display:grid;gap:8px;padding:22px 4px;margin:15px 0;background:var(--purple-soft);border-radius:16px;font-size:.9rem}
+.practiceCard strong {font-size:2.15rem;line-height:1.1;letter-spacing:-.04em;color:var(--purple)}
+#practiceContent .bookNote {text-align:left}
+#practiceDecide {display:grid;gap:8px;margin-top:12px}
+#mistakeEditor label small {display:inline;font-size:.78rem;margin-left:3px}
+#bookScroll {scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.review29 .btn:disabled {color:var(--muted);background:var(--card-2);opacity:1;cursor:default}
+#mistakeEditor label {display:block;margin:12px 0 0;font-size:.9rem;font-weight:600;color:var(--text)}
+#mistakeEditor select:disabled {opacity:1;color:var(--muted)}
+#mistakeEditor label small {font-weight:450;color:var(--muted)}
+.taskHeading {margin-top:10px;min-height:32px}
+.taskHeading h3 {margin:0;font-size:.96rem}
+#mistakeEditor #taskHint {margin-top:0;font-size:.8rem}
+#mistakeTasks {display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;margin-top:10px}
+#mistakeTasks button {background:var(--card-2);color:var(--text);font:inherit;font-size:.93rem;font-weight:650;border-radius:12px;border:1px solid var(--border);padding:5px 1px}
+#mistakeTasks small {display:block;color:var(--muted);font-size:.72rem;font-weight:450;margin-top:1px}
+#mistakeTasks [aria-pressed=true],#pickGames[aria-pressed=true] {background:var(--purple-soft);border-color:var(--purple);color:var(--purple)}
+#pickGames {padding:0 9px;border-radius:11px}
+#mistakeNote {width:100%;display:block;resize:vertical;min-height:72px;max-height:30dvh;padding:10px;font:inherit;font-weight:400;font-size:1rem;line-height:1.4;color:var(--text);background:var(--card-2);border:1px solid var(--border);border-radius:13px;margin-top:6px}
+#mistakeNote::placeholder {color:var(--muted)}
+#mistakeWarning,#removeMistake {color:var(--bad)}
+#removeMistake {width:100%;margin-top:6px}
+@media(max-width:360px){
+  dialog.review29 {padding-inline:11px}
+  .bookTabs button,.bookFilters select {font-size:.77rem}
+  #mistakeTasks {gap:5px}
+}

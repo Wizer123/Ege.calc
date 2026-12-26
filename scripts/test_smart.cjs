@@ -24,4 +24,18 @@ assert.deepEqual(mergedProgress({...a,comparisonKeys:['b','a']},{...b,comparison
 assert.deepEqual(mergedProgress(a,{...b,comparisonKeys:['c']}).comparisonKeys,['c']);
 assert.equal(a.singleMocks.length,1);
 assert.throws(()=>mergedProgress(a,{...b,singleMocks:[{id:1,v:75}]}));
+// Two independent journal edits to the same immutable mock combine by subject and task.
+const withJournal=mistakes=>({...a,singleMocks:[{...a.singleMocks[0],mistakes}]});
+const missed=(updated,done=false)=>({updated,done,reason:'code',note:'Проверить'});
+const mine=withJournal({'inf.19':missed(1),'inf.21':missed(5,true)});
+const theirs=withJournal({'inf.20':missed(2),'inf.21':missed(3)});
+const journal=mergedProgress(mine,theirs);
+assert.deepEqual(journal.singleMocks[0].mistakes,{'inf.19':missed(1),'inf.20':missed(2),'inf.21':missed(5,true)});
+assert.deepEqual(mergedProgress(theirs,mine).singleMocks,journal.singleMocks);
+assert.deepEqual(mergedProgress(a,mine).singleMocks,mine.singleMocks);
+assert.deepEqual(mergedProgress(mine,a).singleMocks,mine.singleMocks);
+assert.equal(Object.keys(mine.singleMocks[0].mistakes).length,2);
+const cleared=withJournal({'inf.21':{updated:6,deleted:true}});
+assert.deepEqual(mergedProgress(mine,cleared).singleMocks[0].mistakes['inf.21'],{updated:6,deleted:true});
+assert.throws(()=>mergedProgress(mine,withJournal({'inf.21':missed(5)})));
 console.log('Forecast, strategy, streak and merge OK');

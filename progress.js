@@ -18,7 +18,8 @@ function recordScore(key,v){
   const now=new Date();
   state.singleMocks.push({id:now.getTime(),s:key,v,d:now.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})});
 }
-function quickMock(key=focusKey||activeSubj){
+function quickMock(key=focusKey||activeSubj,review=false){
+  byId('quickForm').review=review;
   const select=byId('quickSubject');
   select.innerHTML=byId('singleMockSubjInput').innerHTML;
   select.value=key;
@@ -40,6 +41,7 @@ byId('quickForm').onsubmit=e=>{
   }else{
     selectSingleMockSubj(k);
     renderRewards();
+    if(e.currentTarget.review)errorBook.open(state.singleMocks.at(-1));
   }
 };
 byId('quickBreakdown').onclick=()=>{

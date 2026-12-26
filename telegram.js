@@ -109,7 +109,9 @@ export async function connect(tg){
     });
     tg.BackButton.onClick(()=>{
       const modal=document.activeElement?.closest('dialog[open]') || document.querySelector('dialog[open]');
-      if(modal===byId('prefs'))backSettings();
+      if(byId('mistakeEditor').open)errorBook.cancel();
+      else if(byId('practiceBook').open)byId('practiceBook').close();
+      else if(modal===byId('prefs'))backSettings();
       else if(modal)modal.close();
       else switchScreen('Home');
     });
@@ -145,10 +147,11 @@ export async function connect(tg){
         byId('vibrate').onchange=e=>{state.vibrate=e.target.checked;saveState()};
       }
       const route=new URLSearchParams(location.search).get('section');
-      const screens={calc:'Calc',universities:'Unis',simulator:'Unis',compare:'Unis',myunis:'Home',favorites:'Unis',progress:'Mocks',profile:'Home'};
+      const screens={calc:'Calc',universities:'Unis',simulator:'Unis',compare:'Unis',myunis:'Home',favorites:'Unis',progress:'Mocks',mistakes:'Mocks',profile:'Home'};
       if(Object.hasOwn(screens,route))switchScreen(screens[route]);
       if(route==='simulator')byId('openSim').click();
       if(route==='myunis')openSavedList();
+      if(route==='mistakes')errorBook.launch();
       if(route==='compare'){
         await ensureCatalog();
         if(state.screen==='Unis' && !document.querySelector('dialog[open]'))compareView();

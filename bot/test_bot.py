@@ -36,7 +36,7 @@ class Bot(unittest.TestCase):
         sim=self.reply("/simulator")
         self.assertIn("Рядом",sim["text"])
         self.assertTrue(sim["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("?section=simulator"))
-        self.assertIn("2.8.1",self.reply("/help")["text"])
+        self.assertIn("2.9",self.reply("/help")["text"])
         self.assertIn("Список поступления",self.reply("/favorites")["text"])
 
     def test_smart_compare(self):
@@ -49,6 +49,15 @@ class Bot(unittest.TestCase):
         self.assertIn('статус',self.reply('/myunis')['text'])
         self.assertIn('приоритет',self.reply('/myunis')['text'])
         self.assertIn('пробника',self.reply('/compare')['text'])
+
+    def test_mistakes(self):
+        self.assertIn('/mistakes',self.reply('/help')['text'])
+        button=self.reply('/mistakes')['reply_markup']['inline_keyboard'][0][0]
+        self.assertTrue(button['web_app']['url'].endswith('?section=mistakes'))
+        self.assertIn('Решил заново',self.reply('/mistakes')['text'])
+        menu=self.reply('/start')['reply_markup']['inline_keyboard']
+        self.assertTrue(any(button in row for row in menu))
+        self.assertEqual(self.reply('/mistakes@EgeCalcBot'), self.reply('/mistakes'))
 
     def test_sections(self):
         for section in SECTIONS:

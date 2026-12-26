@@ -134,8 +134,8 @@ function validBackup(data){
     && (st.plans===undefined || list(st.plans,validPlan))
     && list(st.selected,subject) && st.selected.length>0 && st.selected.length<=5
     && scores(st.primary) && dict(st.tasks) && Object.entries(st.tasks).every(([k,a])=>subject(k)&&list(a,n=>int(n)))
-    && list(st.fullMocks,m=>mock(m)&&scores(m.scores)&&int(m.sum,1100))
-    && list(st.singleMocks,m=>mock(m)&&subject(m.s)&&int(m.v)&&
+    && list(st.fullMocks,m=>mock(m)&&errorBook.valid(m,true)&&scores(m.scores)&&int(m.sum,1100))
+    && list(st.singleMocks,m=>mock(m)&&errorBook.valid(m,false)&&subject(m.s)&&int(m.v)&&
       (m.points===undefined || Array.isArray(m.points) && m.points.length===SUBJECTS[m.s].tasks.length &&
         m.points.every((v,i)=>int(v,SUBJECTS[m.s].tasks[i]))))
     && (st.subjectGoals===undefined || scores(st.subjectGoals)&&Object.values(st.subjectGoals).every(n=>n>0))

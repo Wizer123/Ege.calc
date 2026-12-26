@@ -107,8 +107,18 @@ function mergedProgress(local,remote){
     const records=new Map(local[key].map(m=>[m.id,m]));
     for(const m of remote[key]){
       const old=records.get(m.id);
-      if(old && canonical(old)!==canonical(m))throw Error('conflict');
-      records.set(m.id,m);
+      if(!old){records.set(m.id,m);continue}
+      // A journal edit is independent of the immutable score snapshot.
+      const {mistakes:left,...before}=old, {mistakes:right,...after}=m;
+      if(canonical(before)!==canonical(after))throw Error('conflict');
+      if(!left && !right)continue;
+      const mistakes={...left};
+      for(const [slot,entry] of Object.entries(right||{})){
+        const saved=mistakes[slot];
+        if(!saved || saved.updated<entry.updated)mistakes[slot]=entry;
+        else if(saved.updated===entry.updated && canonical(saved)!==canonical(entry))throw Error('conflict');
+      }
+      records.set(m.id,{...before,mistakes});
     }
     out[key]=[...records.values()].sort((a,b)=>a.id-b.id);
   }
@@ -147,7 +157,7 @@ byId('mergeFile').onchange=async e=>{
     if(!validBackup(data))throw Error();
     const next=mergedProgress(state,data.state);
     const added=next.singleMocks.length+next.fullMocks.length-state.singleMocks.length-state.fullMocks.length;
-    if(!confirm('Добавить пробников: '+added+'. Объединить занятия, цели и избранное? При совпадениях останутся местные цели.'))return;
+    if(!confirm('Добавить пробников: '+added+'. Объединить журнал ошибок, занятия, цели и избранное? При совпадениях останутся местные цели.'))return;
     if(miniLaunch){
       if(!mini || !await mini.restore(next))throw Error();
     }else{
