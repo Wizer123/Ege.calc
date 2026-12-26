@@ -52,7 +52,13 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         p.wait_for_function("syncStatus.textContent.startsWith('Синхронизировано') || syncStatus.textContent.includes('загружена')")
     a=device()
     synced(a)
-    a.evaluate("()=>{state.idPts=7;state.uniBonuses={kfu:0};saveState()}")
+    a.evaluate("""async()=>{
+      await ensureCatalog();
+      const offer=expanded('kazan',cityCache.kazan).find(r=>r.registry==='kfu');
+      state.idPts=7;state.uniBonuses={kfu:0};
+      state.favs=[identity(offer)];
+      compareToggle(offer);
+    }""")
     a.evaluate("()=>{prefs.close();switchScreen('Mocks');setMockMode('calendar');editPlan()}")
     a.select_option('#planSubject','inf')
     a.select_option('#leadTime','60')
@@ -65,15 +71,20 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     b.locator('#syncPull').click()
     synced(b)
     assert b.evaluate('state.idPts===7 && state.uniBonuses.kfu===0 && state.plans[0].lead===60')
-    b.evaluate("()=>{state.primary.inf=10;saveState()}")
+    b.wait_for_function('compared.size===1 && state.favs[0]===state.comparisonKeys[0]')
+    a.evaluate("()=>{switchScreen('Home');openSavedList()}")
+    a.wait_for_selector('#savedList [data-status]')
+    b.evaluate("()=>{state.applicationStages={[state.favs[0]]:2};state.primary.inf=10;saveState()}")
     b.wait_for_timeout(2000)
     a.evaluate("window.dispatchEvent(new Event('online'))")
     a.wait_for_function('state.primary.inf===10')
+    a.wait_for_function("savedList.querySelector('[data-status]')?.value==='2' && compared.size===1")
     a.reload()
     a.wait_for_function("syncBadge.textContent==='Подключено'")
     c=device()
     c.locator('#syncMerge').click()
     synced(c)
+    assert c.evaluate("state.comparisonKeys.length===1 && state.favs.length===1")
     b.evaluate("()=>{state.idPts=8;saveState()}")
     b.locator('#syncChoices').wait_for()
     b.locator('#syncPull').click()

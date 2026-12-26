@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 2.7 · От пробника до вуза · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 2.8 · Smart Compare · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -488,7 +488,7 @@
     .result .chart[hidden] {display:none}
     #singleMockScore {min-width:0}
 </style>
-<link rel="stylesheet" href="./look.css?v=25">
+<link rel="stylesheet" href="./look.css?v=28">
 <link rel="stylesheet" href="./study.css?v=19">
 <link rel="stylesheet" href="./smart.css?v=24home">
 <style>
@@ -503,10 +503,11 @@
 <link rel="stylesheet" href="./ui.css?v=22n">
 <link rel="stylesheet" href="./progress.css?v=27">
 <link rel="stylesheet" href="./simulator.css?v=27">
+<link rel="stylesheet" href="./compare.css?v=28">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.7</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.8</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
   <div id="storageNotice" role="alert" class="card" hidden></div>
 <main class="screen" id="screenHome">
@@ -533,8 +534,11 @@
   <div id="homeTrend"><div class="progressHead"><h2>Динамика пробников</h2><button class="addScore" onclick="quickMock()" aria-label="Добавить пробник с главной">＋ Записать</button></div>
   <section class="card study result"><div id="focusTabs"></div><div id="insight"></div><button class="btn-sec" id="focusAction"></button></section></div>
   <details id="homeAwards" class="card study"><summary>Достижения <span id="awardCount"></span></summary><div id="awards"></div></details>
-
+  <section class="card" id="homeUnis" aria-label="Мои вузы"></section>
 </main>
+<dialog id="savedList" aria-label="Мои вузы"></dialog>
+<dialog id="program" aria-labelledby="programTitle"></dialog>
+<dialog id="comparison" aria-label="Сравнение направлений"></dialog>
 <dialog id="moveBlock" aria-labelledby="moveTitle"><h3 id="moveTitle"></h3><p>На какое место поставить блок?</p><div id="positions"></div><button class="btn-sec" onclick="this.closest('dialog').close()">Отмена</button></dialog>
 <dialog id="homePrefs" aria-labelledby="homeTitle">
   <div class="heading"><button class="square" aria-label="Назад" onclick="this.closest('dialog').close()"><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button><h2 id="homeTitle">Главный экран</h2></div>
@@ -545,6 +549,7 @@
     <label><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg>План на сегодня<input role="switch" type="checkbox" checked data-block="studyPanel"></label>
     <label><svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg>Динамика пробников<input role="switch" type="checkbox" checked data-block="homeTrend"></label>
     <label><svg class="glyph" aria-hidden="true"><use href="#i-medal"/></svg>Достижения<input role="switch" type="checkbox" checked data-block="homeAwards"></label>
+    <label><svg class="glyph" aria-hidden="true"><use href="#i-uni"/></svg>Мои вузы<input role="switch" type="checkbox" checked data-block="homeUnis"></label>
   </div>
   <p>Скрытые блоки можно вернуть в любой момент. Прогресс сохранится.</p>
   <button class="btn-sec" id="showBlocks">Показать все блоки</button>
@@ -561,6 +566,7 @@
 <button  data-page="about"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>О приложении</b><small>Версия и обновления</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 </div>
   <div class="card" data-section="about" hidden>
+    <h3>2.8 · Smart Compare</h3><p>Листай сравнение вузов, смотри историю проходных баллов и открывай избранное с главной. Обновлены данные ВШЭ в Санкт-Петербурге, Нижнем Новгороде и Перми.</p>
     <h3>2.7 · От пробника до вуза</h3><p>Проверь вузы по сохранённому пробнику. Найди направления, до которых не хватает нескольких баллов, и попробуй изменить один предмет.</p>
     <h3>2.6 · Симулятор поступления</h3><p>Меняй сумму ЕГЭ или баллы по предметам в разделе «Вузы». Сравнивай направления и избранное с проходными 2026 года. Баллы в калькуляторе остаются прежними.</p>
     <h3>2.5 · Поступление</h3><p>Статусы в избранном, источники данных и сравнение пробников по одинаковым предметам.</p>
@@ -625,7 +631,7 @@
     <p class="muted">Для ручного переноса экспортируй данные и выбери «Объединить прогресс» на другом устройстве. Пробники, занятия и избранное добавятся без повторов.</p>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 2.7 · От пробника до вуза</center>
+  <center class="muted">Ege.calc 2.8 · Smart Compare</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -779,7 +785,6 @@
         </button>
         <div id="paidNotice" class="muted"></div>
         <button id="showCompare" class="btn-sec" hidden></button>
-        <dialog id="comparison" aria-label="Сравнение направлений"></dialog>
       <details class="study" id="strategyBox" ontoggle="renderUnis(true)"><summary>Стратегия поступления · <span id="basis">Бюджет</span></summary>
         <select id="tier" aria-label="Группа направлений" onchange="renderUnis(true)">
           <option value="">Все направления</option>
@@ -830,7 +835,6 @@
         <p class="muted" style="margin:10px 0">Цена — от минимальной за год. Ограничения бюджета и платного действуют вместе. Записи без нужных данных скрываются.</p>
         <button class="btn-sec" type="button" id="clearOffers">Сбросить фильтры</button>
       </details>
-      <dialog id="program" aria-labelledby="programTitle"></dialog>
       <div class="field-lbl">Предметы · ЕГЭ + ДВИ</div>
       <div class="subject-modes" role="group" aria-label="Выбор предметов">
         <button id="fromCalc" aria-pressed="true">Из калькулятора</button>
@@ -1106,6 +1110,7 @@
           st.cities = st.city ? [st.city] : ['kazan'];
         }
         ['ids', 'favs', 'customUnis', 'fullMocks', 'singleMocks'].forEach(k => { if (!Array.isArray(st[k])) st[k] = []; });
+        if(!st.favs.every(k=>typeof k==='string'))throw Error('favs');
         if (!st.favPriorities || typeof st.favPriorities !== 'object') st.favPriorities = {};
         if(st.uniBonuses!==undefined && (!st.uniBonuses || typeof st.uniBonuses!=='object' ||
           Array.isArray(st.uniBonuses) || Object.values(st.uniBonuses).some(n=>!Number.isInteger(n)||n<0||n>10)))throw Error('uniBonuses');
@@ -1805,6 +1810,7 @@
             const next='kazan'+key.slice(3);
             if(!state.favs.includes(next)) state.favs.push(next);
             if(state.favPriorities[key]) state.favPriorities[next]??=state.favPriorities[key];
+            if(state.applicationStages?.[key]!==undefined) state.applicationStages[next]??=state.applicationStages[key];
           }
         }
         const updTxt = !Array.isArray(data) && data.updated ? ` • обн. ${data.updated}` : '';
@@ -2097,8 +2103,8 @@
     const tuitionLabel = item => !item.tuition ? 'Нет данных'
       : amount(item.tuition) + (item.tuitionMax ? '–' + amount(item.tuitionMax) : '') + ' ₽';
     let displayed = [];
-    function openProgram(index) {
-      const item = displayed[index];
+    function openProgram(index) { showProgram(displayed[index]); }
+    function showProgram(item) {
       if (!item) return;
       const dialog = byId('program');
       const scores=new Map(state.selected.map(k=>[k,getSec(k)]));
@@ -2119,7 +2125,7 @@
         ${exams.length ? '<button class="btn">Сохранить баллы ДВИ</button>' : ''}</form>
         <p class="muted">Сравнение с прошлым набором не гарантирует поступление.</p>
         ${admissionLink(item)}${facts(item)}${sourceLinks(item)}
-        ${!item.registry || item.registry==='spbpu'?link(item.source,'Требования'):''}${catalog && !['hse','kfu'].includes(item.registry) ? link(catalog+'/priem-2026/prikazy','Приказы')+link(catalog+'/stoimost','Стоимость') : ''}`;
+        ${!item.registry || item.registry==='spbpu'?link(item.source,'Требования'):''}${catalog && !item.registry?.startsWith('hse') && item.registry!=='kfu' ? link(catalog+'/priem-2026/prikazy','Приказы')+link(catalog+'/stoimost','Стоимость') : ''}`;
       wireCost(item);
       const form = byId('dviForm');
       const values = () => Array.from(form.querySelectorAll('input'), el => el.value === '' ? null : el.valueAsNumber);
@@ -2217,6 +2223,7 @@
       }).filter(row=>accept(row,evaluations.get(row).score));
 
       const filtered=strategyCounts(eligible,evaluations);
+      const compareLimit=comparisonKeys().length>=5;
       if (order) {
         const rank = row => row[order] ? (['places','paidSeats'].includes(order) ? -row[order] : row[order]) : Infinity;
         filtered.sort((a,b)=>rank(a)-rank(b));
@@ -2314,7 +2321,7 @@
           ${Object.keys(item.history||{}).length?`<span class="historyBadge">Баллы за ${Object.keys(item.history)[0]}–2026 ↗</span>`:''}
           <div class="uni-foot"><div><div class="uni-estimate">${estimate}${category && byId('strategyBox').open?' · '+category:''}</div></div>
             <button type="button">${item.dvi?.length ? 'ДВИ и детали' : 'Подробнее'} →</button>
-          </div><button class="compare-choice" aria-pressed="${compared.has(key)}" ${compared.size>=5&&!compared.has(key)?'disabled':''}>${compared.has(key)?'✓ В сравнении':'＋ Сравнить'}</button>${prioHtml}
+          </div><button class="compare-choice" aria-pressed="${compared.has(key)}" ${compareLimit&&!compared.has(key)?'disabled':''}>${compared.has(key)?'✓ В сравнении':'＋ Сравнить'}</button>${prioHtml}
         </article>`;
       }).join('');
 
@@ -2326,7 +2333,11 @@
 
     function toggleFav(key) {
       if (state.favs.includes(key)) {
-        state.favs = state.favs.filter(x => x !== key);
+        // Removing a migrated favourite must also remove its old Kazan alias.
+        const old=key.replace(/^kazan\|/,'kzn|');
+        state.favs = state.favs.filter(x => x !== key && x !== old);
+        delete state.favPriorities[old];
+        if(state.applicationStages)delete state.applicationStages[old];
         delete state.favPriorities[key];
         if(state.applicationStages)delete state.applicationStages[key];
       } else {
@@ -2741,14 +2752,15 @@
     });
 
   </script>
-  <script src="./look.js?v=25"></script>
-  <script src="./data/admission-2026.js?v=24"></script>
-  <script src="./admission.js?v=25"></script>
+  <script src="./look.js?v=28"></script>
+  <script src="./data/admission-2026.js?v=28"></script>
+  <script src="./admission.js?v=28"></script>
+  <script src="./compare.js?v=28"></script>
   <script src="./study.js?v=23stats"></script>
-  <script src="./smart.js?v=25"></script>
-  <script src="./sync.js?v=23"></script>
+  <script src="./smart.js?v=28"></script>
+  <script src="./sync.js?v=28"></script>
   <div id="feedback" role="status" hidden></div>
-  <script src="./ui.js?v=23"></script>
+  <script src="./ui.js?v=28"></script>
   <script src="./progress.js?v=27"></script>
   <script src="./planner.js?v=23"></script>
   <dialog id="simulator" aria-labelledby="simTitle">
@@ -2826,7 +2838,7 @@
     if(miniLaunch){
       document.body.inert=true;
       try {
-        const mod=await import('./telegram.js?v=27');
+        const mod=await import('./telegram.js?v=28');
         mini=await mod.connect(await miniReady);
       } catch {
         document.querySelector('.brand').after('Telegram недоступен. Данные этой сессии не сохраняются.');

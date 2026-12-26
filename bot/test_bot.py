@@ -36,8 +36,17 @@ class Bot(unittest.TestCase):
         sim=self.reply("/simulator")
         self.assertIn("Рядом",sim["text"])
         self.assertTrue(sim["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("?section=simulator"))
-        self.assertIn("2.7",self.reply("/help")["text"])
+        self.assertIn("2.8",self.reply("/help")["text"])
         self.assertIn("Список поступления",self.reply("/favorites")["text"])
+
+    def test_smart_compare(self):
+        menu=self.reply('/start')['reply_markup']['inline_keyboard']
+        links=[b['web_app']['url'].split('section=')[-1] for row in menu for b in row]
+        for cmd in ('myunis','compare'):
+            self.assertIn(cmd,links)
+            self.assertIn('/'+cmd,self.reply('/help')['text'])
+        self.assertIn('до пяти',self.reply('/compare')['text'])
+        self.assertIn('статус',self.reply('/myunis')['text'])
 
     def test_sections(self):
         for section in SECTIONS:

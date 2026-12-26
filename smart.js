@@ -124,6 +124,10 @@ function mergedProgress(local,remote){
   out.target=local.target??remote.target;
   out.favs=[...new Set([...local.favs,...remote.favs])];
   if(local.applicationStages||remote.applicationStages)out.applicationStages={...remote.applicationStages,...local.applicationStages};
+  if(local.comparisonKeys || remote.comparisonKeys){
+    const keys=[...(local.comparisonKeys||[]),...(remote.comparisonKeys||[])];
+    out.comparisonKeys=[...new Set(keys)].slice(0,5);
+  }
   out.favPriorities={...remote.favPriorities,...local.favPriorities};
   if(local.uniBonuses||remote.uniBonuses)out.uniBonuses={...remote.uniBonuses,...local.uniBonuses};
   out.customUnis=[...local.customUnis];

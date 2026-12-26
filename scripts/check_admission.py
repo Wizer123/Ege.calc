@@ -123,7 +123,7 @@ with sync_playwright() as pw:
       return [rows.length,rows.filter(r=>r.registry).length,rows.filter(r=>Object.keys(r.history||{}).length).length]
     }""")
     print(counts)
-    assert counts[1:]==[158,143]
+    assert counts[1:]==[203,186]
     assert ev('''()=>{
       const rows=expanded('sankt-peterburg',cityCache['sankt-peterburg']);
       const physics=rows.filter(r=>r.l==='itmo' && courseCode(r)==='03.03.02' && r.registry);

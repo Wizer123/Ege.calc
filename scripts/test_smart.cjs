@@ -20,6 +20,8 @@ const result=mergedProgress(a,b);
 assert.deepEqual(result.subjectGoals,{inf:88,rus:85});
 assert.deepEqual(result.favs,['a','b']);
 assert.deepEqual(mergedProgress(result,b),result);
+assert.deepEqual(mergedProgress({...a,comparisonKeys:['b','a']},{...b,comparisonKeys:['a','c','d','e','f']}).comparisonKeys,['b','a','c','d','e']);
+assert.deepEqual(mergedProgress(a,{...b,comparisonKeys:['c']}).comparisonKeys,['c']);
 assert.equal(a.singleMocks.length,1);
 assert.throws(()=>mergedProgress(a,{...b,singleMocks:[{id:1,v:75}]}));
 console.log('Forecast, strategy, streak and merge OK');

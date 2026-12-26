@@ -74,7 +74,7 @@ export async function connect(tg){
       --insetBottom:max(env(safe-area-inset-bottom),calc(var(--tg-safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px)))}
     body{padding-top:calc(16px + var(--insetTop));padding-bottom:calc(95px + var(--insetBottom))}
     .bottom-nav{padding-bottom:calc(6px + var(--insetBottom))}
-    dialog#prefs,dialog#program,dialog#comparison{max-height:calc(95dvh - var(--insetTop) - var(--insetBottom));margin-top:calc(2dvh + var(--insetTop))}
+    dialog#prefs,dialog#program,dialog#comparison,dialog#savedList{max-height:calc(95dvh - var(--insetTop) - var(--insetBottom));margin-top:calc(2dvh + var(--insetTop))}
     #hello{color:var(--purple);overflow-wrap:anywhere;font-weight:600;margin:8px 0}
     #tgStatus{font-size:.84rem;color:var(--muted);margin:8px 0 12px}
   `;
@@ -108,7 +108,7 @@ export async function connect(tg){
       if(state.vibrate!==false&&e.target.closest('button,.task-pill'))tg.HapticFeedback.selectionChanged();
     });
     tg.BackButton.onClick(()=>{
-      const modal=document.querySelector('dialog[open]');
+      const modal=document.activeElement?.closest('dialog[open]') || document.querySelector('dialog[open]');
       if(modal===byId('prefs'))backSettings();
       else if(modal)modal.close();
       else switchScreen('Home');
@@ -145,9 +145,14 @@ export async function connect(tg){
         byId('vibrate').onchange=e=>{state.vibrate=e.target.checked;saveState()};
       }
       const route=new URLSearchParams(location.search).get('section');
-      const screens={calc:'Calc',universities:'Unis',simulator:'Unis',favorites:'Unis',progress:'Mocks',profile:'Home'};
+      const screens={calc:'Calc',universities:'Unis',simulator:'Unis',compare:'Unis',myunis:'Home',favorites:'Unis',progress:'Mocks',profile:'Home'};
       if(Object.hasOwn(screens,route))switchScreen(screens[route]);
       if(route==='simulator')byId('openSim').click();
+      if(route==='myunis')openSavedList();
+      if(route==='compare'){
+        await ensureCatalog();
+        if(state.screen==='Unis' && !document.querySelector('dialog[open]'))compareView();
+      }
       if(route==='favorites'){
         await ensureCatalog();
         if(state.screen!=='Unis')return;

@@ -55,6 +55,7 @@ function renderThreshold(key, score) {
 }
 
 function renderHome() {
+  renderHomeUnis();
   renderDashboard();
   const target = targetScore(), score = getTotalUserScore();
   const pct = score >= target ? 100 : Math.min(99,Math.round(score*100/target));
@@ -214,6 +215,7 @@ function initHomeBlocks(){
     const off=switches.filter(el=>!el.checked).map(el=>el.dataset.block);
     byId('showBlocks').disabled=!off.length;
     if(save) {
+      renderHomeUnis();
       try { localStorage.setItem(key,JSON.stringify(off)); }
       catch { byId('blockStatus').textContent='Выбор действует до перезагрузки страницы'; }
     }

@@ -71,9 +71,12 @@ const syncCloud=(()=>{
       if(!accents[state.accent])state.accent=0;
       compared.clear();updateCompareCount();
       applyLook();renderAll();renderHome();renderStudy();
+      if(byId('savedList').open)openSavedList();
       if(citiesList.length){
         renderCityChips();
-        loadSelectedCities().then(restoreComparison);
+        loadSelectedCities().then(restoreComparison).then(()=>{
+          if(byId('comparison').open)compareView();
+        });
       }
     }finally{applying=false}
   }

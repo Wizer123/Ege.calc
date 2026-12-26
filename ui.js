@@ -167,8 +167,9 @@ function initOrder(){
   }
   try{
     const saved=JSON.parse(localStorage.getItem(key));
-    if(Array.isArray(saved) && saved.length===rows.size && new Set(saved).size===rows.size &&
-      saved.every(id=>rows.has(id)))saved.forEach(id=>list.append(rows.get(id)));
+    if(Array.isArray(saved) && saved.every(id=>rows.has(id))){
+      for(const id of new Set([...saved,...rows.keys()]))list.append(rows.get(id));
+    }
   }catch{}
   arrange(false);
 }

@@ -43,7 +43,21 @@ const hseProfiles={
 };
 // The group-level catalog remains available to restore existing saved entries.
 const hseSlug='gosudarstvennyy-universitet-vysshaya-shkola-ekonomiki';
+const regionalHse={
+  'sankt-peterburg':'hseSpb','nizhniy-novgorod':'hseNn',perm:'hsePerm'
+};
+function campusSources(host,path,exams,seats,fees,results){
+  const root='https://'+host+'.hse.ru/';
+  const page=root+path+'/';
+  return [['Испытания',page+exams],['Места',page+seats],['Цена 2026',page+fees],
+    ['Общежития',root+'dormitory/'],['Справочник ВШЭ',hseGuide],
+    ...results.map(([label,slug])=>[label,page+slug])];
+}
 const profileSources={
+  hseSpb:campusSources('spb','ba','minimum','kolbak','fee',
+    [2024,2025,2026].map(y=>['Баллы '+y,'statistics'+y])),
+  hseNn:campusSources('nnov','bacnn','minpoints','numbs','commbak',[['Итоги приёма','statist']]),
+  hsePerm:campusSources('perm','bacalavr','minball','br','forms_of_contracts',[['Бюджет 2026','oldballs']]),
   hse:[
     ['Испытания','https://ba.hse.ru/minkrit'],['Места','https://ba.hse.ru/kolmest'],
     ['ИД','https://ba.hse.ru/dost'],['Цена 2026','https://ba.hse.ru/price'],
@@ -67,19 +81,20 @@ function enrichPrograms(city,rows){
       // Independent official figures must not be mixed with other paid groups.
       if(r.l==='spbpu' && r.orders?.length){delete r.orders;delete r.paidSeats}
     }
-    return;
   }
-  const registry=city.id==='moskva'?'hse':city.id==='kazan'?'kfu':null;
+  const campus=regionalHse[city.id];
+  const registry=campus || (city.id==='moskva'?'hse':city.id==='kazan'?'kfu':null);
   if(!registry)return;
-  const slug=registry==='hse'?hseSlug:'kfu';
+  const slug=campus?rows.find(r=>r.u.includes('филиал НИУ ВШЭ'))?.l:registry==='hse'?hseSlug:'kfu';
+  if(!slug)return;
   const base=rows.filter(r=>r.l===slug && !r.format);
   const codes=new Set(intake26[registry].map(courseCode));
   for(const r of base)if(codes.has(courseCode(r)))r.legacyGroup=true;
   for(const entry of intake26[registry]){
     const parent=base.find(r=>courseCode(r)===courseCode(entry));
     const profile={...entry,_cid:city.id,_cname:city.name,registry,format:0,year:2026,l:slug,
-      u:parent?.u || (registry==='hse'?'НИУ ВШЭ (Вышка)':'КФУ'),direction:parent?.p,
-      gov:parent?.gov,dorm:parent?.dorm,source:profileSources[registry][0][1]};
+      u:parent?.u || base[0]?.u || (registry==='hse'?'НИУ ВШЭ (Вышка)':'КФУ'),direction:parent?.p,
+      gov:campus?true:parent?.gov,dorm:campus?!entry.p.includes('(онлайн)'):parent?.dorm,source:profileSources[registry][0][1]};
     const i=rows.findIndex(r=>r.l===slug && r.p===entry.p);
     if(i<0)rows.push(profile);
     else rows[i]=profile;
@@ -88,7 +103,7 @@ function enrichPrograms(city,rows){
 function yearTable(r){
   if(!r.history || !Object.keys(r.history).length)return '';
   const years={...r.history,2026:[r.b,r.c,r.tuition]};
-  return `<table class="intakeYears"><caption>Проходные баллы и цена за год</caption>
+  return scoreHistory(years)+`<table class="intakeYears"><caption>Проходные баллы и цена за год</caption>
     <thead><tr><th>Год</th><th>Бюджет</th><th>Платное</th><th>₽ / год</th></tr></thead>
     <tbody>${Object.entries(years).reverse().map(([year,[b,c,fee]])=>
       `<tr><th scope="row">${year}</th><td>${b??'—'}</td><td>${c??'—'}</td><td>${fee?(year==='2026'&&r.tuitionMax?'от ':'')+amount(fee):'—'}</td></tr>`).join('')}</tbody></table>`;
@@ -224,7 +239,7 @@ function admissionLink(r){
     kfu:'https://admissions.kpfu.ru/bakalavriat-specialitet/informaciya-o-priyome/pravila-priyoma/',
     itmo:'https://abit.itmo.ru/page/66'
   };
-  const url=Object.hasOwn(rules,r.l)?rules[r.l]:null;
+  const url=r.registry?.startsWith('hse')?rules[hseSlug]:Object.hasOwn(rules,r.l)?rules[r.l]:null;
   const href=url||r.source||catalogRoot+r.l;
   if(!/^https:\/\//.test(href))return '';
   const label=url?(r.l==='mgu'?'Правила приёма · 2026':'Правила приёма вуза'):r.source?'Источник требований':'Карточка в каталоге';
@@ -239,7 +254,7 @@ function facts(r){
   if(r.official) return '<p>Приём 2026 · минимум 60 за каждый экзамен. Проходные баллы и стоимость не указаны.</p>';
   const root=catalogRoot+r.l;
   const note=r.registry==='kfu'?'Цена первого курса для граждан РФ и СНГ. Если данные ИТИС и сводки КФУ расходятся, балл скрыт.':
-    r.registry==='hse'?'Места по плану приёма, включая квоты. Балл на бюджет не указан, если места заняты по приоритетному зачислению или бюджета нет.':
+    r.registry?.startsWith('hse')?'Места по плану приёма, включая квоты. Балл на бюджет не указан, если места заняты по приоритетному зачислению или бюджета нет.':
     'Цена и балл могут относиться к разным профилям. Сверь минимумы ЕГЭ и ДВИ с вузом.';
   return `<p class="muted">${[r.gov?'Государственный':'',r.dorm?'Есть общежитие':''].filter(Boolean).join(' · ')}</p>
     ${r.l?'<p class="muted">Приём 2026. ' + note + ' Прочерк — нет подтверждённого значения.</p>':''}
@@ -266,95 +281,159 @@ byId('funding').onclick=e=>{
   chooseFunding(e.target.dataset.fund);
   renderUnis(true);
 };
+function comparisonKeys(){
+  const raw=Array.isArray(state.comparisonKeys)?state.comparisonKeys:[];
+  return [...new Set(raw.filter(k=>typeof k==='string').map(k=>k.replace(/^kzn\|/,'kazan|')))].slice(0,5);
+}
+function removeComparison(key){
+  compared.delete(key);
+  state.comparisonKeys=comparisonKeys().filter(k=>k!==key);
+  saveState();
+  updateCompareCount();
+  renderUnis();
+}
 function compareToggle(r){
-  const k=identity(r);
-  if(compared.has(k))compared.delete(k);
-  else if(compared.size<5)compared.set(k,r);
-  else return;
-  state.comparisonKeys=[...compared.keys()];
+  const k=identity(r), keys=comparisonKeys();
+  if(compared.has(k))return removeComparison(k);
+  if(!keys.includes(k) && keys.length>=5)return;
+  compared.set(k,r);
+  if(!keys.includes(k))keys.push(k);
+  state.comparisonKeys=keys;
   saveState();
   updateCompareCount();
   renderUnis();
 }
 function updateCompareCount(){
-  byId('showCompare').hidden=!compared.size;
-  byId('showCompare').textContent=`Сравнить · ${compared.size} из 5`;
+  const count=comparisonKeys().length;
+  byId('showCompare').hidden=!count;
+  byId('showCompare').textContent=`Сравнить · ${count} из 5`;
 }
-function comparisonTable(rows,year){
-  return `<table class="intakeYears shortlist"><thead>
-    <tr><th>Программа</th><th>Бюджет</th><th>Платное</th><th>₽ / год</th></tr></thead>
-    <tbody>${rows.map((r,i)=>{
-      const [b,c,fee]=year==='2026'?[r.b,r.c,r.tuition]:(r.history?.[year]||[]);
-      const school=r.registry==='hse'?'НИУ ВШЭ':r.u;
-      const title=r.l?r.p.replace(/ \(\d{2}\.0[35]\.\d{2}\)/,''):r.p;
-      return `<tr><th scope="row"><button data-jump="${i}" aria-label="${safe(r.u+' · '+r.p)}">${safe(school)}<span>${safe(title)}</span></button></th>
-        <td>${b||'—'}</td><td>${c||'—'}</td>
-        <td>${fee?(year==='2026'&&r.tuitionMax?'от ':'')+amount(fee):'—'}</td></tr>`;
-    }).join('')}</tbody></table>`;
+function showUnavailable(dialog,keys){
+  if(!keys.length)return;
+  const panel=document.createElement('div');
+  panel.className='missingPrograms';
+  panel.innerHTML='<p>Часть программ не загрузилась. Они остались в сравнении.</p>'+
+    keys.map((k,i)=>`<div><span>${safe(k.split('|').slice(1).join(' · '))}</span><button data-unavailable="${i}">Убрать</button></div>`).join('')+
+    '<button class="btn-sec" id="retryCompare">Повторить загрузку</button>';
+  dialog.querySelector('.sheet-head').after(panel);
+  panel.onclick=async e=>{
+    if(e.target.id==='retryCompare'){
+      e.target.disabled=true;
+      await ensureCatalog();
+      await restoreComparison();
+    }else if(e.target.hasAttribute('data-unavailable')){
+      removeComparison(keys[e.target.dataset.unavailable]);
+    }else return;
+    if(dialog.open)compareView();
+  };
 }
 function compareView(){
   const dialog=byId('comparison');
+  dialog.matrixObserver?.disconnect();
   const scores=new Map(state.selected.map(k=>[k,getSec(k)]));
-  const rows=[...compared.values()];
+  const keys=comparisonKeys();
+  const rows=keys.map(k=>compared.get(k)).filter(Boolean);
+  const missing=keys.filter(k=>!compared.has(k));
+  if(!rows.length){
+    dialog.innerHTML='<div class="sheet-head"><b>Сравнение</b><button id="closeCompare">Закрыть ×</button></div>'+
+      '<p>В разделе «Вузы» нажми «＋ Сравнить» на карточках программ. Можно выбрать до пяти.</p><button class="btn" id="pickOffers">Выбрать программы</button>';
+    showUnavailable(dialog,missing);
+    byId('pickOffers').onclick=byId('closeCompare').onclick=()=>dialog.close();
+    if(!dialog.open)dialog.showModal();
+    return;
+  }
+  const cache=new Map();
+  const values=rows.map(r=>evaluateOffer(r,scores,cache));
   const duration=byId('compareTerm')?.value || '4';
+  const differences=rows.length>1 && byId('onlyDifferences')?.checked;
   const years=['2026','2025','2024'].filter(y=>y==='2026'||rows.some(r=>r.history?.[y]));
   const year=byId('compareYear')?.value;
   dialog.innerHTML='<div class="sheet-head"><b>Сравнение · '+rows.length+'</b><button id="closeCompare">Закрыть ×</button></div>'+
-    `<label class="bonusField">Год приёма
+    `<div class="matrixTools"><label class="bonusField">Приём
       <select id="compareYear">${years.map(y=>`<option ${year===y?'selected':''}>${y}</option>`).join('')}</select></label>
-    <div id="shortlist"></div>
-    <label class="bonusField">Срок для расчёта
+      <div id="matrixNav"><button aria-label="Предыдущая программа">‹</button><button aria-label="Следующая программа">›</button></div>
+    </div>
+    <div id="shortlist" role="region" aria-label="Сравнение программ" tabindex="0"></div>
+    <p class="matrixNote" id="allSame" hidden>За этот год показатели совпадают.</p>
+    <div class="matrixOptions">
+    <label ${rows.length<2?'hidden':''}><input type="checkbox" id="onlyDifferences" ${differences?'checked':''}> Только отличия</label>
+    <label class="bonusField">Срок
       <select id="compareTerm">${[3,3.5,4,4.5,5,5.5,6].map(n=>`<option value="${n}">${String(n).replace('.',',')} г.</option>`).join('')}</select></label>
-    <p class="muted">Год меняет таблицу. Ниже — расчёт по данным 2026 года без индексации и гарантий зачисления. Прочерк — нет данных.</p>`+
+    </div>
+    <p class="matrixNote" id="matrixNote"></p>
+    <p class="muted">Расчёт по цене 2026/27 без индексации. Баллы прошлых лет не гарантируют поступление.</p>`+
     rows.map((r,i)=>{
-      const v=evaluateOffer(r,scores,new Map());
+      const v=values[i];
       return `<section><b>${safe(r.u)} · ${safe(r._cname)}</b><p>${safe(r.p)}</p>
         <p class="muted">${safe(examLine(r))}</p>
         <p>${breakdown(v)}</p>
         ${summary(r,v.score)}
         <strong class="comparePrice"></strong>
-        ${yearTable(r)}${sourceLinks(r)}
+        ${yearTable(r)}${admissionLink(r)}${sourceLinks(r)}
         <button class="btn-sec" data-drop="${i}">Убрать из сравнения</button></section>`;
     }).join('');
+  showUnavailable(dialog,missing);
   const picker=byId('compareYear');
   const list=byId('shortlist');
-  picker.onchange=()=>{list.innerHTML=comparisonTable(rows,picker.value)};
-  picker.onchange();
+  setupMatrix(list,picker,rows,values);
   list.onclick=e=>{
     const button=e.target.closest('[data-jump]');
     if(button)dialog.querySelectorAll('section')[Number(button.dataset.jump)].scrollIntoView({block:'start'});
   };
   const term=byId('compareTerm');
   term.value=duration;
-  term.onchange=()=>dialog.querySelectorAll('.comparePrice').forEach((el,i)=>{
-    const r=rows[i], n=Number(term.value);
-    el.textContent=r.tuition?'За '+term.selectedOptions[0].textContent+' · '+tuitionLabel({tuition:r.tuition*n,tuitionMax:r.tuitionMax*n}):'';
-  });
-  term.onchange();
+  term.onchange=()=>{
+    picker.onchange();
+    dialog.querySelectorAll('.comparePrice').forEach((el,i)=>{
+      const r=rows[i], n=Number(term.value);
+      el.textContent=r.tuition?'За '+term.selectedOptions[0].textContent+' · '+tuitionLabel({tuition:Math.round(r.tuition*n),tuitionMax:Math.round(r.tuitionMax*n)}):'';
+    });
+  };
   byId('closeCompare').onclick=()=>dialog.close();
   dialog.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{
     compareToggle(rows[Number(b.dataset.drop)]);
-    if(compared.size)compareView();else dialog.close();
+    if(comparisonKeys().length)compareView();else dialog.close();
   });
   if(!dialog.open)dialog.showModal();
+  term.onchange();
   dialog.scrollTop=0;
 }
 byId('showCompare').onclick=compareView;
 
-async function restoreComparison(){
-  if(!Array.isArray(state.comparisonKeys))return;
-  const keys=state.comparisonKeys.filter(k=>typeof k==='string').slice(0,5);
-  const ids=[...new Set(keys.map(k=>k.split('|')[0]))].filter(id=>citiesList.some(c=>c.id===id));
-  await Promise.allSettled(ids.map(id=>fetchOneCity(id)));
-  if(compared.size)return;
-  for(const k of keys){
-    const id=k.split('|')[0];
-    if(!ids.includes(id)||!cityCache[id])continue;
-    const custom=state.customUnis.filter(r=>r.city===id).map(r=>({...r,_cid:id,_cname:citiesList.find(c=>c.id===id).name}));
-    const row=custom.find(r=>identity(r)===k)||expanded(id,cityCache[id]).find(r=>identity(r)===k);
-    if(row)compared.set(k,row);
+// Cache only requested cities. Replacing the paid supplement invalidates the expanded rows.
+const offerIndexes=new WeakMap();
+async function findPrograms(keys){
+  const ids=new Set(keys.map(k=>k.split('|')[0]));
+  const cities=citiesList.filter(c=>ids.has(c.id));
+  const names=new Map(cities.map(c=>[c.id,cleanTitle(c.name)]));
+  const custom=new Map();
+  for(const u of state.customUnis){
+    if(!ids.has(u.city))continue;
+    const r={...u,_cid:u.city,_cname:names.get(u.city)||u.city};
+    custom.set(identity(r),r);
   }
+  const required=new Set(keys.filter(k=>!custom.has(k)).map(k=>k.split('|')[0]));
+  const targets=cities.filter(c=>required.has(c.id));
+  for(let i=0;i<targets.length;i+=6){
+    await Promise.allSettled(targets.slice(i,i+6).map(c=>fetchOneCity(c.id)));
+  }
+  return keys.map(k=>{
+    if(custom.has(k))return custom.get(k);
+    const id=k.split('|')[0];
+    if(!names.has(id)||!cityCache[id])return;
+    const rows=expanded(id,cityCache[id]);
+    if(!offerIndexes.has(rows))offerIndexes.set(rows,new Map(rows.map(r=>[identity(r),r])));
+    return offerIndexes.get(rows).get(k);
+  }).filter(Boolean);
+}
+async function restoreComparison(){
+  const before=state.comparisonKeys;
+  if(!Array.isArray(before))return;
+  const rows=await findPrograms(comparisonKeys());
+  if(before!==state.comparisonKeys)return;
+  for(const row of rows)compared.set(identity(row),row);
   updateCompareCount();
+  if(state.screen==='Unis' && rows.length)renderUnis();
 }
 
 const belowInnoMinimum=scores=>[scores.get('math'),scores.get('rus'),Math.max(scores.get('inf')||0,scores.get('phys')||0)].some(n=>!(n>=60));

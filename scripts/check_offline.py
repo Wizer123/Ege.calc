@@ -73,5 +73,12 @@ with sync_playwright() as pw:
     page.wait_for_function("Number(simPrograms.querySelector('b').textContent)>"+str(expected))
     page.tap('[data-view=saved]')
     assert page.evaluate("simResults.innerText.includes('Казань')")
+    page.evaluate("()=>{simulator.close();switchScreen('Home')}")
+    page.wait_for_selector('#homeUnis .savedRow')
+    page.tap('#allSaved')
+    page.tap('#savedList [data-add]')
+    page.tap('#savedCompare')
+    page.wait_for_selector('#shortlist [data-jump]')
+    assert page.evaluate('shortlist.innerText.includes("Казань")')
     assert not errors,errors
     print('Offline reload with origin stopped, bundled city, other-city favorite and score changes OK')
