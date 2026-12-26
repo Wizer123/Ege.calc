@@ -50,6 +50,19 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         return p
     def synced(p):
         p.wait_for_function("syncStatus.textContent.startsWith('Синхронизировано') || syncStatus.textContent.includes('загружена')")
+    def edit_in_flight(p,path,value):
+        # Simulate editing a score after the server receives the request but before apply().
+        p.evaluate("""([path,value])=>{
+          const send=window.fetch;
+          window.fetch=async (...args)=>{
+            const result=await send(...args);
+            if(String(args[0]).endsWith('/'+path) && result.ok){
+              window.fetch=send;
+              state.idPts=value;saveState();
+            }
+            return result;
+          };
+        }""",[path,value])
     a=device()
     synced(a)
     a.evaluate("""async()=>{
@@ -91,14 +104,23 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     a.reload()
     a.wait_for_function("syncBadge.textContent==='Подключено'")
     c=device()
+    edit_in_flight(c,'write',6)
+    c.locator('#syncMerge').click()
+    c.wait_for_function("syncStatus.textContent.includes('Во время объединения')")
+    assert c.evaluate("state.idPts===6 && !state.singleMocks.length && !syncChoices.hidden")
     c.locator('#syncMerge').click()
     synced(c)
-    assert c.evaluate("state.comparisonKeys.length===1 && state.favs.length===1")
+    assert c.evaluate("state.idPts===6 && state.comparisonKeys.length===1 && state.favs.length===1")
     assert c.evaluate("state.singleMocks[0].mistakes['inf.19'].done")
     b.evaluate("()=>{state.idPts=8;saveState()}")
     b.locator('#syncChoices').wait_for()
+    edit_in_flight(b,'read',9)
+    b.locator('#syncPull').click()
+    b.wait_for_function("syncStatus.textContent.includes('появились изменения')")
+    assert b.evaluate("state.idPts===9 && !syncChoices.hidden")
     b.locator('#syncPull').click()
     synced(b)
+    assert b.evaluate("state.idPts===6")
     c.locator('#syncControls summary').click()
     c.locator('#syncDelete').click()
     c.wait_for_function("syncStatus.textContent.includes('удалён')")

@@ -54,7 +54,7 @@ const syncCloud=(()=>{
       schedule();
     }else if(e.message==='413')message('Копия слишком большая. Экспортируй данные в настройках.');
     else if(e.message==='invalid')message('Копии несовместимы. Данные не заменены.');
-    else if(e.message==='conflict')message('Есть разные результаты с одинаковым номером. Сохрани экспорт и выбери нужную копию.');
+    else if(e.message==='conflict')message('Одна работа или запись журнала различается в двух копиях. Сохрани экспорт перед заменой.');
     else message('Синхронизация приостановлена. Проверь сеть и свободное место.');
   }
   async function run(fn){
@@ -84,7 +84,16 @@ const syncCloud=(()=>{
     if(!valid(data))throw Error('invalid');
     const before=serialize(profile());
     const result=await api('write',{state:data,rev});
-    if(before===serialize(profile()) && before!==serialize(data))apply(data);
+    if(before!==serialize(data)){
+      if(before!==serialize(profile())){
+        // A second local edit arrived while a merged profile was being uploaded.
+        // Keep both copies available instead of queuing a stale whole-profile write.
+        pending={rev:result.rev,state:data};
+        message('Во время объединения данные изменились. Объедини копии ещё раз, чтобы сохранить новые правки.');
+        return;
+      }
+      apply(data);
+    }
     remember(result.rev,data);
     pending=null;
     message('Синхронизировано · '+new Date().toLocaleTimeString('ru-RU'));
@@ -146,8 +155,14 @@ const syncCloud=(()=>{
   });
   byId('syncPull').onclick=()=>run(async()=>{
     if(!confirm('Заменить данные на этом устройстве облачной копией?'))return;
+    const before=serialize(profile());
     const latest=await api('read');
     if(!valid(latest.state))throw Error('invalid');
+    if(before!==serialize(profile())){
+      pending=latest;
+      message('На устройстве появились изменения. Выбери, как сохранить копии.');
+      return;
+    }
     localStorage.setItem(key+'-previous',JSON.stringify(profile()));
     apply(latest.state);remember(latest.rev,latest.state);pending=null;
     message('Облачная копия загружена.');

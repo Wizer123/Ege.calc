@@ -5,9 +5,15 @@
 .bookLink .glyph:last-child {width:17px;margin-left:auto}
 .bookLink span {font-size:.96rem;color:var(--text)}
 .bookLink small {display:block;color:var(--muted);font-size:.77rem;font-weight:500;margin-top:3px}
-.reviewLink {display:block;background:none;padding:4px 6px 0 0;font-size:.86rem}
-#singleMockList .mock-item {gap:6px}
-#singleMockList .mock-item .del-x {flex:none;width:44px;min-height:44px}
+#openBook {scroll-margin-top:10px}
+/* Make the entire score row tappable and keep deletion separate. */
+#singleMockList .mock-item {padding:4px 0;gap:4px}
+#singleMockList .reviewLink {background:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;min-width:0;min-height:52px;padding:4px 0}
+.reviewLink b {color:var(--text);font-size:1rem}
+.reviewLink small {display:block;color:var(--muted);font-weight:450;font-size:.78rem;margin-top:3px}
+.reviewLink>span:last-child {display:flex;align-items:center;gap:3px;font-size:.81rem;white-space:nowrap}
+.reviewLink .glyph {width:15px;height:15px}
+#mockTracker #singleMockList .del-x {flex:none;border-left:1px solid var(--border);color:var(--muted);border-radius:0;width:44px;min-height:44px}
 body:has(.review29[open]) {overflow:hidden}
 dialog.review29 {width:min(94vw,458px);padding:0 15px 15px;background:var(--card);overflow-y:auto;overflow-wrap:anywhere;scroll-padding:60px 0 12px}
 .review29 [hidden],.review29 p:empty {display:none!important}
@@ -17,7 +23,7 @@ dialog.review29 {width:min(94vw,458px);padding:0 15px 15px;background:var(--card
 .review29 select {padding:8px 7px;font-size:.89rem;white-space:nowrap;text-overflow:ellipsis}
 .review29 .bookSubject,.bookStats>div,.bookRow footer,.taskHeading {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .bookSubject select {margin:0;font-weight:600;font-size:1rem}
-.bookSubject span {color:var(--muted);white-space:nowrap;font-size:.82rem}
+#bookPeriod {flex:0 0 108px;font-size:.86rem;font-weight:550;padding:6px}
 #bookScope,.bookRow footer button,#pickGames,#removeMistake {border:0;color:var(--purple);background:none;font-size:.86rem;padding:6px 2px;font-weight:650}
 #bookScope {width:100%;background:var(--purple-soft);border-radius:12px;margin-top:10px}
 .bookStats {padding:15px 1px 16px}
@@ -42,6 +48,8 @@ dialog.review29 {width:min(94vw,458px);padding:0 15px 15px;background:var(--card
 .bookNote {line-height:1.42;font-size:.92rem;margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:var(--card-2);white-space:pre-wrap;overflow-wrap:anywhere}
 .review29 .bookEmpty {text-align:center;padding:19px 5px 12px}
 #bookMessage {color:var(--mint);text-align:center}
+#bookMessage:not(:empty) {display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 0}
+#undoReview {padding:5px 9px;border:0;background:var(--purple-soft);color:var(--purple);font:inherit;font-weight:650;border-radius:11px}
 #mistakeBook[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;overflow:hidden}
 #bookScroll {min-width:0;overflow-y:auto;overscroll-behavior:contain}
 #bookActions {display:flex;gap:8px;padding-top:10px;background:var(--card)}

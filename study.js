@@ -39,7 +39,7 @@ function recordTasks(){
   notifyUI('Пробник сохранён');
   renderRewards();
   byId('analysisPanel').open=true;
-  byId('analysisPanel').scrollIntoView({block:'center'});
+  byId('openBook').scrollIntoView({block:'start',behavior:'instant'});
 }
 
 function showAnalysis(key,records=state.singleMocks){

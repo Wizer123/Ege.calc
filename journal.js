@@ -42,9 +42,33 @@ const errorBook=(()=>{
   function subjectRows(){
     return inPeriod(subjectHistory(state,singleMockSubjKey)).reverse();
   }
-  function clock(m){
-    return new Date(m.id).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  // Show seconds only where minute precision would make attempts indistinguishable.
+  const times=new Map();
+  const minuteLabel=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  function indexTimes(rows){
+    times.clear();
+    const groups=new Map();
+    for(const m of rows){
+      const instant=new Date(m.id);
+      if(!Number.isFinite(instant.getTime()))continue;
+      const key=m.d+' '+minuteLabel.format(instant);
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(m);
+    }
+    for(const group of groups.values()){
+      group.forEach((m,i)=>{
+        const date=new Date(m.id);
+        let time=minuteLabel.format(date);
+        if(group.length>1){
+          time+=':'+String(date.getSeconds()).padStart(2,'0');
+          const same=other=>other && new Date(other.id).getSeconds()===date.getSeconds();
+          if(same(group[i-1])||same(group[i+1]))time+=' · '+(i+1);
+        }
+        times.set(ref(m),time);
+      });
+    }
   }
+  function clock(m){return times.get(ref(m))||'—'}
   function stamp(m){
     return m.d+' · '+clock(m)+' · '+m.v+' б.'+(m.full?' · Из суммы':'');
   }
@@ -59,10 +83,12 @@ const errorBook=(()=>{
   }
   let solved=false, scoped='', visible=[], editor;
   function refresh(rows){
+    indexTimes(rows);
     const list=rows.flatMap(m=>entries(m,singleMockSubjKey));
     const count=list.filter(e=>!e.done).length;
     byId('bookHint').textContent=list.length ? (count?'К повторению · '+count:'Всё решено повторно') :
-      rows.length?'Отметить задания и причины':'Добавь первый пробник';
+      !rows.length?'Добавь первый пробник':rows.some(m=>allSlots(m,singleMockSubjKey).length)?
+        'Отметить задания и причины':'Все задания на максимум';
     if(byId('mistakeBook').open)renderBook();
   }
   function setFilter(control,options){
@@ -80,7 +106,7 @@ const errorBook=(()=>{
     const list=rows.flatMap(m=>entries(m,key)), done=list.filter(e=>e.done).length;
     const pending=list.length-done;
     byId('bookSubject').value=key;
-    byId('bookPeriod').textContent=periodDays?periodDays+' дней':'Всё время';
+    byId('bookPeriod').value=String(periodDays);
     byId('bookScope').hidden=!scoped;
     byId('bookScope').textContent=scoped?stamp(rows[0])+'  ×':'';
     byId('bookProgress').textContent='Решено повторно';
@@ -103,7 +129,9 @@ const errorBook=(()=>{
     setFilter(number,[new Option('Все номера',''),...[...numbers.keys()].sort((a,b)=>a-b).map(n=>new Option('№ '+n+' · '+numbers.get(n),n))]);
     byId('bookFilters').hidden=active.length<2;
     visible=group.filter(e=>!number.value||e.n===Number(number.value));
+    const available=rows.some(m=>allSlots(m,key).length);
     const empty=!rows.length?(periodDays?'За этот период нет пробников.':'Сначала сохрани пробник по этому предмету.') :
+      !list.length && !available?'Все задания выполнены на максимум. Потерь баллов нет.':
       !list.length?'Отметь номера, которые хочешь решить ещё раз.':
       solved?'Здесь появятся задания, которые ты решил заново.':'Все отмеченные задания решены повторно.';
     byId('bookRows').innerHTML=visible.map((e,i)=>{
@@ -119,11 +147,10 @@ const errorBook=(()=>{
       </article>`;
     }).join('') || '<p class="bookEmpty">'+empty+'</p>';
     const add=byId('newMistake');
-    const available=rows.some(m=>allSlots(m,key).length);
     const practice=byId('practiceStart');
     practice.hidden=solved || !visible.length;
     add.disabled=!!rows.length && !available;
-    add.hidden=add.disabled && !practice.hidden;
+    add.hidden=add.disabled && (!practice.hidden || !list.length);
     add.textContent=!rows.length?'＋ Добавить пробник':available?(practice.hidden?'＋ Добавить ошибку':'＋ Ошибка'):'Нет заданий для добавления';
   }
   function open(attempt){
@@ -150,12 +177,28 @@ const errorBook=(()=>{
     renderSingleMocks();
     byId('bookMessage').textContent=message;
   }
-  function toggle(entry){
+  function sameEntry(a,b){
+    return a?.updated===b?.updated && a?.deleted===b?.deleted &&
+      a?.note===b?.note && a?.reason===b?.reason && a?.done===b?.done;
+  }
+  function toggle(entry,offerUndo=false){
     const {m,slot,reason,note,done}=entry;
     const record=findRecord(m);
-    if(!record||record.mistakes?.[slot]?.updated!==entry.updated){renderBook();return false}
+    if(!record || !sameEntry(record.mistakes?.[slot],entry)){
+      renderBook();
+      byId('bookMessage').textContent='Эта запись изменилась. Проверь её ещё раз.';
+      return false;
+    }
     write(record,slot,{reason,note,done:!done});
-    changed('Задание № '+entry.n+(done?' возвращено к повторению':' решено повторно'));
+    changed('№ '+entry.n+(done?' · к повторению':' · решено'));
+    if(offerUndo){
+      const after={...entry,...record.mistakes[slot]};
+      const undo=document.createElement('button');
+      undo.textContent='Отменить';
+      undo.id='undoReview';
+      undo.onclick=()=>toggle(after);
+      byId('bookMessage').append(undo);
+    }
     return true;
   }
 
@@ -233,8 +276,8 @@ const errorBook=(()=>{
   function pickAttempt(){
     const m=currentAttempt(), key=editor.key, entry=editor.entry;
     const slots=entry?[entry.n]:allSlots(m,key);
-    editor.record=editor.records[editor.rows.indexOf(m)];
-    editor.before=JSON.stringify(editor.record?.mistakes);
+    editor.attempt=ref(m);
+    editor.before=m.mistakes;
     editor.picked=new Set(entry?[entry.n]:[]);
     editor.games=key==='inf'&&!entry?slots.filter(n=>n>=19 && n<=21):[];
     byId('pickGames').hidden=editor.games.length<2;
@@ -255,7 +298,12 @@ const errorBook=(()=>{
     const key=singleMockSubjKey;
     const rows=entry?[entry.m]:subjectRows().filter(m=>(!scoped||ref(m)===scoped) && allSlots(m,key).length);
     if(!rows.length)return;
-    editor={key,rows,entry,records:rows.map(findRecord)};
+    // Snapshot the draft's inputs only. Sync may replace every object, including unchanged attempts.
+    editor={key,entry,rows:rows.map(({id,full,d,v,points,mistakes})=>({
+      id,full,d,v,points:points?.slice(),
+      mistakes:Object.fromEntries(Object.entries(mistakes||{}).filter(([slot])=>slot.startsWith(key+'.'))
+        .map(([slot,item])=>[slot,{...item}]))
+    }))};
     byId('mistakeTitle').textContent=entry?'Задание № '+entry.n:'Новая ошибка';
     byId('attemptLabel').firstChild.textContent=SUBJECTS[key].name+' · пробник';
     const picker=byId('mistakeAttempt');
@@ -278,11 +326,16 @@ const errorBook=(()=>{
     if(!dirty || confirm('Закрыть без сохранения записи?'))byId('mistakeEditor').close();
   }
   function commit(remove=false){
-    const {key,record,before,picked,entry}=editor;
+    const {key,before,picked,entry}=editor;
     if(!picked.size)return;
-    // A cloud restore can replace this mock while the editor is open.
-    if(!record || findRecord(currentAttempt())!==record || key!==singleMockSubjKey ||
-      JSON.stringify(record.mistakes)!==before){
+    // Re-resolve the current record and check the entire selection before any writes.
+    const m=currentAttempt(), record=findRecord(m);
+    const score=m.full?record?.scores?.[key]:record?.s===key?record.v:null;
+    if(!record || key!==singleMockSubjKey || score!==m.v || record.d!==m.d ||
+      JSON.stringify(m.points)!==JSON.stringify(record.points) || [...picked].some(n=>{
+        const slot=key+'.'+n;
+        return !sameEntry(before?.[slot],record.mistakes?.[slot]);
+      })){
       byId('mistakeWarning').textContent='Пробник изменился на другом устройстве. Скопируй заметку и открой работу заново.';
       return;
     }
@@ -319,23 +372,38 @@ const errorBook=(()=>{
       scoped='';solved=false;clearFilters();byId('bookMessage').textContent='';
       selectSingleMockSubj(e.target.value);
     };
+    byId('bookPeriod').onchange=e=>{
+      scoped='';solved=false;clearFilters();
+      byId('bookMessage').textContent='';
+      choosePeriod(Number(e.target.value));
+      byId('bookScroll').scrollTop=0;
+    };
     byId('bookScope').onclick=()=>{scoped='';showTab(false)};
     byId('bookPending').onclick=()=>showTab(false);
     byId('bookDone').onclick=()=>showTab(true);
-    byId('bookReason').onchange=()=>{byId('bookNumber').value='';renderBook()};
-    byId('bookNumber').onchange=renderBook;
+    byId('bookReason').onchange=byId('bookNumber').onchange=e=>{
+      if(e.target.id==='bookReason')byId('bookNumber').value='';
+      byId('bookMessage').textContent='';
+      renderBook();
+    };
     byId('bookRows').onclick=e=>{
       const button=e.target.closest('button');
       if(!button)return;
       if(button.hasAttribute('data-review-edit'))edit(visible[button.dataset.reviewEdit]);
-      if(button.hasAttribute('data-review-toggle'))toggle(visible[button.dataset.reviewToggle]);
+      if(button.hasAttribute('data-review-toggle'))toggle(visible[button.dataset.reviewToggle],true);
     };
     byId('newMistake').onclick=()=>{
       if(subjectRows().length)return edit();
       byId('mistakeBook').close();
       quickMock(singleMockSubjKey,true);
     };
-    byId('mistakeAttempt').onchange=pickAttempt;
+    byId('mistakeAttempt').onchange=e=>{
+      if(editor.picked.size && !confirm('Сменить пробник? Выбранные номера сбросятся. Заметка и причина останутся.')){
+        e.target.value=editor.attempt;
+        return;
+      }
+      pickAttempt();
+    };
     byId('mistakeTasks').onclick=e=>{
       const b=e.target.closest('[data-num]');
       if(!b)return;

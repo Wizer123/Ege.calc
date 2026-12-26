@@ -40,17 +40,19 @@ with sync_playwright() as pw:
     tap('#cancelMistake')
     tap('#closeBook')
     ev("""()=>{
-      const date=new Date();date.setHours(17,35,0,0);
+      const date=new Date();date.setHours(17,35,40,500);
       const id=date.getTime(),d=date.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'});
       const points=SUBJECTS.inf.tasks.map((v,i)=>[1,19,20,21,26].includes(i+1)?v-1:v);
       const v=SUBJECTS.inf.scale[points.reduce((a,b)=>a+b,0)];
       const saved={id,d,v,s:'inf',points};
-      state.singleMocks=[{id:id-40*86400000,d:'01.01',s:'inf',v:25},{id:id-60000,d,s:'inf',v},saved];
-      state.fullMocks=[{id:id-20000,d,sum:203,scores:{inf:61,rus:70,math:72}}];
+      state.singleMocks=[{id:id-40*86400000,d:'01.01',s:'inf',v:25},{id:id-30000,d,s:'inf',v},saved];
+      state.fullMocks=[{id:id-300,d,sum:203,scores:{inf:61,rus:70,math:72}}];
       state.theme='amoled';state.accent=4;applyLook();saveState();renderSingleMocks();
     }""")
     initial=profile()
-    assert ev("singleMockList.textContent.includes('17:35') && singleMockList.textContent.includes('17:34')")
+    assert ev("singleMockList.textContent.includes('17:35:40') && singleMockList.textContent.includes('17:35:10')")
+    assert ev("""[...singleMockList.querySelectorAll('button')].every(b=>b.offsetHeight>=44 && b.offsetWidth>=44)""")
+    assert ev("new Set([...singleMockList.querySelectorAll('small')].map(e=>e.innerText.split(' · Из суммы')[0])).size===4")
     assert ev("!state.singleMocks[2].mistakes && validBackup({app:'ege.calc',version:1,state})")
     tap('#singleMockList [data-review="3"]')
     assert ev("mistakeEditor.open && mistakeTasks.children.length===5 && !mistakeTasks.querySelector('[data-num=\"2\"]')")
@@ -97,6 +99,10 @@ with sync_playwright() as pw:
     assert ev("bookRows.children.length===1 && bookRows.innerText.includes('21')")
     tap('[data-review-toggle="0"]')
     assert ev("bookRatio.innerText==='1 из 4' && bookRows.children.length===2")
+    tap('#undoReview')
+    assert ev("bookRatio.innerText==='0 из 4' && bookRows.children.length===3")
+    select('#bookNumber','21')
+    tap('[data-review-toggle="0"]')
     tap('#bookDone')
     assert ev("bookRows.children.length===1 && bookRows.innerText.includes('21')")
     tap('[data-review-toggle="0"]')
@@ -166,23 +172,63 @@ with sync_playwright() as pw:
     tap('#closeBook')
     tap('[data-range="7"]')
     tap('#openBook')
-    assert ev("bookRatio.innerText==='0 из 6' && bookPeriod.innerText==='7 дней'")
+    assert ev("bookRatio.innerText==='0 из 6' && bookPeriod.value==='7'")
+    select('#bookPeriod','0')
+    assert ev("bookRatio.innerText==='0 из 7' && document.querySelector('[data-range=\"0\"]').ariaPressed==='true'")
+    select('#bookPeriod','30')
+    assert ev("bookRatio.innerText==='0 из 6' && periodDays===30")
+    select('#bookPeriod','7')
     tap('[data-review-edit="0"]')
     tap('#removeMistake')
     assert ev("bookRatio.innerText==='0 из 5' && state.singleMocks[2].mistakes['inf.1'].deleted")
     assert ev("!JSON.stringify(state).includes('56 вместо 65')")
-    # A changed cloud snapshot must never be overwritten by a stale open editor.
+    # A fresh object graph and edits to other slots must not invalidate a draft.
+    tap('[data-review-edit="0"]')
+    page.fill('#mistakeNote','Сохранённый текст')
+    ev("""()=>{
+        state.singleMocks=structuredClone(state.singleMocks);
+        const other=state.singleMocks[2].mistakes['inf.20'];
+        other.note='Заметка со второго устройства';other.updated++;renderAll();
+    }""")
+    tap('#saveMistake')
+    assert ev("""!mistakeEditor.open && state.singleMocks[2].mistakes['inf.19'].note==='Сохранённый текст' &&
+        state.singleMocks[2].mistakes['inf.20'].note==='Заметка со второго устройства'""")
+    # An actual change to the same slot must leave the local text available.
     tap('[data-review-edit="0"]')
     page.fill('#mistakeNote','Черновик')
-    ev("()=>{state.singleMocks=structuredClone(state.singleMocks);renderAll()}")
+    ev("""()=>{
+        state.singleMocks=structuredClone(state.singleMocks);
+        const item=state.singleMocks[2].mistakes['inf.19'];
+        item.note='Новая версия';item.updated++;renderAll();
+    }""")
     tap('#saveMistake')
-    assert ev("mistakeEditor.open && mistakeWarning.innerText && !JSON.stringify(state).includes('Черновик')")
+    assert ev("mistakeEditor.open && mistakeWarning.innerText && mistakeNote.value==='Черновик' && !JSON.stringify(state).includes('Черновик')")
     tap('#cancelMistake')
     tap('#closeBook')
     assert initial==profile()
     ev("delSingleMock(state.singleMocks[2].id)")
     tap('#openBook')
     assert ev("bookRatio.innerText==='0 из 2'")
+    # A concurrent change to one selected number must cancel the *entire* group.
+    tap('#newMistake')
+    select('#mistakeAttempt',index=1)
+    tap('#pickGames')
+    select('#mistakeReason','code')
+    ev("""()=>{
+        state.singleMocks[1].mistakes['inf.20']={reason:'topic',note:'Другая запись',updated:9,done:false};
+    }""")
+    tap('#saveMistake')
+    assert ev("""mistakeWarning.innerText && state.singleMocks[1].mistakes['inf.20'].note==='Другая запись'
+      && !state.singleMocks[1].mistakes['inf.19'] && !state.singleMocks[1].mistakes['inf.21']""")
+    tap('#cancelMistake')
+    tap('#closeBook')
+    ev("""()=>{
+        const points=SUBJECTS.inf.tasks.slice();
+        state.singleMocks=[{id:Date.now(),s:'inf',d:'26.12',points,v:100}];
+        state.fullMocks=[];renderSingleMocks();
+    }""")
+    tap('#singleMockList [data-review]')
+    assert ev("bookRows.innerText.includes('на максимум') && newMistake.hidden && !mistakeEditor.open")
     assert not errors,errors
-    print('Journal, manual and partial marks, 19–21, same-day work, full sets, filters, deletion, stale edits and five widths OK')
+    print('Journal, manual and partial marks, 19–21, same-minute work, full sets, filters, undo, deletion, stale edits and five widths OK')
     browser.close()
