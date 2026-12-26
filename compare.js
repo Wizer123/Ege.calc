@@ -82,7 +82,9 @@ function setupMatrix(list,picker,rows,values){
     const column=width?Math.round(list.scrollLeft/width):0;
     list.innerHTML=comparisonTable(rows,picker.value,values,duration.value);
     differences.onchange();
-    duration.parentElement.hidden=picker.value!=='2026';
+    const inArchive=picker.value!=='2026';
+    byId('comparison').classList.toggle('archive',inArchive);
+    duration.parentElement.hidden=inArchive;
     byId('matrixOrigin').hidden=picker.value!=='2026'||byId('compareSource').options.length<2;
     const newWidth=list.querySelector('[data-jump]').parentNode.getBoundingClientRect().width;
     list.scrollTo({left:column*newWidth,behavior:'instant'});
@@ -128,12 +130,12 @@ async function resolveSaved(keys){
   await ensureCatalog();
   return findPrograms(keys);
 }
-function savedRow(r,i,scores,cache){
+function savedRow(r,i,scores,cache,home=true){
   const v=evaluateOffer(r,scores,cache), key=identity(r), priority=Number(state.favPriorities[key]);
   const label=r.b?'Бюджет':r.c?'Платное':'';
   const line=r.legacyGroup?'Сохранённая сводка':v.score===null?safe(v.reason):label?`${label} · ${r.b||r.c}${r.l?' в 2026':''}`:'Проходной неизвестен';
   return `<button type="button" class="savedRow" data-saved="${i}">
-    <span><b>${priority?'№'+priority+' · ':''}${safe(shortSchool(r))}</b>
+    <span><b>${home && priority?'№'+priority+' · ':''}${safe(shortSchool(r))}</b>
     <span>${safe(shortProgram(r))}</span><small>${line}</small></span>
     ${r.legacyGroup?'':scoreGap(v.score,r.b||r.c)}${glyph('next')}</button>`;
 }
@@ -160,12 +162,27 @@ async function renderHomeUnis(){
   };
 }
 let listRequest=0;
+function rankField(r,i){
+  const rank=state.favPriorities[identity(r)]||0;
+  return `<label class="savedRank"><span aria-hidden="true">№${rank||'–'}</span>
+    <select data-rank="${i}" aria-label="Приоритет · ${safe(shortSchool(r)+' · '+r.p)}">
+    ${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${rank===n?'selected':''}>${n?'Приоритет '+n:'Без приоритета'}</option>`).join('')}
+    </select></label>`;
+}
 async function openSavedList(){
   const dialog=byId('savedList'), request=++listRequest, keys=savedKeys();
-  dialog.innerHTML=`<div class="sheet-head"><b>Мои вузы · ${keys.length}</b><button id="closeSaved">Закрыть ×</button></div>
-    <div id="savedBody" aria-live="polite">Загрузка…</div>
+  const previous=dialog.open?{query:byId('savedQuery')?.value,stage:byId('savedStage')?.value}:null;
+  dialog.innerHTML=`<div class="sheet-head"><b>Мои вузы · <span id="savedCount" aria-live="polite">${keys.length}</span></b><button id="closeSaved">Закрыть ×</button></div>
+    <div id="savedTools" hidden>
+      <input type="search" id="savedQuery" aria-label="Поиск по вузу, городу, направлению или коду" placeholder="Вуз, город, код" autocomplete="off" maxlength="180">
+      <label class="savedStatus"><span aria-hidden="true"></span><select id="savedStage" aria-label="Фильтр по статусу"><option value="">Все статусы</option>${stageOptions('')}</select></label>
+    </div>
+    <div id="savedBody">Загрузка…</div>
     <button class="btn" id="savedCompare" hidden></button>`;
   byId('closeSaved').onclick=()=>dialog.close();
+  const query=byId('savedQuery'), filter=byId('savedStage');
+  query.value=previous?.query||'';
+  filter.value=previous?.stage||'';
   if(!dialog.open)dialog.showModal();
   dialog.onclose=()=>{renderHomeUnis();renderUnis()};
   const rows=keys.length?await resolveSaved(keys):[];
@@ -173,22 +190,45 @@ async function openSavedList(){
   const body=byId('savedBody'), action=byId('savedCompare');
   const scores=new Map(state.selected.map(k=>[k,getSec(k)])), cache=new Map();
   const missing=keys.length-rows.length;
+  byId('savedTools').hidden=!rows.length;
   body.innerHTML=(!keys.length?'<p>Нажми на звезду в карточке вуза, чтобы добавить первое направление.</p>':'')+
     (missing?`<p>Недоступно направлений · ${missing}. Список сохранён.</p><button class="btn-sec" id="retrySaved">Повторить загрузку</button>`:'')+
-    rows.map((r,i)=>`<div class="savedItem">${savedRow(r,i,scores,cache)}
-      <div><select aria-label="Статус · ${safe(r.p)}" data-status="${i}">${stageOptions(stageOf(identity(r)))}</select>
-      <button data-add="${i}"></button></div></div>`).join('')+
+    '<div id="savedResults"></div><div id="savedEmpty" hidden><p>В загруженных направлениях совпадений нет.</p><button class="btn-sec" id="resetSaved">Сбросить фильтры</button></div>'+
     '<button class="btn-sec" id="findSaved">Перейти к подбору вузов</button>';
+  const results=byId('savedResults');
+  results.innerHTML=rows.map((r,i)=>`<div class="savedItem">
+    <div class="savedTop">${rankField(r,i)}${savedRow(r,i,scores,cache,false)}</div>
+    <div><label class="savedStatus"><span aria-hidden="true">${stages[stageOf(identity(r))]}</span>
+    <select aria-label="Статус · ${safe(shortSchool(r)+' · '+r.p)}" data-status="${i}">${stageOptions(stageOf(identity(r)))}</select></label>
+    <button data-add="${i}"></button></div></div>`).join('');
+  const items=Array.from(results.children);
+  function applyFilters(){
+    const tokens=uniTokens(query.value), stage=filter.value;
+    filter.previousElementSibling.textContent=filter.selectedOptions[0].textContent;
+    let count=0;
+    rows.forEach((r,i)=>{
+      const visible=(!stage||stageOf(identity(r))===Number(stage)) &&
+        (!tokens.length||matchesUniQuery(r,tokens));
+      items[i].hidden=!visible;
+      if(visible)count++;
+    });
+    byId('savedCount').textContent=(stage||tokens.length)?count+' из '+keys.length:keys.length;
+    byId('savedEmpty').hidden=!rows.length || !!count;
+    body.scrollTop=0;
+  }
+  filter.onchange=query.oninput=applyFilters;
+  byId('resetSaved').onclick=()=>{query.value='';filter.value='';applyFilters()};
+  applyFilters();
   function selection(){
-    const count=comparisonKeys().length;
+    const keys=new Set(comparisonKeys());
     body.querySelectorAll('[data-add]').forEach(button=>{
-      const added=compared.has(identity(rows[button.dataset.add]));
+      const added=keys.has(identity(rows[button.dataset.add]));
       button.setAttribute('aria-pressed',String(added));
-      button.disabled=!added && count>=5;
+      button.disabled=!added && keys.size>=5;
       button.textContent=added?'✓ Добавлено':'＋ Сравнить';
     });
-    action.hidden=!count;
-    action.textContent='Сравнить · '+count+' из 5';
+    action.hidden=!keys.size;
+    action.textContent='Сравнить · '+keys.size+' из 5';
   }
   selection();
   action.onclick=()=>{
@@ -196,10 +236,26 @@ async function openSavedList(){
     byId('comparison').addEventListener('close',selection,{once:true});
   };
   body.onchange=e=>{
-    if(!e.target.matches('[data-status]'))return;
+    const select=e.target;
+    if(select.matches('[data-rank]')){
+      const i=Number(select.dataset.rank), n=Number(select.value);
+      if((state.favPriorities[identity(rows[i])]||0)===n)return;
+      setFavPriority(identity(rows[i]),n);
+      select.previousElementSibling.textContent='№'+(n||'–');
+      // Keep the original row indices stable when reordering filtered or partial results.
+      const order=new Map(savedKeys().map((key,j)=>[key,j]));
+      const sorted=rows.map((r,k)=>[order.get(identity(r)),items[k]]).sort((a,b)=>a[0]-b[0]);
+      results.replaceChildren(...sorted.map(pair=>pair[1]));
+      select.focus({preventScroll:true});
+      items[i].scrollIntoView({block:'nearest',behavior:'instant'});
+      return;
+    }
+    if(!select.matches('[data-status]'))return;
+    select.previousElementSibling.textContent=select.selectedOptions[0].textContent;
     state.applicationStages ||= {};
-    state.applicationStages[identity(rows[e.target.dataset.status])]=Number(e.target.value);
+    state.applicationStages[identity(rows[select.dataset.status])]=Number(select.value);
     saveState();
+    if(filter.value)applyFilters();
   };
   body.onclick=e=>{
     const button=e.target.closest('button');
@@ -210,7 +266,9 @@ async function openSavedList(){
     if(button.hasAttribute('data-saved')){
       showProgram(rows[button.dataset.saved]);
       byId('program').addEventListener('close',()=>{
-        if(dialog.open)body.querySelectorAll('[data-saved]').forEach((el,i)=>el.outerHTML=savedRow(rows[i],i,scores,cache));
+        if(dialog.open && request===listRequest)items.forEach((item,i)=>{
+          item.querySelector('[data-saved]').outerHTML=savedRow(rows[i],i,scores,cache,false);
+        });
       },{once:true});
     }
   };

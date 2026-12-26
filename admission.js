@@ -330,6 +330,7 @@ function showUnavailable(dialog,keys){
 function compareView(scenario=null){
   const dialog=byId('comparison');
   dialog.matrixObserver?.disconnect();
+  dialog.classList.remove('archive');
   if(!dialog.open)dialog.scenario=scenario;
   const sources=admissionScoreSources(dialog.scenario);
   const selected=dialog.open?byId('compareSource')?.value:null;
@@ -366,12 +367,12 @@ function compareView(scenario=null){
       <select id="compareTerm">${[3,3.5,4,4.5,5,5.5,6].map(n=>`<option value="${n}">${String(n).replace('.',',')} г.</option>`).join('')}</select></label>
     </div>
     <p class="matrixNote" id="matrixNote"></p>
-    <p class="muted">Расчёт по цене 2026/27 без индексации. Баллы прошлых лет не гарантируют поступление.</p>`+
+    <p class="muted"><span class="currentOnly">Расчёт по цене 2026/27 без индексации. </span>Баллы прошлых лет не гарантируют поступление.</p>`+
     rows.map((r,i)=>{
       return `<section><b>${safe(r.u)} · ${safe(r._cname)}</b><p>${safe(r.p)}</p>
-        <p class="muted">${safe(examLine(r))}</p>
-        <div class="compareBreakdown"></div>
-        <strong class="comparePrice"></strong>
+        <p class="muted currentOnly">${safe(examLine(r))}</p>
+        <div class="compareBreakdown currentOnly"></div>
+        <strong class="comparePrice currentOnly"></strong>
         ${yearTable(r)}${admissionLink(r)}${sourceLinks(r)}
         <button class="btn-sec" data-drop="${i}">Убрать из сравнения</button></section>`;
     }).join('');

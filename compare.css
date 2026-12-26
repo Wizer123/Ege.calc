@@ -46,9 +46,9 @@ body:has(#savedList[open]) {overflow:hidden}
 .savedRow small {color:var(--muted);font-size:.88em}
 .savedRow .gap {font-size:1.08rem;font-variant-numeric:tabular-nums}
 .savedRow .glyph {width:16px;color:var(--muted)}
-.savedItem>div {display:flex;gap:6px;margin-bottom:12px}
-.savedItem select,.savedItem [data-add] {color:var(--text);background:var(--card-2);border:1px solid var(--border);border-radius:11px;padding:7px;font:inherit;min-height:44px;font-size:.8rem}
-.savedItem select {flex:1;min-width:0;text-overflow:ellipsis}
+.savedItem>div:last-child {display:flex;gap:6px;margin-bottom:12px}
+.savedStatus,.savedItem [data-add] {color:var(--text);background:var(--card-2);border:1px solid var(--border);border-radius:11px;padding:7px;font:inherit;min-height:44px;font-size:.8rem}
+
 .savedItem [data-add] {color:var(--purple);font-weight:650}
 .savedItem [aria-pressed=true] {background:var(--purple-soft);border-color:var(--purple)}
 #savedList>.btn,#savedBody>.btn-sec {width:100%;margin-top:10px;min-height:46px}
@@ -62,7 +62,7 @@ body:has(#savedList[open]) {overflow:hidden}
 .matrixOptions input {width:18px;height:18px;accent-color:var(--deep)}
 .matrixOptions [hidden],#shortlist.different .same {display:none}
 #comparison select,#program .bonusField select {background:var(--card-2);color:var(--text)}
-#savedList[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+#savedList[open] {display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;overflow:hidden}
 #savedBody {overflow-y:auto;overscroll-behavior:contain}
 .savedItem:first-child {border-top:none}
 .savedRow>span>span {display:-webkit-box;white-space:normal;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.28}
@@ -73,3 +73,35 @@ body:has(#savedList[open]) {overflow:hidden}
 #matrixOrigin:not([hidden]) {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 12px;margin-top:10px;font-size:.86rem;font-weight:650}
 #compareSource {min-width:0;max-width:100%;height:44px;padding:6px;border:1px solid var(--border);border-radius:11px;font:inherit;text-overflow:ellipsis}
 #compareSubjects {grid-column:1/-1;color:var(--muted);font-size:.92em;font-weight:500}
+
+#comparison.archive .currentOnly {display:none}
+#savedBody {grid-row:3;min-width:0}
+#savedCompare {grid-row:4}
+#savedTools:not([hidden]) {display:grid;grid-template-columns:1.15fr 1fr;gap:7px;padding:10px 0;border-bottom:1px solid var(--border)}
+#savedTools input {min-width:0;width:100%;height:44px;padding:0 9px;border:1px solid var(--border);border-radius:11px;color:var(--text);background:var(--card-2);font:inherit;font-size:.83rem;text-overflow:ellipsis}
+#savedTools input[type=search] {font-size:16px}
+#savedTools input::placeholder {color:var(--muted);font-size:.84rem}
+#savedTools .savedStatus:has(option:checked:not([value=""])) {color:var(--purple);border-color:var(--purple)}
+#savedResults .savedItem[hidden],#savedEmpty[hidden] {display:none}
+#savedEmpty button {width:100%}
+.savedTop {display:flex;gap:9px;align-items:center}
+.savedTop .savedRow {min-width:0;flex:1}
+.savedTop .savedRank {display:grid;place-items:center;position:relative;width:46px;min-height:46px;flex:none;background:var(--purple-soft);color:var(--purple);border-radius:12px;font-size:.88rem;font-weight:700;margin:0;cursor:pointer}
+.savedRank:focus-within {outline:2px solid var(--purple)}
+.savedRank:has(option[value="0"]:checked) {background:var(--card-2);color:var(--muted)}
+.savedRank select {position:absolute;inset:0;width:100%;height:100%;min-width:0;opacity:0;cursor:pointer}
+@media(max-width:360px) {
+  #savedTools input {padding-inline:5px}
+  #savedList>.sheet-head {font-size:.94rem}
+  #savedTools input::placeholder {font-size:.76rem}
+  .savedTop {gap:6px}
+}
+.savedStatus {position:relative;min-height:46px;flex:1;min-width:0;margin:0;display:flex;align-items:center;justify-content:space-between;line-height:1.15;gap:5px;overflow-wrap:normal}
+.savedStatus::after {content:'';width:6px;height:6px;flex:none;border-right:2px solid;border-bottom:2px solid;transform:translate(-2px,-2px) rotate(45deg)}
+.savedStatus:focus-within {outline:2px solid var(--purple)}
+.savedStatus select {position:absolute;inset:0;width:100%;height:100%;min-width:0;opacity:0;cursor:pointer;font-size:16px}
+#savedTools input {height:100%;min-height:44px}
+@media(max-width:360px) {
+  .savedStatus {font-size:.75rem;padding:4px}
+  .savedItem [data-add] {font-size:.76rem;padding-inline:6px}
+}

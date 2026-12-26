@@ -67,7 +67,10 @@ with sync_playwright() as pw:
         assert ev("[simulator,comparison,document.documentElement].every(el=>el.scrollWidth<=el.clientWidth+1)"),width
     page.select_option('#compareYear','2025')
     assert not page.locator('#compareSource').is_visible()
+    assert not page.locator('#comparison .currentOnly:visible').count()
+    assert not page.locator('#comparison .gap:visible').count()
     page.select_option('#compareYear','2026')
+    assert page.locator('#comparison .compareBreakdown:visible').count()==2
     page.select_option('#compareSource','scenario')
     tap('[data-drop="0"]')
     assert ev("compared.size===1 && compareSource.value==='scenario' && shortlist.innerText.includes('303')")
