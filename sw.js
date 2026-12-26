@@ -1,5 +1,5 @@
 const CACHE_NAME = 'ege-calc-v28';
-const ASSETS = ['./compare.css?v=28','./compare.js?v=28','./simulator.js?v=27','./simulator.css?v=27','./progress.js?v=27','./progress.css?v=27','./planner.js?v=23','./ui.js?v=28','./ui.css?v=22n','./sync.js?v=28','./smart.js?v=28','./smart.css?v=24home','./study.css?v=19', './study.js?v=23stats', './data/admission-2026.js?v=28', './admission.js?v=28', './', './index.html', './manifest.json', './icon.svg', './look.css?v=28', './look.js?v=28', './icon-192.png', './icon-512.png'];
+const ASSETS = ['./compare.css?v=28','./compare.js?v=28','./simulator.js?v=28','./simulator.css?v=28','./progress.js?v=27','./progress.css?v=27','./planner.js?v=23','./ui.js?v=28','./ui.css?v=22n','./sync.js?v=28','./smart.js?v=28','./smart.css?v=24home','./study.css?v=19', './study.js?v=23stats', './data/admission-2026.js?v=28', './admission.js?v=28', './', './index.html', './manifest.json', './icon.svg', './look.css?v=28', './look.js?v=28', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();
@@ -8,13 +8,33 @@ self.addEventListener('install', event => {
   );
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith("ege-calc-") && k !== CACHE_NAME).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
+// Keep public catalog snapshots independent of the release of the app shell.
+const CATALOG_CACHE='ege-calc-catalog-2026';
+const catalogRoot=new URL('data/',self.registration.scope).href;
+function isCatalog(url){
+  return url.startsWith(catalogRoot) && /^[a-z0-9-]+\.json(?:\.gz)?$/.test(url.slice(catalogRoot.length));
+}
+async function upgradeCaches(){
+  const catalog=await caches.open(CATALOG_CACHE);
+  const names=(await caches.keys()).filter(name=>/^ege-calc-v\d+$/.test(name) && name!==CACHE_NAME);
+  // Only migrate public catalog files. Newer, already cached responses take priority.
+  for(const name of names.reverse()){
+    try{
+      const old=await caches.open(name);
+      const requests=(await old.keys()).filter(req=>isCatalog(req.url));
+      for(const req of requests){
+        if(await catalog.match(req))continue;
+        const response=await old.match(req);
+        if(response?.ok)await catalog.put(req,response);
+      }
+      await caches.delete(name);
+    }catch{
+      // Retain the old snapshot if the device ran out of storage while copying it.
+    }
+  }
+  await self.clients.claim();
+}
+self.addEventListener('activate', event => event.waitUntil(upgradeCaches()));
 
 self.addEventListener('fetch', event => {
   const req=event.request;
@@ -26,13 +46,18 @@ self.addEventListener('fetch', event => {
   // Versioned assets are immutable within the active release.
   const versioned=ASSETS.some(path=>path.includes('?v=')&&new URL(path,self.registration.scope).href===req.url);
   event.respondWith((async()=>{
-    const cache=await caches.open(CACHE_NAME);
+    const catalog=isCatalog(req.url);
+    const cache=await caches.open(catalog?CATALOG_CACHE:CACHE_NAME);
     if(versioned){
       const hit=await cache.match(key);
       if(hit)return hit;
     }
     try{
       const response=await fetch(req,{cache:'no-cache'});
+      if(catalog && response.status>=500){
+        const hit=await cache.match(key);
+        if(hit)return hit;
+      }
       if(response.ok && (!navigation || response.headers.get('content-type')?.includes('text/html'))){
         const copy=response.clone();
         event.waitUntil(cache.put(key,copy).catch(()=>{}));

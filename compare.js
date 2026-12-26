@@ -1,3 +1,20 @@
+// One catalogue of valid score sets for both dialogs. Missing subjects stay missing.
+function admissionScoreSources(scenario){
+  const scores = Object.fromEntries(state.selected.map(key=>[key,getSec(key)]));
+  const sources = [{id:'calculator',label:'Калькулятор',scores}];
+  const attempts = state.fullMocks.filter(canSimulateMock).sort((a,b)=>b.id-a.id);
+  const dates = attempts.map(mock=>new Date(mock.id).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit'}));
+  const repeated = new Set(dates.filter((stamp,i)=>i>0 && stamp===dates[i-1]));
+  attempts.forEach((mock,i)=>{
+    const date = new Date(mock.id);
+    const time = repeated.has(dates[i]) ? ' '+date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) : '';
+    sources.push({id:'mock-'+mock.id,label:'Пробник '+dates[i]+time,scores:{...mock.scores},mock:mock.id});
+  });
+  if(scenario)sources.unshift({id:'scenario',label:'Сценарий',scores:scenario});
+  for (const source of sources) source.title = source.label+' · '+Object.values(source.scores).reduce((a,b)=>a+b,0)+' б.';
+  return sources;
+}
+
 // Compare each programme with its own eligible exam sum, bonuses and DVI.
 const shortSchool=r=>({hse:'НИУ ВШЭ',hseSpb:'ВШЭ СПб',hseNn:'ВШЭ НН',hsePerm:'ВШЭ Пермь',
   itmo:'ИТМО',kfu:'КФУ',spbpu:'СПбПУ'}[r.registry] || r.u);
@@ -66,6 +83,7 @@ function setupMatrix(list,picker,rows,values){
     list.innerHTML=comparisonTable(rows,picker.value,values,duration.value);
     differences.onchange();
     duration.parentElement.hidden=picker.value!=='2026';
+    byId('matrixOrigin').hidden=picker.value!=='2026'||byId('compareSource').options.length<2;
     const newWidth=list.querySelector('[data-jump]').parentNode.getBoundingClientRect().width;
     list.scrollTo({left:column*newWidth,behavior:'instant'});
     byId('matrixNote').textContent=(picker.value==='2026'?

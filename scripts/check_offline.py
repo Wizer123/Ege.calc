@@ -41,8 +41,22 @@ with sync_playwright() as pw:
             trial.wait_for_function("simLoading.textContent==='' && !!simPrograms.querySelector('b')")
             assert trial.evaluate("simValue.value==='245' && simRetry.hidden && Number(simPrograms.querySelector('b').textContent)>0")
             trial.close()
+            # A previous version cached catalog snapshots in the same cache as the UI.
+            page.goto(url+'manifest.json')
+            page.evaluate('''async()=>{
+              const old=await caches.open('ege-calc-v27');
+              await old.addAll(['./data/perm.json','./data/cities.json','./index.html']);
+              const current=await caches.open('ege-calc-catalog-2026');
+              await current.put('./data/cities.json',new Response('newer'));
+            }''')
             page.goto(url)
             page.wait_for_function('!!navigator.serviceWorker.controller')
+            assert page.evaluate('''async()=>{
+              const current=await caches.open('ege-calc-catalog-2026');
+              const saved=await current.match('./data/perm.json');
+              return !await caches.has('ege-calc-v27') && (await saved.json()).length>0 &&
+                !await current.match('./index.html') && (await (await current.match('./data/cities.json')).text())==='newer';
+            }''')
             page.tap('#navUnis')
             page.wait_for_function('cityCache.kazan && supplement.kazan')
             page.tap('#btnAllRussia')
@@ -64,6 +78,7 @@ with sync_playwright() as pw:
             thread.join()
     page.goto(url+'?offline=true')
     page.wait_for_function('citiesList.length && supplement.kazan')
+    assert page.evaluate("async()=>(await (await fetch('./data/perm.json')).json()).length>0")
     page.tap('#openSim')
     page.wait_for_selector('#simBody')
     page.wait_for_function("!!simPrograms.querySelector('b')")

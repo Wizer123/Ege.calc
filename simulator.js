@@ -152,10 +152,35 @@
       ${!ok && cut>0 && !after.missing ? '<section class="simTargets"></section>' : ''}
       <div class="simLinks">
         <button class="simSave" ${saved?'disabled':''}>${saved?'★ В избранном':'☆ В избранное'}</button>
+        <button class="simChoice">${compareLabel(row)}</button>
         ${admissionLink(row)}
       </div>
     </details>`;
   }
+
+  function compareLabel(row) {
+    const count=comparisonKeys().length;
+    if(compared.has(identity(row)))return 'В сравнении · '+count+' →';
+    return count>=5?'Открыть сравнение · 5 из 5 →':'＋ Сравнить';
+  }
+  function updateSelection() {
+    const count=comparisonKeys().length;
+    const open=byId('simShowCompare');
+    open.hidden=!count;
+    open.textContent='Сравнить по этим баллам · '+count+' из 5 →';
+    for(const button of byId('simResults').querySelectorAll('.simChoice')){
+      const item=session.list[button.closest('[data-item]').dataset.item];
+      if(item)button.textContent=compareLabel(item.row);
+    }
+  }
+  function compareScenario() {
+    const scores=Object.fromEntries(session.keys.map((k,i)=>[k,session.marks[i]]));
+    compareView(scores);
+    byId('comparison').addEventListener('close',()=>{
+      if(session && dialog.open)updateSelection();
+    },{once:true});
+  }
+  byId('simShowCompare').onclick=compareScenario;
 
   function describeScore(row,result,scores) {
     if (result.score===null) return result.reason;
@@ -272,6 +297,7 @@
     session.shown = 0;
     byId('simResults').replaceChildren();
     showMore();
+    updateSelection();
     if (session.restore) {
       const {entry,shown,scroll} = session.restore;
       session.restore = null;
@@ -386,17 +412,7 @@
   }
 
   function prepareSources(initialId,comparisonId) {
-    const scores = Object.fromEntries(state.selected.map(key=>[key,getSec(key)]));
-    const sources = [{label:'Калькулятор',scores}];
-    const attempts = state.fullMocks.filter(canSimulateMock).sort((a,b)=>b.id-a.id);
-    const dates = attempts.map(mock=>new Date(mock.id).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit'}));
-    const repeated = new Set(dates.filter((stamp,i)=>i>0 && stamp===dates[i-1]));
-    attempts.forEach((mock,i)=>{
-      const date = new Date(mock.id);
-      const time = repeated.has(dates[i]) ? ' '+date.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) : '';
-      sources.push({label:'Пробник '+dates[i]+time,scores:{...mock.scores},mock:mock.id});
-    });
-    for (const source of sources) source.title = source.label+' · '+sum(Object.values(source.scores))+' б.';
+    const sources = admissionScoreSources();
     session.sources = sources;
     const select = byId('simSource');
     select.replaceChildren(...sources.map((source,i)=>new Option(source.title,i)));
@@ -482,6 +498,11 @@
     const button = event.target.closest('button');
     if (!button) return;
     const entry = session.list[button.closest('[data-item]').dataset.item];
+    if (button.matches('.simChoice')) {
+      if(compared.has(identity(entry.row)) || comparisonKeys().length>=5)return compareScenario();
+      compareToggle(entry.row);
+      updateSelection();
+    }
     if (button.matches('.simSave')) saveProgram(entry,button);
     if (button.matches('.simTry')) tryMark(entry,button);
   });

@@ -161,7 +161,7 @@ html:has(#simulator[open]) {overflow:hidden}
 #simQuery::-webkit-search-cancel-button {display:none}
 #simClear {border:0;color:var(--muted);background:none;width:43px;height:100%;font-size:1.32rem}
 .simLinks {display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;margin-top:9px}
-#simulator .simSave,.simLinks .ruleLink {
+#simulator .simSave,#simulator .simChoice,.simLinks .ruleLink {
   display:inline-flex;align-items:center;font-weight:650;color:var(--purple);font-size:.82rem;
   background:none;border:0;min-height:42px;padding:0;margin:0;
 }
@@ -211,3 +211,5 @@ html:has(#simulator[open]) {overflow:hidden}
   border:1px solid var(--purple-soft);color:var(--purple);background:var(--purple-soft);
   font-size:.86rem;font-weight:640;
 }
+
+#simShowCompare {width:100%;color:var(--purple);min-height:44px;margin:0 0 10px;border-color:var(--purple-soft);background:var(--purple-soft);font-size:.86rem}

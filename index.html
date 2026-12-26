@@ -502,7 +502,7 @@
 </style>
 <link rel="stylesheet" href="./ui.css?v=22n">
 <link rel="stylesheet" href="./progress.css?v=27">
-<link rel="stylesheet" href="./simulator.css?v=27">
+<link rel="stylesheet" href="./simulator.css?v=28">
 <link rel="stylesheet" href="./compare.css?v=28">
 </head>
 <body>
@@ -566,7 +566,7 @@
 <button  data-page="about"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>О приложении</b><small>Версия и обновления</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 </div>
   <div class="card" data-section="about" hidden>
-    <h3>2.8 · Smart Compare</h3><p>Листай сравнение вузов, смотри историю проходных баллов и открывай избранное с главной. Обновлены данные ВШЭ в Санкт-Петербурге, Нижнем Новгороде и Перми.</p>
+    <h3>2.8 · Smart Compare</h3><p>Сравнивай программы по баллам калькулятора, пробника или симулятора. Смотри историю проходных баллов и открывай избранное с главной. Обновлены данные ВШЭ в Санкт-Петербурге, Нижнем Новгороде и Перми.</p>
     <h3>2.7 · От пробника до вуза</h3><p>Проверь вузы по сохранённому пробнику. Найди направления, до которых не хватает нескольких баллов, и попробуй изменить один предмет.</p>
     <h3>2.6 · Симулятор поступления</h3><p>Меняй сумму ЕГЭ или баллы по предметам в разделе «Вузы». Сравнивай направления и избранное с проходными 2026 года. Баллы в калькуляторе остаются прежними.</p>
     <h3>2.5 · Поступление</h3><p>Статусы в избранном, источники данных и сравнение пробников по одинаковым предметам.</p>
@@ -2823,6 +2823,7 @@
         <button data-view="near">Рядом</button>
         <button data-view="saved">Избранное</button>
       </div>
+      <button id="simShowCompare" class="btn-sec" aria-haspopup="dialog" hidden></button>
       <p id="simMessage" role="status"></p>
       <div id="simResults"></div>
       <button id="simMore" class="btn-sec">Показать ещё</button>
@@ -2832,7 +2833,7 @@
       </details>
     </div>
   </dialog>
-  <script src="./simulator.js?v=27"></script>
+  <script src="./simulator.js?v=28"></script>
   <script>
     async function startApp(){
     if(miniLaunch){

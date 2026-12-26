@@ -327,10 +327,12 @@ function showUnavailable(dialog,keys){
     if(dialog.open)compareView();
   };
 }
-function compareView(){
+function compareView(scenario=null){
   const dialog=byId('comparison');
   dialog.matrixObserver?.disconnect();
-  const scores=new Map(state.selected.map(k=>[k,getSec(k)]));
+  if(!dialog.open)dialog.scenario=scenario;
+  const sources=admissionScoreSources(dialog.scenario);
+  const selected=dialog.open?byId('compareSource')?.value:null;
   const keys=comparisonKeys();
   const rows=keys.map(k=>compared.get(k)).filter(Boolean);
   const missing=keys.filter(k=>!compared.has(k));
@@ -342,14 +344,17 @@ function compareView(){
     if(!dialog.open)dialog.showModal();
     return;
   }
-  const cache=new Map();
-  const values=rows.map(r=>evaluateOffer(r,scores,cache));
+  const values=[];
   const duration=byId('compareTerm')?.value || '4';
   const differences=rows.length>1 && byId('onlyDifferences')?.checked;
   const years=['2026','2025','2024'].filter(y=>y==='2026'||rows.some(r=>r.history?.[y]));
-  const year=byId('compareYear')?.value;
+  const year=dialog.open?byId('compareYear')?.value:'2026';
   dialog.innerHTML='<div class="sheet-head"><b>Сравнение · '+rows.length+'</b><button id="closeCompare">Закрыть ×</button></div>'+
-    `<div class="matrixTools"><label class="bonusField">Приём
+    `<div id="matrixOrigin" ${sources.length===1?'hidden':''}>
+      <label for="compareSource">Баллы</label><select id="compareSource" aria-describedby="compareSubjects"></select>
+      <small id="compareSubjects"></small>
+    </div>
+    <div class="matrixTools"><label class="bonusField">Приём
       <select id="compareYear">${years.map(y=>`<option ${year===y?'selected':''}>${y}</option>`).join('')}</select></label>
       <div id="matrixNav"><button aria-label="Предыдущая программа">‹</button><button aria-label="Следующая программа">›</button></div>
     </div>
@@ -363,11 +368,9 @@ function compareView(){
     <p class="matrixNote" id="matrixNote"></p>
     <p class="muted">Расчёт по цене 2026/27 без индексации. Баллы прошлых лет не гарантируют поступление.</p>`+
     rows.map((r,i)=>{
-      const v=values[i];
       return `<section><b>${safe(r.u)} · ${safe(r._cname)}</b><p>${safe(r.p)}</p>
         <p class="muted">${safe(examLine(r))}</p>
-        <p>${breakdown(v)}</p>
-        ${summary(r,v.score)}
+        <div class="compareBreakdown"></div>
         <strong class="comparePrice"></strong>
         ${yearTable(r)}${admissionLink(r)}${sourceLinks(r)}
         <button class="btn-sec" data-drop="${i}">Убрать из сравнения</button></section>`;
@@ -375,7 +378,26 @@ function compareView(){
   showUnavailable(dialog,missing);
   const picker=byId('compareYear');
   const list=byId('shortlist');
+  const source=byId('compareSource');
+  source.replaceChildren(...sources.map(item=>new Option(item.title,item.id)));
+  if(sources.some(item=>item.id===selected))source.value=selected;
   setupMatrix(list,picker,rows,values);
+  source.onchange=()=>{
+    const active=sources[source.selectedIndex];
+    const pairs=Object.entries(active.scores);
+    const scores=new Map(pairs),cache=new Map();
+    byId('compareSubjects').textContent=pairs.map(([k,n])=>SUBJECTS[k].short+' '+n).join(' · ');
+    dialog.querySelectorAll('.compareBreakdown').forEach((box,i)=>{
+      const r=rows[i], v=evaluateOffer(r,scores,cache);
+      if(v.missing){
+        const missingSlots=r.s.filter(slot=>![slot].flat().some(k=>scores.has(k)));
+        v.reason=missingSlots.length?'Нет баллов · '+formatSubjTags(missingSlots):'Нужны разные ЕГЭ для каждого предмета';
+      }
+      values[i]=v;
+      box.innerHTML='<p>'+safe(breakdown(v))+'</p>'+summary(r,v.score);
+    });
+    picker.onchange();
+  };
   list.onclick=e=>{
     const button=e.target.closest('[data-jump]');
     if(button)dialog.querySelectorAll('section')[Number(button.dataset.jump)].scrollIntoView({block:'start'});
@@ -383,7 +405,7 @@ function compareView(){
   const term=byId('compareTerm');
   term.value=duration;
   term.onchange=()=>{
-    picker.onchange();
+    if(values.length)picker.onchange();
     dialog.querySelectorAll('.comparePrice').forEach((el,i)=>{
       const r=rows[i], n=Number(term.value);
       el.textContent=r.tuition?'За '+term.selectedOptions[0].textContent+' · '+tuitionLabel({tuition:Math.round(r.tuition*n),tuitionMax:Math.round(r.tuitionMax*n)}):'';
@@ -396,9 +418,13 @@ function compareView(){
   });
   if(!dialog.open)dialog.showModal();
   term.onchange();
+  source.onchange();
   dialog.scrollTop=0;
 }
-byId('showCompare').onclick=compareView;
+byId('showCompare').onclick=()=>compareView();
+byId('comparison').addEventListener('close',()=>{
+  if(!byId('comparison').open)delete byId('comparison').scenario;
+});
 
 // Cache only requested cities. Replacing the paid supplement invalidates the expanded rows.
 const offerIndexes=new WeakMap();
