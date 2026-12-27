@@ -134,7 +134,7 @@ const practice=(()=>{
   }
   function library(){
     return pick(view.s,view.n,true)+`<input id="pSearch" type="search" aria-label="Поиск по библиотеке" placeholder="Поиск по записям" value="${safe(view.query)}">
-      ${btn('newCard','+ Добавить задание','dPrimary')}<div id="pItems">${libraryItems()}</div>`;
+      ${btn('newCard','+ Добавить задание','dPrimary')}${pythonTemplates.link(view.s,view.n)}<div id="pItems">${libraryItems()}</div>`;
   }
   function card(){
     const r=value('cards',view.id);

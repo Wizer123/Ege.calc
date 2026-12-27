@@ -136,3 +136,24 @@ body:has(#diaryEdit[open]) #diaryHub,body:has(#diaryHub[open]) #prep {visibility
   .diary .prepTabs button {flex-basis:100%}
   .diary .dCalendar>span {font-size:3.5vw}
 }
+
+/* Shared Python reference in the diary and task details. */
+body:has(#pythonPanel[open]) :is(#diaryHub,#practice) {visibility:hidden}
+.diary .pyLaunch,.diary .pyEntry {display:flex;align-items:center;gap:10px;text-align:left;
+  width:100%;border-bottom:1px solid var(--border);padding:12px 0;min-height:48px}
+.diary .pyLaunch span {font:700 .94rem monospace;color:var(--purple)}
+.diary :is(.pyLaunch,.pyEntry) .glyph {margin-left:auto;color:var(--muted);flex:none}
+#pythonPanel .heading {justify-content:flex-start;gap:12px}
+#pythonBack {display:grid;place-items:center}
+#pythonBack .glyph {width:22px;height:22px}
+#pythonBody {padding:14px 16px 20px;overflow:auto;overscroll-behavior:contain;font-size:.94rem}
+#pythonBody .pyFilter {display:flex;align-items:center;justify-content:space-between;gap:8px;
+  flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin-bottom:6px}
+#pythonNumber {max-width:100%;width:auto;min-height:44px;margin:0;text-align:left;color:var(--text)}
+#pythonBody .pyEntry span {font-size:.84rem;color:var(--purple);min-width:min(4.2rem,32%);flex:none}
+#pythonBody .pyEntry b {font-weight:600}
+#pythonBody h3:first-child {margin:0;font-size:1.15rem}
+#pythonBody p {margin:8px 0;line-height:1.5}
+#pythonBody .pyHint {font-size:.89rem;color:var(--muted)}
+#pythonBody pre {font-size:.82rem;user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
+#pythonBody summary {cursor:pointer;min-height:44px;padding:12px 0;color:var(--purple);font-weight:600}

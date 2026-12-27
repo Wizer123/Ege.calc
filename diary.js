@@ -97,7 +97,7 @@ const diary=(()=>{
     const start=week(studyToday());
     const current=list.filter(r=>r.day>=start&&r.day<=studyToday());
     let prev;
-    return summary(current,'За эту неделю')+addButton('Записать занятие','new')+practice.shortcuts(filter)+
+    return summary(current,'За эту неделю')+addButton('Записать занятие','new')+pythonTemplates.link(filter)+practice.shortcuts(filter)+
       (list.length?list.slice(0,visibleLimit).map(r=>{
         const title=r.day===prev?'':`<h3>${r.day===studyToday()?'Сегодня · ':''}${date(r.day,{day:'numeric',month:'long',year:'numeric'})}</h3>`;
         prev=r.day;
@@ -116,6 +116,7 @@ const diary=(()=>{
       <small>${total?'Последнее занятие · '+date(relevant[0].day,{day:'numeric',month:'long',year:'numeric'}):'Занятий пока нет'}</small></div>
       ${addButton('Записать занятие','new')}
       ${practice.shortcuts(filter,slot)}
+      ${pythonTemplates.link(filter,slot)}
       <div class="dFlex"><h3>Мои заметки</h3><button class="dLink" data-action="notes">${notes&&!notes.deleted?'Изменить':'Добавить'}</button></div>
       ${notes?.note?`<p class="dNote">${safe(notes.note)}</p>`:''}
       ${notes?.code?`<pre tabindex="0"><code>${safe(notes.code)}</code></pre>`:''}
