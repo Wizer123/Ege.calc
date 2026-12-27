@@ -1,5 +1,5 @@
 """Opt-in Ege.calc sync. Keep profiles and login credentials out of logs."""
-VERSION = '3.0.1'
+VERSION = '3.1'
 
 import hashlib
 import hmac
@@ -28,6 +28,9 @@ def setup(db):
         uid INTEGER, event TEXT, due INTEGER, subject TEXT, lead INTEGER, sent INTEGER DEFAULT 0,
         PRIMARY KEY(uid,event,due));
     CREATE INDEX IF NOT EXISTS mock_due ON mock_alerts(sent,due);
+    CREATE TABLE IF NOT EXISTS weekly_reports(
+        uid INTEGER PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0,
+        sent_week INTEGER NOT NULL DEFAULT -1, retry_after INTEGER NOT NULL DEFAULT 0);
     CREATE TABLE IF NOT EXISTS profiles(uid INTEGER PRIMARY KEY, rev TEXT, body TEXT, previous TEXT);
     """)
 
@@ -145,6 +148,7 @@ def create_app(path, token):
                 abort(409)
             if action=='delete':
                 db.execute('DELETE FROM mock_alerts WHERE uid=?',(uid,))
+                db.execute('DELETE FROM weekly_reports WHERE uid=?',(uid,))
                 db.execute('DELETE FROM profiles WHERE uid=?',(uid,))
                 db.execute('DELETE FROM sessions WHERE uid=?',(uid,))
                 db.execute('DELETE FROM links WHERE uid=?',(uid,))

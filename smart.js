@@ -23,9 +23,14 @@ function streaks(done,today){
   return {best,current:prev>=today-1?run:0};
 }
 
+function studyActivity(){
+  const days={...state.studyDone};
+  for(const r of diary.lessons())days[r.day+'-diary']=true;
+  return days;
+}
 function renderRewards(){
   const today=studyToday();
-  const {best,current}=streaks(state.studyDone||{},today);
+  const {best,current}=streaks(studyActivity(),today);
   const jobs=state.selected.filter(k=>assignments(k,today).length);
   const done=jobs.filter(k=>state.studyDone?.[today+'-'+k]).length;
   byId('todayCount').textContent=jobs.length?done+' из '+jobs.length:'Нет занятий';
@@ -122,6 +127,15 @@ function mergedProgress(local,remote){
       records.set(m.id,{...before,mistakes});
     }
     out[key]=[...records.values()].sort((a,b)=>a.id-b.id);
+  }
+  for(const field of ['lessons','weekTasks','taskNotes']){
+    if(!local[field]&&!remote[field])continue;
+    out[field]={...local[field]};
+    for(const [id,row] of Object.entries(remote[field]||{})){
+      const old=out[field][id];
+      if(!old||row.updated>old.updated)out[field][id]=row;
+      else if(row.updated===old.updated&&canonical(row)!==canonical(old))throw Error('conflict');
+    }
   }
   if(local.preparation || remote.preparation){
     out.preparation={...local.preparation};

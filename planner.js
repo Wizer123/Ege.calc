@@ -4,6 +4,7 @@ function activityDays(today){
   function add(day){
     if(day<=today)counts.set(day,(counts.get(day)||0)+1);
   }
+  for(const r of diary.lessons())add(r.day);
   for(const key of Object.keys(state.studyDone||{}))add(+key.split('-')[0]);
   for(const m of [...state.singleMocks,...state.fullMocks])add(localDay(m.id));
   return counts;
@@ -23,7 +24,7 @@ function drawActivity(today){
     marks+=`<button data-heat="${day}" data-count="${Math.min(count,4)}" aria-pressed="${selectedDay===day}"
       aria-label="${dateLabel(day)}, записей ${count}" ${day>today?'disabled':''}></button>`;
   }
-  const {current}=streaks(state.studyDone||{},today);
+  const {current}=streaks(studyActivity(),today);
   byId('activity').innerHTML=`<div class="heatHeader"><span>Активных дней<b>${active}</b></span><span>Серия занятий<b>${current} ${words(current,['день','дня','дней'])}</b></span></div>
     <div class="heatDates">${dateLabel(start)} — ${dateLabel(today)}</div>
     <div class="heatLayout"><div class="heatLabels"><span>Пн</span><span>Ср</span><span>Пт</span><span>Вс</span></div>
@@ -36,6 +37,8 @@ function drawDay(){
   const mocks=[...state.singleMocks,...state.fullMocks].filter(m=>localDay(m.id)===day);
   const keys=new Set([...state.selected,...Object.keys(state.studyDone||{}).filter(k=>k.startsWith(day+'-')).map(k=>k.split('-')[1])]);
   let body=mocks.map(m=>`<p class="dailyScore">${m.s?SUBJECTS[m.s].name:'Сумма'} · ${scoreOf(m)} б.</p>`).join('');
+  for(const r of diary.lessons().filter(item=>item.day===day))
+    body+=`<p class="dailyScore">${SUBJECTS[r.s].name} · ${r.minutes} мин · № ${r.rows.map(row=>row[0]).join(', ')}</p>`;
   for(const key of keys){
     if(!Object.hasOwn(SUBJECTS,key))continue;
     const id=day+'-'+key;

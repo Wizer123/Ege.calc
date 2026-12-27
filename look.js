@@ -125,7 +125,7 @@ function validBackup(data){
   const city = v=>string(v)&&/^[a-z0-9-]+$/.test(v);
   return data?.app==='ege.calc' && data.version===1 && dict(st)
     && (st.autoMenu===undefined || typeof st.autoMenu==='boolean')
-    && prep.valid(st.preparation)
+    && prep.valid(st.preparation) && diary.valid(st)
     && (st.plans===undefined || list(st.plans,validPlan))
     && list(st.selected,subject) && st.selected.length>0 && st.selected.length<=5
     && scores(st.primary) && dict(st.tasks) && Object.entries(st.tasks).every(([k,a])=>subject(k)&&list(a,n=>int(n)))

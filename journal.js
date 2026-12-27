@@ -423,5 +423,5 @@ const errorBook=(()=>{
     byId('mistakeEditor').oncancel=e=>{e.preventDefault();cancel()};
     byId('mistakeEditor').onclose=()=>{if(!byId('mistakeEditor').open)editor=null};
   }
-  return {init,refresh,label,open,launch,valid,cancel,clock};
+  return {init,refresh,label,open,launch,valid,cancel,clock,reasonText:key=>reasons[key]};
 })();

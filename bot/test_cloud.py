@@ -46,7 +46,11 @@ class Cloud(unittest.TestCase):
         self.assertEqual(self.call('read',mini).json['state'],{'a':1})
         self.assertEqual(self.call('write',mini,state={},rev='').status_code,409)
         self.assertEqual(self.call('write',mini,state={'a':'a'*96000},rev=rev).status_code,413)
+        with self.db:
+            respond(self.db,dict(chat=dict(id=1,type='private'),text='/weekly_on'),self.now)
+        self.assertTrue(self.db.execute('SELECT 1 FROM weekly_reports WHERE uid=1').fetchone())
         self.assertEqual(self.call('delete',web,rev=rev).status_code,200)
+        self.assertIsNone(self.db.execute('SELECT 1 FROM weekly_reports WHERE uid=1').fetchone())
         self.assertEqual(self.call('read',mini).status_code,401)
 
     def test_logout(self):

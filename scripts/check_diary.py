@@ -1,0 +1,146 @@
+"""Study 3.1. Exercise a local profile near midnight, with a new year next week."""
+import os
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv("CHROME"))
+    page=browser.new_page(viewport=dict(width=360,height=800),is_mobile=True,has_touch=True,
+                          locale="ru-RU",timezone_id="Asia/Yekaterinburg",reduced_motion="reduce")
+    errors=[]
+    page.on('pageerror',lambda err:errors.append(str(err)))
+    page.on('dialog',lambda dialog:dialog.accept())
+    page.set_default_timeout(6500)
+    page.clock.set_fixed_time("2026-12-26T19:25:00Z")
+    ev,tap,select,fill=page.evaluate,page.tap,page.select_option,page.fill
+    page.goto(os.getenv('EGE_URL','http://localhost:8766/'))
+    base=ev('JSON.stringify([state.preparation,state.singleMocks,state.fullMocks,state.primary,state.tasks])')
+    tap('#openDiary')
+    assert ev('diaryBody.textContent.includes("Запиши время")')
+    tap('#dReports summary')
+    assert '/weekly_on' in page.inner_text('#dReports')
+    tap('[data-action=new]')
+    select('#dFields [name=subject]','inf')
+    assert page.input_value('#dFields [name=date]')=='2026-12-27'
+    fill('#dFields [name=date]','2026-12-28')
+    assert ev('!diaryForm.elements.date.validity.valid')
+    fill('#dFields [name=date]','2026-12-27')
+    fill('[name=minutes]','60')
+    for i in (19,20,21):
+        if i>19:
+            tap('#dMoreRow')
+            assert page.input_value('.dLine:last-child select')==str(i)
+        select('.dLine:last-child select',str(i))
+        fill('.dLine:last-child [name=count]','5')
+        fill('.dLine:last-child [name=right]',str(24-i))
+    tap('#dMoreRow')
+    tap('.dLine:last-child [data-remove-row]')
+    select('.dLine:last-child select','19')
+    tap('#dSave')
+    assert ev('!diaryForm.checkValidity() && !diary.lessons().length')
+    select('.dLine:last-child select','21')
+    fill('.dLine:last-child [name=right]','6')
+    tap('#dSave')
+    assert ev('!diaryForm.checkValidity() && !diary.lessons().length')
+    fill('.dLine:last-child [name=right]','3')
+    fill('#dFields textarea','Игры <b>две кучи</b>')
+    tap('#dSave')
+    assert ev("""!diaryEdit.open && diary.lessons().length===1 && diaryBody.textContent.includes('12 из 15')
+        && diaryBody.textContent.includes('80%') && diaryBody.textContent.includes('1 ч')
+        && !diaryBody.querySelector('.dExcerpt b')""")
+    select('#diaryFilter','math')
+    assert page.locator('[data-lesson]').count()==0
+    select('#diaryFilter','inf')
+    tap('[data-view=month]')
+    assert ev('diaryBody.querySelector("[aria-pressed=true]").dataset.heat31==="3"')
+    assert page.locator('[data-shift="1"]').is_disabled()
+    tap('[data-shift="-1"]')
+    assert "ноябр" in page.inner_text('.dNav').lower()
+    tap('[data-shift="1"]')
+    tap('.dCalendar [data-heat31="3"]')
+    tap('[data-action=daylog]')
+    assert page.input_value('#dFields [name=date]')=='2026-12-27'
+    tap('#dEditClose')
+    tap('[data-view=week]')
+    tap('.dDay[aria-current] .dNewDay')
+    select('#dFields [name=num]','21')
+    fill('#dFields textarea','Игры')
+    tap('#dSave')
+    tap('[data-check]')
+    assert ev('Object.values(state.weekTasks)[0].done')
+    tap('[data-plan]')
+    fill('#dFields [name=date]','2027-01-01')
+    tap('#dSave')
+    assert ev('!Object.values(state.weekTasks)[0].done')
+    assert page.locator('[data-check]').is_disabled()
+    tap('[data-action=today]')
+    tap('#dEarlier summary')
+    assert page.locator('.dNewDay:visible').count()==7
+    tap('[data-shift="1"]')
+    tap('[data-plan]')
+    fill('#dFields [name=date]','2026-12-27')
+    tap('#dSave')
+    tap('#diaryClose')
+    page.reload()
+    tap('#openWeek')
+    assert 'Игры' in page.text_content('#diaryBody')
+    tap('#diaryClose')
+    select('#homeSubject','inf')
+    tap('[data-open=map]')
+    tap('[data-task="21"]')
+    tap('#taskDiary')
+    assert '3 из 5' in page.text_content('#diaryBody')
+    tap('[data-action=notes]')
+    tap('#dSave')
+    assert page.inner_text('#dProblem')
+    fill('[name=note]','Проверить порядок ходов')
+    fill('[name=code]','if n < 5:\n    print("</code><img>")')
+    tap('#dSave')
+    assert ev("diaryBody.querySelector('code').textContent.includes('<img>') && !diaryBody.querySelector('img')")
+    tap('[data-action=new]')
+    assert page.input_value('.dLine select')=='21'
+    assert page.locator('#dFields [name=subject]').is_disabled()
+    page.keyboard.press('Escape')
+    tap('#diaryClose')
+    tap('#prepExit')
+    assert ev('JSON.stringify([state.preparation,state.singleMocks,state.fullMocks,state.primary,state.tasks])')==base
+    with page.expect_download() as download:
+        ev('backupData()')
+    raw=download.value.path().read_bytes()
+    ev('()=>{state.taskNotes={};state.lessons={};state.weekTasks={};saveState()}')
+    with page.expect_navigation():
+        page.locator('#restore').set_input_files(dict(name='copy.json',mimeType='application/json',buffer=raw))
+    assert ev("state.taskNotes['inf.21'].code.includes('<img>') && Object.keys(state.weekTasks).length===1")
+    tap('#openDiary')
+    tap('[data-lesson]')
+    fill('[name=minutes]','75')
+    ev("Object.values(state.lessons)[0].updated++")
+    tap('#dSave')
+    assert 'изменилась' in page.inner_text('#dProblem')
+    tap('#dEditClose')
+    tap('[data-lesson]')
+    fill('[name=minutes]','75')
+    tap('#dSave')
+    assert ev('diary.lessons()[0].minutes===75')
+    assert ev("""()=>{
+        const local=structuredClone(state), first=Object.values(local.lessons)[0];
+        first.rows[0][2]=8;
+        if(validBackup({app:'ege.calc',version:1,state:local}))return false;
+        first.rows[0][2]=2;
+        try{mergedProgress(local,state);return false}catch(e){if(e.message!=='conflict')return false}
+        first.updated++;
+        return Object.values(mergedProgress(state,local).lessons)[0].rows[0][2]===2;
+    }""")
+    ev('window.previousProfile=structuredClone(state)')
+    tap('[data-lesson]')
+    tap('#dDelete')
+    tap('[data-view=week]')
+    tap('[data-plan]')
+    tap('#dDelete')
+    ev("diary.open('task','inf',21)")
+    tap('[data-action=notes]')
+    tap('#dDelete')
+    assert ev("""[mergedProgress(previousProfile,state),mergedProgress(state,previousProfile)]
+       .every(s=>['lessons','taskNotes','weekTasks'].every(key=>Object.values(s[key])[0].deleted))""")
+    assert not errors,errors
+    print('Diary, per-task accuracy, local dates, weekly plan, notes, backup round trip and conflict handling OK')
+    browser.close()

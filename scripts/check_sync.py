@@ -69,6 +69,9 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
       await ensureCatalog();
       const offer=expanded('kazan',cityCache.kazan).find(r=>r.registry==='kfu');
       state.preparation={'inf.14':{level:2,updated:1},'inf.main':{target:82,points:SUBJECTS.inf.tasks.slice(),updated:2}};
+      state.lessons={[crypto.randomUUID()]:{s:'inf',day:studyToday(),minutes:35,rows:[[5,3,2],[14,7,5]],note:'Занятие',updated:2}};
+      state.weekTasks={[crypto.randomUUID()]:{s:'inf',day:studyToday(),n:14,done:false,note:'План',updated:2}};
+      state.taskNotes={'inf.14':{code:'print(14)',note:'Системы счисления',updated:2}};
       state.idPts=7;state.uniBonuses={kfu:0};
       state.singleMocks=[{id:Date.now(),s:'inf',v:34,d:'26.12',mistakes:{
         'inf.19':{reason:'code',note:'Разобрать рекурсию',done:false,updated:1}
@@ -94,7 +97,14 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     b.evaluate("()=>{prefs.close();switchScreen('Mocks');prep.open('inf','map')}")
     b.tap('[data-task="14"]')
     b.tap('[data-status="3"]')
+    b.tap('#taskDiary')
+    assert '5 из 7' in b.text_content('#diaryBody')
+    assert 'print(14)' in b.text_content('#diaryBody')
+    b.tap('#diaryClose')
     b.tap('#prepExit')
+    b.evaluate("diary.open('week')")
+    b.tap('[data-check]')
+    b.tap('#diaryClose')
     b.evaluate("()=>{errorBook.launch()}")
     b.tap('[data-review-toggle="0"]')
     b.tap('#closeBook')
@@ -107,6 +117,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     a.wait_for_function('state.primary.inf===10')
     a.wait_for_function("savedList.querySelector('[data-status]')?.value==='2' && compared.size===1")
     assert a.evaluate("state.singleMocks[0].mistakes['inf.19'].done && state.singleMocks[0].v===34")
+    assert a.evaluate("Object.values(state.weekTasks)[0].done && diary.lessons()[0].minutes===35")
     assert a.evaluate("state.preparation['inf.14'].level===3")
     a.reload()
     a.wait_for_function("syncBadge.textContent==='Подключено'")

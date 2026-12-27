@@ -47,12 +47,15 @@ const prep=(()=>{
       ${a.some(v=>v===1 || v===2) ? `<div class="prepLegend">${[1,2].filter(v=>a.includes(v)).map(v=>
         `<span data-level="${v}"><i></i>${labels[v]} · ${a.filter(x=>x===v).length}</span>`).join('')}</div>` : ''}
       <div class="prepLinks"><button data-open="map">${glyph('list')}Карта заданий</button><button data-open="plan">${glyph('target')}Стратегии</button></div>
+      ${diary.home()}
       ${count?`<button class="prepRow" id="homeRepeat">${glyph('book')}К повторению <b>${count}</b>${glyph('next')}</button>`:''}
       ${plan?`<button class="prepRow" id="homeNext">${glyph('date')}<span>Пробник · ${SUBJECTS[plan.subject].short}</span><b>${new Date(plan.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b>${glyph('next')}</button>`:''}`;
     byId('homeSubject').onchange=e=>{focusKey=e.target.value;renderDashboard()};
     box.onclick=e=>{
       const b=e.target.closest('button');
       if(!b)return;
+      if(b.id==='openDiary')return diary.open();
+      if(b.id==='openWeek')return diary.open('week');
       if(b.dataset.open)return open(k,b.dataset.open);
       switchScreen('Mocks');
       if(b.id==='homeNext'){
@@ -104,9 +107,10 @@ const prep=(()=>{
       <div class="prepDetail">
         <div class="prepLine"><strong>${taskName(num)}</strong><span>До ${max} перв.</span></div>
         <div class="prepLevels">${labels.map((name,i)=>`<button data-status="${i}" data-level="${i}" aria-pressed="${i===l}"><i></i>${name}</button>`).join('')}</div>
+        ${diary.taskSummary(key,num)}
         ${info?`<div class="prepLine"><span>Набрано за всё время</span><strong>${info.percent}%</strong></div>
           <small>${max*report.count-info.lost} из ${max*report.count} первичных · работ с разбивкой ${report.count}</small>`:
-          '<small>Статистика появится после первого пробника с баллами по заданиям.</small>'}
+          '<small>Пока нет пробников с баллами по заданиям.</small>'}
       </div>`;
   }
   function planView(){
@@ -181,6 +185,7 @@ const prep=(()=>{
     byId('prepContent').onclick=e=>{
       const b=e.target.closest('button');
       if(!b)return;
+      if(b.id==='taskDiary')return diary.open('task',key,num);
       const {task,status,pick}=b.dataset;
       if(task){
         num=+task;render();
@@ -188,7 +193,10 @@ const prep=(()=>{
         if(detail.getBoundingClientRect().bottom>sc.getBoundingClientRect().bottom)detail.scrollIntoView({block:'nearest'});
         return;
       }
-      if(status!==undefined)return write(num,{level:+status});
+      if(status!==undefined){
+        if(get(key,num)?.level!==+status)write(num,{level:+status});
+        return;
+      }
       if(b.dataset.kind){kind=b.dataset.kind;render();return}
       const plan=profile(key,kind),a=plan.points.slice();
       if(pick)a[+pick-1]=1-a[+pick-1];

@@ -71,6 +71,7 @@ const syncCloud=(()=>{
       if(!accents[state.accent])state.accent=0;
       compared.clear();updateCompareCount();
       applyLook();renderAll();renderHome();renderStudy();
+      diary.draw();
       if(byId('savedList').open)openSavedList();
       if(citiesList.length){
         renderCityChips();

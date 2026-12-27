@@ -16,7 +16,7 @@ from urllib.error import HTTPError
 
 URL = "https://wizer123.github.io/Ege.calc/"
 MSK = timezone(timedelta(hours=3))
-SECTIONS = dict(calc="Баллы", universities="Вузы", profile="Мой прогресс",
+SECTIONS = dict(diary="Дневник занятий", week="План недели", calc="Баллы", universities="Вузы", profile="Мой прогресс",
                 compare="Сравнить", myunis="Мои вузы", mistakes="Журнал ошибок",
                 simulator="Симулятор поступления", progress="Пробники", favorites="Избранное", settings="Настройки")
 COMMANDS = {
@@ -29,6 +29,11 @@ COMMANDS = {
     "favorites": "Список поступления и статусы заявлений",
     "progress": "Сравнить пробники и подбор вузов",
     "mistakes": "Разобрать ошибки в пробниках и отметить повторение",
+    "diary": "Занятия и карта активности",
+    "week": "Открыть план на неделю",
+    "weekly": "Показать сводку за эту неделю",
+    "weekly_on": "Получать сводку по воскресеньям в 20:00 МСК",
+    "weekly_off": "Отключить воскресную сводку",
     "profile": "Посмотреть баллы и цель",
     "exam": "Напомнить об экзамене за неделю и за день",
     "remind": "Создать напоминание на дату и время",
@@ -66,7 +71,7 @@ def api(method, **payload):
 
 
 def button(section):
-    icons=dict(mistakes="📝",compare="↔️",myunis="⭐",simulator="🎯",calc="🧮",universities="🏛",favorites="⭐",progress="📈",settings="⚙️",profile="🎯")
+    icons=dict(diary="📖",week="📅",mistakes="📝",compare="↔️",myunis="⭐",simulator="🎯",calc="🧮",universities="🏛",favorites="⭐",progress="📈",settings="⚙️",profile="🎯")
     return {"text":icons.get(section,"🚀")+" "+SECTIONS.get(section,"Открыть Ege.calc"),
             "web_app":{"url":URL+"?section="+section}}
 
@@ -79,11 +84,103 @@ def database(path):
     return db
 
 
+def week_summary(body, now):
+    """Only include aggregate counts. Cloud data may come from an older client."""
+    state=json.loads(body)
+    today=(now+10800)//86400
+    start=today-(today+3)%7
+    monday=datetime.fromtimestamp(start*86400,MSK)
+    days=set()
+    total=right=minutes=mastered=0
+
+    def records(key):
+        group=state.get(key) if isinstance(state,dict) else None
+        if isinstance(group,dict):
+            for k,r in group.items():
+                if isinstance(r,dict) and not r.get('deleted'):
+                    yield k,r
+
+    for _,r in records('lessons'):
+        d,m,rows,s=(r.get(k) for k in ('day','minutes','rows','s'))
+        if not (type(d) is int and start<=d<=today and type(m) is int and 1<=m<=1440
+                and isinstance(s,str) and s in cloud_api.SUBJECT_NAMES and isinstance(rows,list) and rows):
+            continue
+        seen=set()
+        for row in rows:
+            if not (isinstance(row,list) and len(row)==3 and all(type(a) is int for a in row)
+                    and 1<=row[0]<=99 and row[0] not in seen and 0<=row[2]<=row[1]<=999 and row[1]):
+                break
+            seen.add(row[0])
+        else:
+            days.add(d)
+            minutes+=m
+            total+=sum(row[1] for row in rows)
+            right+=sum(row[2] for row in rows)
+    for key,r in records('preparation'):
+        subject,_,num=key.partition('.')
+        stamp=r.get('updated')
+        if (subject in cloud_api.SUBJECT_NAMES and num.isdecimal() and 1<=len(num)<=2
+                and r.get('level')==3 and type(stamp) is int and (start*86400-10800)*1000<=stamp<(now+1)*1000):
+            mastered+=1
+    percent=f" · {(200*right+total)//(2*total)}%" if total else ""
+    return (f"Неделя подготовки · {monday:%d.%m} – {datetime.fromtimestamp(now,MSK):%d.%m}\n\n"
+            f"Дней с занятиями · {len(days)}\nВремя · {minutes//60} ч {minutes%60} мин\n"
+            f"Верно · {right} из {total}{percent}\nОтмечено «Освоено» за неделю · {mastered}\n\n"
+            "По последней синхронизации. Отключить рассылку — /weekly_off.")
+
+
+def weekly_command(db, uid, cmd, now):
+    if cmd=="weekly_off":
+        db.execute("UPDATE weekly_reports SET enabled=0 WHERE uid=?",(uid,))
+        return {"text":"Воскресная рассылка выключена. Посмотреть сводку — /weekly."}
+    row=db.execute("SELECT body FROM profiles WHERE uid=?",(uid,)).fetchone()
+    if not row:
+        return {"text":"Сначала подключи облако в настройках Ege.calc и дождись синхронизации.",
+                "reply_markup":{"inline_keyboard":[[button("settings")]]}}
+    if cmd=="weekly_on":
+        db.execute("""INSERT INTO weekly_reports(uid,enabled) VALUES (?,1)
+                      ON CONFLICT(uid) DO UPDATE SET enabled=1""",(uid,))
+        return {"text":"Сводка по воскресеньям в 20:00 МСК включена. Отключить — /weekly_off."}
+    return {"text":week_summary(row[0],now),"reply_markup":{"inline_keyboard":[[button("diary"),button("week")]]}}
+
+
+def deliver_weekly(db, now):
+    current=datetime.fromtimestamp(now,MSK)
+    if current.weekday()!=6 or current.hour<20:
+        return
+    sunday=(now+10800)//86400
+    users=db.execute("""SELECT uid FROM weekly_reports
+                        WHERE enabled=1 AND sent_week<>? AND retry_after<=? LIMIT 20""",(sunday,now)).fetchall()
+    for (uid,) in users:
+        with db:
+            claimed=db.execute("""UPDATE weekly_reports SET sent_week=?,retry_after=0
+                 WHERE uid=? AND enabled=1 AND sent_week<>? AND retry_after<=?""",(sunday,uid,sunday,now))
+            if not claimed.rowcount:
+                continue
+            row=db.execute("SELECT body FROM profiles WHERE uid=?",(uid,)).fetchone()
+        if not row:
+            continue
+        try:
+            api("sendMessage",chat_id=uid,text=week_summary(row[0],now),
+                reply_markup={"inline_keyboard":[[button("diary"),button("week")]]})
+        except (OSError,RuntimeError,ValueError) as exc:
+            report("Weekly report",exc)
+            with db:
+                if isinstance(exc,HTTPError) and exc.code in (400,403):
+                    db.execute("UPDATE weekly_reports SET enabled=0 WHERE uid=?",(uid,))
+                else:
+                    db.execute("UPDATE weekly_reports SET sent_week=-1,retry_after=? WHERE uid=? AND sent_week=?",
+                               (now+120,uid,sunday))
+
+
+
 def respond(db, msg, now):
     chat=msg["chat"]["id"]
     parts=msg.get("text","").strip().split(maxsplit=1)
     cmd=parts[0].split("@")[0].removeprefix("/") if parts else ""
     arg=parts[1] if len(parts)>1 else ""
+    if cmd in ("weekly","weekly_on","weekly_off") and msg["chat"].get("type")=="private":
+        return weekly_command(db,chat,cmd,now)
     if cmd=="sync" and msg["chat"].get("type")=="private":
         code=cloud_api.issue(db,chat,now)
         return {"text":f"Код входа в Ege.calc на 5 минут\n<code>{code}</code>\nВведи его только на https://wizer123.github.io/Ege.calc/ в настройках. Никому не передавай код.",
@@ -147,7 +244,9 @@ def respond(db, msg, now):
         deleted=db.execute("DELETE FROM reminders WHERE chat=? AND id=?",(chat,int(arg))).rowcount
         return {"text":"Напоминание удалено." if deleted else "Такого напоминания нет."}
     if cmd in SECTIONS:
-        note={"mistakes":"Выбери пробник и номера заданий. Запиши причину ошибки. После повторного решения нажми «Решил заново». Исходный балл сохранится.",
+        note={"diary":"Запиши время и результаты по номерам. Отчёт за неделю — /weekly, подписка — /weekly_on, отключение — /weekly_off.",
+              "week":"Нажми «+» у нужной даты, чтобы добавить задание. Чтобы перенести его, открой запись и измени дату.",
+              "mistakes":"Выбери пробник и номера заданий. Запиши причину ошибки. После повторного решения нажми «Решил заново». Исходный балл сохранится.",
               "compare":"Сравни до пяти программ по баллам калькулятора, пробника или симулятора. Листай таблицу вбок. Нажми на название для подробностей. Прошлые баллы не гарантируют поступление.",
               "myunis":"Ищи сохранённые программы по вузу, городу или коду. Фильтруй по статусу. Нажми на № рядом с программой, чтобы изменить приоритет.",
               "simulator":"Выбери баллы из калькулятора или пробника. В разделе «Рядом» — программы, до которых не хватает от 1 до 10 баллов. Проходные 2026 года не гарантируют зачисление.",
@@ -159,7 +258,7 @@ def respond(db, msg, now):
     return {"text":f"<b>{greeting}</b>\n\nЗдесь можно посчитать баллы ЕГЭ, подобрать вузы и следить за результатами пробников.\n\nМои вузы — /myunis · Сравнить — /compare\nСимулятор поступления — /simulator\nЖурнал ошибок — /mistakes\nБыстрый расчёт в чате — <code>/calc 67 67 69</code>\nВсе команды — /help",
             "parse_mode":"HTML","banner":cmd=="start",
             "reply_markup":{"inline_keyboard":[[button("home")],[button("calc"),button("universities")],
-            [button("simulator")],[button("compare"),button("myunis")],[button("progress"),button("mistakes")],[button("favorites")],[button("profile"),button("settings")]]}}
+            [button("simulator")],[button("compare"),button("myunis")],[button("progress"),button("mistakes")],[button("diary"),button("week")],[button("favorites")],[button("profile"),button("settings")]]}}
 
 
 def send_reply(chat,reply):
@@ -287,6 +386,7 @@ def run():
             stage="reminders"
             deliver(db,int(time.time()))
             deliver_plans(db,int(time.time()))
+            deliver_weekly(db,int(time.time()))
             offset=db.execute("SELECT value FROM cursor WHERE id=1").fetchone()
             stage="getUpdates"
             updates=api("getUpdates",offset=offset[0] if offset else 0,timeout=20,allowed_updates=["message"])
