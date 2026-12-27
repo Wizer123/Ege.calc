@@ -68,6 +68,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     a.evaluate("""async()=>{
       await ensureCatalog();
       const offer=expanded('kazan',cityCache.kazan).find(r=>r.registry==='kfu');
+      state.preparation={'inf.14':{level:2,updated:1},'inf.main':{target:82,points:SUBJECTS.inf.tasks.slice(),updated:2}};
       state.idPts=7;state.uniBonuses={kfu:0};
       state.singleMocks=[{id:Date.now(),s:'inf',v:34,d:'26.12',mistakes:{
         'inf.19':{reason:'code',note:'Разобрать рекурсию',done:false,updated:1}
@@ -89,7 +90,12 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     assert b.evaluate('state.idPts===7 && state.uniBonuses.kfu===0 && state.plans[0].lead===60')
     b.wait_for_function('compared.size===1 && state.favs[0]===state.comparisonKeys[0]')
     assert b.evaluate("state.singleMocks[0].mistakes['inf.19'].note==='Разобрать рекурсию'")
-    b.evaluate("()=>{prefs.close();switchScreen('Mocks');errorBook.launch()}")
+    assert b.evaluate("state.preparation['inf.main'].target===82 && state.preparation['inf.14'].level===2")
+    b.evaluate("()=>{prefs.close();switchScreen('Mocks');prep.open('inf','map')}")
+    b.tap('[data-task="14"]')
+    b.tap('[data-status="3"]')
+    b.tap('#prepExit')
+    b.evaluate("()=>{errorBook.launch()}")
     b.tap('[data-review-toggle="0"]')
     b.tap('#closeBook')
     b.evaluate("()=>{openSettings();settingsPage('cloud')}")
@@ -101,6 +107,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     a.wait_for_function('state.primary.inf===10')
     a.wait_for_function("savedList.querySelector('[data-status]')?.value==='2' && compared.size===1")
     assert a.evaluate("state.singleMocks[0].mistakes['inf.19'].done && state.singleMocks[0].v===34")
+    assert a.evaluate("state.preparation['inf.14'].level===3")
     a.reload()
     a.wait_for_function("syncBadge.textContent==='Подключено'")
     c=device()
@@ -112,6 +119,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     synced(c)
     assert c.evaluate("state.idPts===6 && state.comparisonKeys.length===1 && state.favs.length===1")
     assert c.evaluate("state.singleMocks[0].mistakes['inf.19'].done")
+    assert c.evaluate("state.preparation['inf.main'].points[26]===2 && state.preparation['inf.14'].level===3")
     b.evaluate("()=>{state.idPts=8;saveState()}")
     b.locator('#syncChoices').wait_for()
     edit_in_flight(b,'read',9)

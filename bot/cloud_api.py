@@ -1,5 +1,5 @@
 """Opt-in Ege.calc sync. Keep profiles and login credentials out of logs."""
-VERSION = '2.9.1'
+VERSION = '3.0'
 
 import hashlib
 import hmac

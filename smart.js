@@ -48,6 +48,7 @@ function renderDashboard(){
   if(!state.selected.includes(focusKey)){
     focusKey=state.selected.slice().sort((a,b)=>(subjectHistory(state,b).at(-1)?.id||0)-(subjectHistory(state,a).at(-1)?.id||0))[0];
   }
+  prep.home(focusKey);
   const k=focusKey;
   const history=subjectHistory(state,k);
   const last=history.at(-1)?.v;
@@ -121,6 +122,14 @@ function mergedProgress(local,remote){
       records.set(m.id,{...before,mistakes});
     }
     out[key]=[...records.values()].sort((a,b)=>a.id-b.id);
+  }
+  if(local.preparation || remote.preparation){
+    out.preparation={...local.preparation};
+    for(const [slot,item] of Object.entries(remote.preparation||{})){
+      const old=out.preparation[slot];
+      if(!old || item.updated>old.updated)out.preparation[slot]=item;
+      else if(item.updated===old.updated && canonical(old)!==canonical(item))throw Error('conflict');
+    }
   }
   if(local.plans || remote.plans){
     const plans=new Map();

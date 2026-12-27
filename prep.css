@@ -1,0 +1,119 @@
+/* Home: separate calculator targets from recent mock scores. */
+#screenHome .hero {
+  background:radial-gradient(ellipse at 86% 120%,#ffffff24,transparent 58%),linear-gradient(115deg,var(--deep),color-mix(in srgb,var(--deep) 58%,#201139));
+  padding:16px 18px;border-radius:21px;margin-bottom:10px;
+}
+#screenHome .hero:before {content:"";position:absolute;inset:-140% -42% -140% 36%;background:repeating-radial-gradient(ellipse at 70% 70%,transparent 0 17px,#ffffff13 18px,transparent 19px);transform:rotate(-32deg);z-index:-1}
+#screenHome .score-dial {max-width:80px}
+#screenHome #overview {margin-bottom:10px}
+#screenHome #overview button[data-key] {grid-template-columns:minmax(0,1fr);align-content:start;padding:10px;gap:5px}
+#screenHome #overview button>span:first-child {display:flex;align-items:center;gap:5px;font-weight:650;font-size:.85rem;color:var(--text)}
+#screenHome #overview .subject-icon {width:17px;height:17px;color:var(--purple)}
+#screenHome #overview button b {justify-self:start;font-size:1.38rem;letter-spacing:-.03em}
+#screenHome #overview b small {font-size:.83rem;font-weight:500;letter-spacing:0;color:var(--muted)}
+#screenHome #overview button>small {color:var(--muted);font-weight:500;font-size:.71rem;line-height:1.35}
+#overview em {font-style:normal;font-weight:650}
+#overview .rise {color:var(--mint)}
+#overview .fall {color:var(--bad)}
+#screenHome #homePrep {padding:14px;margin-bottom:10px;border-radius:18px}
+#screenHome #homePrep h2 {margin:0;font-size:1.14rem}
+.prepLine,.prepRow,.prepLinks,.prepTabs,.prepTools {display:flex;align-items:center;gap:8px;justify-content:space-between}
+.prepLine {font-size:.9rem}
+#homeSubject {background:var(--card-2);color:var(--text);border:1px solid var(--border);border-radius:12px;font:inherit;font-weight:600;font-size:.86rem;width:auto;max-width:54%;min-width:0;margin:0;padding:6px;min-height:44px;text-overflow:ellipsis}
+.prepCount {margin:14px 0 9px;color:var(--muted);font-size:.85rem}
+.prepCount strong {color:var(--text)}
+[data-level="0"] {--shade:var(--muted)}
+[data-level="1"] {--shade:#83baff}
+[data-level="2"] {--shade:#ffc46e}
+[data-level="3"] {--shade:var(--mint)}
+.light [data-level="1"] {--shade:#1856ae}
+.light [data-level="2"] {--shade:#995300}
+.prepMeter {display:flex;gap:2px;height:9px;margin-bottom:14px}
+.prepMeter i {flex:1;background:var(--shade);border-radius:3px}
+.prepMeter i[data-level="0"] {background:var(--track)}
+.prepLinks button,.prepTabs button,.prepTools button,.prepWide,.prepRow,.prepGrid button,.prepLevels button {
+  border:0;background:var(--card-2);color:var(--text);min-height:44px;border-radius:12px;padding:6px;font:inherit;font-weight:620;font-size:.85rem;
+}
+.prepLinks button,.prepRow {display:flex;align-items:center;justify-content:center;gap:6px;flex:1}
+.prepLinks button:first-child,.prepWide {background:var(--purple-soft);color:var(--purple)}
+.prepLinks .glyph,.prepRow .glyph {width:18px;height:18px}
+#mockModeSingle .prepLinks {margin:0 0 12px}
+.prepRow {width:100%;background:transparent;margin-top:7px;padding:10px 0 0;border-radius:0;border-top:1px solid var(--border);font-weight:550}
+.prepRow b {margin-left:auto;color:var(--purple);font-size:.81rem}
+.prepRow .glyph {color:var(--muted)}
+#homeNext b {color:var(--mint)}
+body:has(#prep[open]) {overflow:hidden}
+#prep[open] {display:flex;flex-direction:column;width:min(96vw,480px);padding:0;overflow:hidden;max-height:calc(96dvh - var(--insetTop,0px) - var(--insetBottom,0px));background:var(--bg);color:var(--text)}
+#prep .heading {padding:10px 16px;margin:0;border-bottom:1px solid var(--border)}
+#prepTitle {font-size:1.24rem;letter-spacing:-.04em}
+#prepExit {width:44px;height:44px}
+#prepScroll {padding:14px 16px 18px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+#prepSubject {margin:0 0 10px;font-weight:650}
+.prepTabs {background:var(--card-2);padding:4px;border:1px solid var(--border);border-radius:16px;gap:3px}
+.prepTabs button {flex:1;color:var(--muted);padding:4px 1px}
+.prepTabs button[aria-pressed=true] {background:var(--gradient);color:#fff}
+#prep .prepCount {font-size:1rem;margin-top:18px}
+.prepLegend,.prepLevels {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prepLegend span,.prepLevels button {display:flex;align-items:center;gap:7px;font-size:.83rem}
+.prepLegend i,.prepLevels i {height:9px;width:9px;border-radius:50%;background:var(--shade);flex:none}
+.prepGrid {display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;margin:16px 0}
+.prepGrid button,#prep .prepPartial {min-width:0;min-height:46px;font-size:1rem;line-height:1.2;font-weight:650;background:var(--card-2);border:1px solid var(--border);color:var(--text)}
+.prepGrid button[data-task]:not([data-level="0"]),.prepLevels button[aria-pressed=true] {
+  color:var(--shade);background:color-mix(in srgb,var(--shade) 15%,var(--card));border:1px solid color-mix(in srgb,var(--shade) 35%,transparent)
+}
+.prepGrid button[data-level="0"] {color:var(--muted)}
+.prepGrid [data-task][aria-pressed=true] {outline:2px solid var(--text);outline-offset:1px}
+.prepDetail {border:1px solid var(--border);background:var(--card);border-radius:16px;padding:14px}
+.prepDetail .prepLine span {font-size:.8rem;color:var(--muted)}
+.prepDetail .prepLine:first-child span {flex:none}
+.prepLevels {margin:12px 0 15px}
+.prepLevels button {padding-left:10px}
+.prepLevels button[aria-pressed=true]:after {content:"✓";margin-left:auto}
+#prep p {font-size:.81rem;margin:12px 0 0}
+.prepTabs.variants {margin:12px 0;background:none;border:none;padding:0;gap:6px}
+.variants button {border:1px solid var(--border);font-size:.78rem;padding:8px 0}
+.variants b {display:block;font-size:1.08rem;margin-top:4px}
+.variants button[aria-pressed=true] {background:var(--purple-soft);border-color:var(--purple);color:var(--purple)}
+.planScore {padding:13px 14px;background:var(--card);border:1px solid var(--border);border-radius:16px}
+.planScore strong {font-size:2.1rem;letter-spacing:-.04em}
+.planScore .prepLine:last-child {font-size:.8rem;margin-top:10px;color:var(--muted)}
+.planScore b {color:var(--purple);text-align:right}
+#prep .planScore label {margin:0;font-weight:600}
+#prep #planTarget {width:68px;margin:0 0 0 4px;padding:6px;font-weight:650}
+.compareMock {margin-top:13px;font-size:.86rem}
+.prepTools {margin:13px 0 0;gap:5px}
+.prepTools button {flex:auto;font-size:.78rem;padding:4px;color:var(--purple)}
+.prepTools button:disabled {color:var(--muted);opacity:.65}
+#prep .prepPartial {border-radius:12px;margin:0;position:relative;display:grid;place-content:center;text-align:center}
+#prep .prepPartial select {margin:0;padding:0;opacity:0;position:absolute;inset:0;height:100%;cursor:pointer}
+#prep .prepPartial:focus-within {outline:2px solid var(--purple)}
+#prep .prepPartial small {font-size:.71rem;color:inherit;margin:0;line-height:1.2}
+.planGrid button[aria-pressed=true],#prep .prepPartial[data-on=true] {background:var(--gradient);color:white;border-color:transparent}
+.planGrid #prepGames {grid-column:span 3;background:var(--purple-soft);color:var(--purple);font-size:.81rem;border:0}
+#prepWarning {padding:7px 12px;color:var(--bad);font-size:.8rem}
+#prep .prepGrid {margin:12px 0}
+#prep .prepDetail {padding:11px}
+#prep .prepLevels {margin:9px 0 11px}
+#prep .prepLegend {gap:6px}
+#prep .prepTabs.variants {margin:9px 0}
+#prep .prepCount {margin-top:12px}
+#prep .prepMeter {margin-bottom:11px}
+#prep .prepTools {margin-top:10px}
+#prep .compareMock {margin-top:10px}
+@media(max-width:370px){
+  #screenHome #overview button[data-key] {padding:8px}
+  #screenHome #overview button>small {font-size:.68rem}
+  #screenHome #homePrep {padding:10px}
+  #prepScroll {padding:10px}
+  .prepGrid {gap:6px}
+  .prepDetail {padding:10px}
+  .prepLinks button,.prepLevels button,.prepLegend span,.variants button {font-size:.75rem}
+  .prepLinks .glyph {display:none}
+  .prepLevels button {padding:5px;gap:4px}
+  .prepRow {font-size:.78rem}
+}
+@media(max-width:354px){
+  #screenHome #overview button[data-key] {padding-inline:6px}
+  #screenHome #overview button[data-key] b {font-size:1.2rem}
+  #screenHome #overview b small {font-size:.75rem}
+}

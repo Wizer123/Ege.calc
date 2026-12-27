@@ -71,12 +71,6 @@ function renderHome() {
   byId('upcoming').innerHTML = glyph('date') + (next ?
     `<span><small>ЕГЭ · ${next.dateLbl}</small><b>${next.name}</b></span>
     <strong>${next.flexible && !next.day ? 'Выбери дату' : days?'Через '+days+' '+words(days,['день','дня','дней']):'Сегодня'}</strong>` : 'Расписание экзаменов');
-  byId('overview').innerHTML = state.selected.map(key=>{
-    const item = SUBJECTS[key], value = getSec(key);
-    return `<button data-key="${key}" aria-label="${item.name}, ${points(value)}">
-      <span><span class="score-short">${item.short}</span><span class="score-full">${item.name}</span></span>
-      <b>${value}</b><span class="meter"><i style="width:${value}%"></i></span></button>`;
-  }).join('');
 }
 function openMock(){
   if(byId('tabCalendar').classList.contains('active'))return editPlan();
@@ -131,6 +125,7 @@ function validBackup(data){
   const city = v=>string(v)&&/^[a-z0-9-]+$/.test(v);
   return data?.app==='ege.calc' && data.version===1 && dict(st)
     && (st.autoMenu===undefined || typeof st.autoMenu==='boolean')
+    && prep.valid(st.preparation)
     && (st.plans===undefined || list(st.plans,validPlan))
     && list(st.selected,subject) && st.selected.length>0 && st.selected.length<=5
     && scores(st.primary) && dict(st.tasks) && Object.entries(st.tasks).every(([k,a])=>subject(k)&&list(a,n=>int(n)))

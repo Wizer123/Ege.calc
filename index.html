@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 2.9.1 · Журнал ошибок · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 3.0 · Моя подготовка · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -505,17 +505,18 @@
 <link rel="stylesheet" href="./simulator.css?v=28">
 <link rel="stylesheet" href="./compare.css?v=281">
 <link rel="stylesheet" href="./journal.css?v=291">
+<link rel="stylesheet" href="./prep.css?v=30">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>2.9.1</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>3.0</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
   <div id="storageNotice" role="alert" class="card" hidden></div>
 <main class="screen" id="screenHome">
-  <h1>Мой прогресс</h1>
+  <h1>Моя подготовка</h1>
   <button class="hero" onclick="openSettings(true)" aria-label="Изменить цель" aria-describedby="goalScore remaining">
     <span class="hero-content">
-      <span class="hero-label">Цель на ЕГЭ <svg aria-hidden="true" class="glyph"><use href="#i-next"/></svg></span>
+      <span class="hero-label">Калькулятор · цель <svg aria-hidden="true" class="glyph"><use href="#i-next"/></svg></span>
       <span id="goalScore"></span><span id="remaining"></span>
     </span>
     <span class="score-dial">
@@ -527,6 +528,7 @@
     </span>
   </button>
   <div id="overview" aria-label="Мои предметы"></div>
+  <section class="card" id="homePrep" aria-label="Моя подготовка"></section>
   <button class="card upcoming" id="upcoming" onclick="switchScreen('Mocks'); byId('timerGrid').scrollIntoView({block:'center'})"></button>
   <details class="card study" id="studyPanel" ontoggle="if(this.open){studyDay=studyToday();renderStudy()}">
     <summary id="todayButton"><span><b>План на сегодня</b><small id="runCount"></small></span><span id="todayCount"></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></summary>
@@ -546,6 +548,7 @@
   <p>Перетащи блок за ручку слева или нажми на неё, чтобы изменить порядок.</p>
   <div class="card">
     <label><svg class="glyph" aria-hidden="true"><use href="#i-calc"/></svg>Баллы по предметам<input role="switch" type="checkbox" checked data-block="overview"></label>
+    <label><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg>Моя подготовка<input role="switch" type="checkbox" checked data-block="homePrep"></label>
     <label><svg class="glyph" aria-hidden="true"><use href="#i-date"/></svg>Ближайший экзамен<input role="switch" type="checkbox" checked data-block="upcoming"></label>
     <label><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg>План на сегодня<input role="switch" type="checkbox" checked data-block="studyPanel"></label>
     <label><svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg>Динамика пробников<input role="switch" type="checkbox" checked data-block="homeTrend"></label>
@@ -567,6 +570,7 @@
 <button  data-page="about"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>О приложении</b><small>Версия и обновления</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 </div>
   <div class="card" data-section="about" hidden>
+    <h3>3.0 · Моя подготовка</h3><p>Отмечай освоенные задания, собирай три стратегии по предмету и сравнивай их с пробниками. Карта и стратегии доступны с главной и из раздела «Пробники».</p>
     <h3>2.9.1 · Удобнее разбирать</h3><p>В истории видно время каждого пробника за день. Период можно сменить прямо в журнале, а случайную отметку о решении — отменить. Исправлены конфликты при синхронизации.</p>
     <h3>2.9 · Журнал ошибок</h3><p>В «Пробниках» можно отмечать ошибки по номерам, записывать причины и возвращаться к заданиям. После повторного решения исходный балл остаётся в истории.</p>
     <h3>2.8.1 · Мои вузы</h3><p>Ищи сохранённые программы по городу, вузу или коду. Меняй статус и приоритет прямо в списке. В архиве сравнения скрыты расчёты текущего года.</p>
@@ -635,7 +639,7 @@
     <p class="muted">Для ручного переноса экспортируй данные и выбери «Объединить прогресс» на другом устройстве. Пробники, занятия и избранное добавятся без повторов.</p>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 2.9.1 · Журнал ошибок</center>
+  <center class="muted">Ege.calc 3.0 · Моя подготовка</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -943,6 +947,7 @@
 <div class="card result"><div id="singleMockChartLatest"></div>
         <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="singleMockChart" viewBox="0 0 320 140"></svg>
         <div id="singleMockChartGoal"></div><div id="personalInsights"></div></div>
+        <div class="prepLinks"><button onclick="prep.open(singleMockSubjKey,'map')">Карта заданий</button><button onclick="prep.open(singleMockSubjKey,'plan')">Стратегии</button></div>
         <button class="bookLink" id="openBook" aria-haspopup="dialog">
           <svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg>
           <span>Журнал ошибок<small id="bookHint"></small></span>
@@ -1068,6 +1073,16 @@
     </form>
   </dialog>
 
+  <dialog id="prep" class="sheet23" aria-labelledby="prepTitle">
+    <div class="heading"><h2 id="prepTitle">Моя подготовка</h2><button class="square" aria-label="Закрыть" id="prepExit">×</button></div>
+    <div id="prepWarning" role="alert" hidden></div>
+    <div id="prepScroll">
+      <select id="prepSubject" aria-label="Предмет подготовки"></select>
+      <div class="prepTabs" id="prepModes"><button data-mode="map">Карта заданий</button><button data-mode="plan">Стратегии</button></div>
+      <div id="prepContent"></div>
+    </div>
+  </dialog>
+  <script src="./prep.js?v=30"></script>
   <script src="./journal.js?v=291"></script>
   <script>
     const SUBJECTS = {
@@ -1185,6 +1200,7 @@
         if (!st.selected.length) st.selected = ['rus', 'math', 'inf'];
         if (!st.primary || typeof st.primary !== 'object') st.primary = { rus: 43, math: 17, inf: 29 };
         if (!st.tasks || typeof st.tasks !== 'object') st.tasks = {};
+        if(!prep.valid(st.preparation))throw Error("preparation");
         if(st.plans!==undefined && (!Array.isArray(st.plans)||!st.plans.every(validPlan)))throw Error('plans');
         if (!Array.isArray(st.cities) || !st.cities.length) {
           st.cities = st.city ? [st.city] : ['kazan'];
@@ -2848,15 +2864,15 @@
     });
 
   </script>
-  <script src="./look.js?v=29"></script>
+  <script src="./look.js?v=30"></script>
   <script src="./data/admission-2026.js?v=28"></script>
   <script src="./admission.js?v=281"></script>
   <script src="./compare.js?v=281"></script>
   <script src="./study.js?v=291"></script>
-  <script src="./smart.js?v=29"></script>
+  <script src="./smart.js?v=30"></script>
   <script src="./sync.js?v=291"></script>
   <div id="feedback" role="status" hidden></div>
-  <script src="./ui.js?v=28"></script>
+  <script src="./ui.js?v=30"></script>
   <script src="./progress.js?v=29"></script>
   <script src="./planner.js?v=23"></script>
   <dialog id="simulator" aria-labelledby="simTitle">
@@ -2941,6 +2957,7 @@
         document.querySelector('.brand').after('Telegram недоступен. Данные этой сессии не сохраняются.');
       } finally {document.body.inert=false}
     }
+    prep.init();
     errorBook.init();
     initProgress();
     initLook();

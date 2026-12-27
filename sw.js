@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ege-calc-v291';
-const ASSETS = ['./journal.css?v=291','./journal.js?v=291','./compare.css?v=281','./compare.js?v=281','./simulator.js?v=28','./simulator.css?v=28','./progress.js?v=29','./progress.css?v=27','./planner.js?v=23','./ui.js?v=28','./ui.css?v=22n','./sync.js?v=291','./smart.js?v=29','./smart.css?v=24home','./study.css?v=19', './study.js?v=291', './data/admission-2026.js?v=28', './admission.js?v=281', './', './index.html', './manifest.json', './icon.svg', './look.css?v=28', './look.js?v=29', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'ege-calc-v30';
+const ASSETS = ['./prep.css?v=30','./prep.js?v=30','./journal.css?v=291','./journal.js?v=291','./compare.css?v=281','./compare.js?v=281','./simulator.js?v=28','./simulator.css?v=28','./progress.js?v=29','./progress.css?v=27','./planner.js?v=23','./ui.js?v=30','./ui.css?v=22n','./sync.js?v=291','./smart.js?v=30','./smart.css?v=24home','./study.css?v=19', './study.js?v=291', './data/admission-2026.js?v=28', './admission.js?v=281', './', './index.html', './manifest.json', './icon.svg', './look.css?v=28', './look.js?v=30', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();

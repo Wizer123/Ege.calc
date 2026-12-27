@@ -168,6 +168,8 @@ function initOrder(){
   try{
     const saved=JSON.parse(localStorage.getItem(key));
     if(Array.isArray(saved) && saved.every(id=>rows.has(id))){
+      // Preserve the relative order of every existing block on upgrade.
+      if(!saved.includes('homePrep') && saved.includes('overview'))saved.splice(saved.indexOf('overview')+1,0,'homePrep');
       for(const id of new Set([...saved,...rows.keys()]))list.append(rows.get(id));
     }
   }catch{}
