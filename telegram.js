@@ -109,7 +109,8 @@ export async function connect(tg){
     });
     tg.BackButton.onClick(()=>{
       const modal=document.activeElement?.closest('dialog[open]') || document.querySelector('dialog[open]');
-      if(byId('diaryEdit').open)diary.cancel();
+      if(byId('pythonPanel').open)pythonTemplates.back();
+      else if(byId('diaryEdit').open)diary.cancel();
       else if(byId('diaryHub').open)byId('diaryHub').close();
       else if(byId('mistakeEditor').open)errorBook.cancel();
       else if(byId('practiceBook').open)byId('practiceBook').close();

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ege-calc-v32';
-const ASSETS = ['./home.css?v=32','./diary.js?v=32','./diary.css?v=31','./prep.css?v=3001','./prep.js?v=32','./journal.css?v=291','./journal.js?v=31','./compare.css?v=281','./compare.js?v=281','./simulator.js?v=3001','./simulator.css?v=3001','./progress.js?v=29','./progress.css?v=3001','./planner.js?v=31','./ui.js?v=32','./ui.css?v=3001','./sync.js?v=31','./smart.js?v=31','./smart.css?v=24home','./study.css?v=19', './study.js?v=291', './data/admission-2026.js?v=28', './admission.js?v=281', './', './index.html', './manifest.json', './icon.svg', './look.css?v=3001', './look.js?v=32', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'ege-calc-v3201';
+const ASSETS = ['./python-templates.js?v=1','./home.css?v=32','./diary.js?v=3201','./diary.css?v=3201','./prep.css?v=3001','./prep.js?v=32','./journal.css?v=291','./journal.js?v=31','./compare.css?v=281','./compare.js?v=281','./simulator.js?v=3001','./simulator.css?v=3001','./progress.js?v=29','./progress.css?v=3001','./planner.js?v=31','./ui.js?v=32','./ui.css?v=3001','./sync.js?v=31','./smart.js?v=31','./smart.css?v=24home','./study.css?v=19', './study.js?v=291', './data/admission-2026.js?v=28', './admission.js?v=281', './', './index.html', './manifest.json', './icon.svg', './look.css?v=3001', './look.js?v=32', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   self.skipWaiting();

@@ -504,7 +504,7 @@
 <link rel="stylesheet" href="./compare.css?v=281">
 <link rel="stylesheet" href="./journal.css?v=291">
 <link rel="stylesheet" href="./prep.css?v=3001">
-<link rel="stylesheet" href="./diary.css?v=31">
+<link rel="stylesheet" href="./diary.css?v=3201">
 <link rel="stylesheet" href="./home.css?v=32">
 </head>
 <body>
@@ -1175,7 +1175,13 @@
       </form>
     </div>
   </dialog>
-  <script src="./diary.js?v=32"></script>
+  <dialog class="diary" id="pythonPanel" aria-labelledby="pythonTitle">
+    <div class="heading"><button id="pythonBack" class="square" aria-label="Назад"><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <h2 id="pythonTitle">Шаблоны Python</h2></div>
+    <div id="pythonBody"></div>
+  </dialog>
+  <script src="./python-templates.js?v=1"></script>
+  <script src="./diary.js?v=3201"></script>
   <script src="./prep.js?v=32"></script>
   <script src="./journal.js?v=31"></script>
   <script>
@@ -3099,7 +3105,7 @@
     if(miniLaunch){
       document.body.inert=true;
       try {
-        const mod=await import('./telegram.js?v=32');
+        const mod=await import('./telegram.js?v=3201');
         mini=await mod.connect(await miniReady);
       } catch {
         document.querySelector('.brand').after('Telegram недоступен. Данные этой сессии не сохраняются.');
@@ -3114,6 +3120,7 @@
     switchScreen(state.screen, true);
     renderAll();
     mini?.start(ensureCatalog);
+    pythonTemplates.init();
     syncCloud.start();
     }
     startApp();
