@@ -149,7 +149,7 @@ export async function connect(tg){
         byId('vibrate').onchange=e=>{state.vibrate=e.target.checked;saveState()};
       }
       const route=new URLSearchParams(location.search).get('section');
-      const screens={diary:'Home',week:'Home',calc:'Calc',universities:'Unis',simulator:'Unis',compare:'Unis',myunis:'Home',favorites:'Unis',progress:'Mocks',mistakes:'Mocks',profile:'Home'};
+      const screens={settings:'Home',diary:'Home',week:'Home',calc:'Calc',universities:'Unis',simulator:'Unis',compare:'Unis',myunis:'Home',favorites:'Unis',progress:'Mocks',mistakes:'Mocks',profile:'Home'};
       if(Object.hasOwn(screens,route))switchScreen(screens[route]);
       if(route==='diary'||route==='week')diary.open(route==='week'?'week':'log');
       if(route==='simulator')byId('openSim').click();

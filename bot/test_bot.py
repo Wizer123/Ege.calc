@@ -36,8 +36,14 @@ class Bot(unittest.TestCase):
         sim=self.reply("/simulator")
         self.assertIn("Рядом",sim["text"])
         self.assertTrue(sim["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("?section=simulator"))
-        self.assertIn("3.1",self.reply("/help")["text"])
+        self.assertIn("3.2",self.reply("/help")["text"])
         self.assertIn("Список поступления",self.reply("/favorites")["text"])
+
+    def test_home_settings(self):
+        message=self.reply("/settings")
+        self.assertIn("«Главный экран» → «Подготовка»",message["text"])
+        self.assertIn("/reminders",message["text"])
+        self.assertTrue(message["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("?section=settings"))
 
     def test_smart_compare(self):
         menu=self.reply('/start')['reply_markup']['inline_keyboard']

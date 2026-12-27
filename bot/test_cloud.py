@@ -22,6 +22,9 @@ class Cloud(unittest.TestCase):
             code=issue(self.db,uid,self.now)
         return self.call('pair',code=code).json['session']
 
+    def test_release(self):
+        self.assertEqual(self.client.get("/health").json, {"version":"3.2"})
+
     def test_code(self):
         with self.db:
             reply=respond(self.db,{'chat':{'id':1,'type':'private'},'text':'/sync'},self.now)

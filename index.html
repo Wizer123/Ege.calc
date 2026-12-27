@@ -3099,7 +3099,7 @@
     if(miniLaunch){
       document.body.inert=true;
       try {
-        const mod=await import('./telegram.js?v=31');
+        const mod=await import('./telegram.js?v=32');
         mini=await mod.connect(await miniReady);
       } catch {
         document.querySelector('.brand').after('Telegram недоступен. Данные этой сессии не сохраняются.');
