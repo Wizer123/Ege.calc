@@ -13,7 +13,9 @@ with sync_playwright() as pw:
     page.on("dialog",lambda d:d.accept())
     page.goto(url)
     ev=page.evaluate
-    assert '3.0' in page.title()
+    assert '3.0.1' in page.title()
+    assert page.locator('.brand small').inner_text() == '3.0.1'
+    assert '3.0.1' in page.request.get(page.url.rsplit('/', 1)[0]+'/manifest.json').json()['name']
     assert not any('paid.json' in r for r in requests)
     ev("""()=>{state.singleMocks=[{s:'inf',id:1,v:56,d:'01.12'}];state.fullMocks=[{id:2,scores:{inf:65},sum:65,d:'02.12'}];state.idPts=5;saveState()}""")
     page.reload()
@@ -96,7 +98,7 @@ with sync_playwright() as pw:
         """))
         tg.goto(url+'?section=progress#tgWebAppData=mock')
         tg.wait_for_function("state.screen==='Mocks' && !!mini")
-        assert '3.0' in tg.locator('#prefs center').inner_text()
+        assert '3.0.1' in tg.locator('#prefs center').inner_text()
         assert tg.evaluate("()=>{state.subjectGoals={inf:94};state.preparation={'inf.5':{level:3,updated:1},'inf.min':{points:SUBJECTS.inf.tasks.slice(),updated:1,target:78}};return mini.restore(state)}")
         tg.reload()
         tg.wait_for_function("!!mini")

@@ -36,7 +36,7 @@ class Bot(unittest.TestCase):
         sim=self.reply("/simulator")
         self.assertIn("Рядом",sim["text"])
         self.assertTrue(sim["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("?section=simulator"))
-        self.assertIn("3.0",self.reply("/help")["text"])
+        self.assertIn("3.0.1",self.reply("/help")["text"])
         self.assertIn("Список поступления",self.reply("/favorites")["text"])
 
     def test_smart_compare(self):
