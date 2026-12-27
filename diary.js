@@ -61,9 +61,12 @@ const diary=(()=>{
   function home(){
     const today=studyToday();
     const todayTasks=all('weekTasks').filter(r=>r.day===today&&!r.done);
-    const m=stats(lessons().filter(r=>r.day===today)).minutes;
-    return `<button class="prepRow" id="openDiary">${glyph('book')}Дневник занятий<b>${m?duration(m)+' сегодня':'Добавить'}</b>${glyph('next')}</button>
-      <button class="prepRow" id="openWeek">${glyph('date')}План недели<b>${todayTasks.length?'Сегодня · '+todayTasks.length:'Открыть'}</b>${glyph('next')}</button>`;
+    const history=lessons(),first=monthStart(today);
+    const m=stats(history.filter(r=>r.day===today)).minutes;
+    const active=new Set(history.filter(r=>r.day>=first&&r.day<=today).map(r=>r.day)).size;
+    return `<button class="prepRow" id="openDiary">${glyph('book')}<span>Дневник занятий</span><b>${m?duration(m)+' сегодня':'Добавить'}</b>${glyph('next')}</button>
+      <button class="prepRow" id="openWeek">${glyph('date')}<span>План недели</span><b>${todayTasks.length?'Сегодня · '+todayTasks.length:'Открыть'}</b>${glyph('next')}</button>
+      <button class="prepRow" id="openActivity">${glyph('chart')}<span>Активность</span><b>${active?active+' дн. за месяц':'Календарь'}</b>${glyph('next')}</button>`;
   }
   function taskSummary(s,n){
     const list=lessons().filter(r=>r.s===s&&r.rows.some(x=>x[0]===n));

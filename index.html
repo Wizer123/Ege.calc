@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 3.1 · Study Edition · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 3.2 · Своя главная · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -505,10 +505,11 @@
 <link rel="stylesheet" href="./journal.css?v=291">
 <link rel="stylesheet" href="./prep.css?v=3001">
 <link rel="stylesheet" href="./diary.css?v=31">
+<link rel="stylesheet" href="./home.css?v=32">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>3.1</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>3.2</small></strong>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
   <div id="storageNotice" role="alert" class="card" hidden></div>
 <main class="screen" id="screenHome">
@@ -544,31 +545,79 @@
 <dialog id="moveBlock" aria-labelledby="moveTitle"><h3 id="moveTitle"></h3><p>На какое место поставить блок?</p><div id="positions"></div><button class="btn-sec" onclick="this.closest('dialog').close()">Отмена</button></dialog>
 <dialog id="homePrefs" aria-labelledby="homeTitle">
   <div class="heading"><button class="square" aria-label="Назад" onclick="this.closest('dialog').close()"><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button><h2 id="homeTitle">Главный экран</h2></div>
-  <p>Перетащи блок за ручку слева или нажми на неё, чтобы изменить порядок.</p>
-  <div class="card">
-    <label><svg class="glyph" aria-hidden="true"><use href="#i-calc"/></svg>Баллы по предметам<input role="switch" type="checkbox" checked data-block="overview"></label>
-    <label><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg>Моя подготовка<input role="switch" type="checkbox" checked data-block="homePrep"></label>
-    <label><svg class="glyph" aria-hidden="true"><use href="#i-date"/></svg>Ближайший экзамен<input role="switch" type="checkbox" checked data-block="upcoming"></label>
-    <label><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg>План на сегодня<input role="switch" type="checkbox" checked data-block="studyPanel"></label>
-    <label><svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg>Динамика пробников<input role="switch" type="checkbox" checked data-block="homeTrend"></label>
-    <label><svg class="glyph" aria-hidden="true"><use href="#i-medal"/></svg>Достижения<input role="switch" type="checkbox" checked data-block="homeAwards"></label>
-    <label><svg class="glyph" aria-hidden="true"><use href="#i-uni"/></svg>Мои вузы<input role="switch" type="checkbox" checked data-block="homeUnis"></label>
+  <div id="homeViews" class="prepTabs" role="group" aria-label="Что настроить">
+    <button type="button" data-layout="blocks" aria-controls="layoutBlocks" aria-pressed="true">Блоки</button>
+    <button type="button" data-layout="prep" aria-controls="layoutPrep" aria-pressed="false">Подготовка</button>
   </div>
-  <p>Скрытые блоки можно вернуть в любой момент. Прогресс сохранится.</p>
-  <button class="btn-sec" id="showBlocks">Показать все блоки</button>
-  <small id="blockStatus" role="status">Настройки сохраняются на этом устройстве</small>
+  <div id="homeScroll">
+    <section id="layoutBlocks" aria-label="Блоки на главной">
+      <p>Перетащи блок за точки слева или нажми на них, чтобы выбрать место.</p>
+      <div class="card">
+        <label><svg class="glyph" aria-hidden="true"><use href="#i-calc"/></svg><span>Баллы по предметам</span><input role="switch" type="checkbox" checked data-block="overview"></label>
+        <label><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg><span>Подготовка</span><input role="switch" type="checkbox" checked data-block="homePrep"></label>
+        <label><svg class="glyph" aria-hidden="true"><use href="#i-date"/></svg><span>Ближайший экзамен</span><input role="switch" type="checkbox" checked data-block="upcoming"></label>
+        <label><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg><span>План на сегодня</span><input role="switch" type="checkbox" checked data-block="studyPanel"></label>
+        <label><svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg><span>Динамика пробников</span><input role="switch" type="checkbox" checked data-block="homeTrend"></label>
+        <label><svg class="glyph" aria-hidden="true"><use href="#i-medal"/></svg><span>Достижения</span><input role="switch" type="checkbox" checked data-block="homeAwards"></label>
+        <label><svg class="glyph" aria-hidden="true"><use href="#i-uni"/></svg><span>Мои вузы</span><input role="switch" type="checkbox" checked data-block="homeUnis"></label>
+      </div>
+      <button class="btn-sec" id="showBlocks">Показать все блоки</button>
+    </section>
+    <section id="layoutPrep" aria-label="Состав блока подготовки" hidden>
+      <p id="prepExplanation">Выбери, что показывать в блоке «Подготовка» на главной.</p>
+      <div id="prepOff" hidden>
+        <p>Блок «Подготовка» скрыт. Выбранные пункты появятся вместе с ним.</p>
+        <button class="btn-sec" id="enablePrep">Показать блок на главной</button>
+      </div>
+      <div class="card" id="prepChoices">
+        <label>
+          <svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg>
+          <span><b id="homeMasteryName">Освоение заданий</b><small id="homeMasteryHint">Шкала и статусы по предмету</small></span>
+          <input type="checkbox" role="switch" checked data-prep-row="homeMastery" aria-labelledby="homeMasteryName" aria-describedby="homeMasteryHint">
+        </label>
+        <label>
+          <svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg>
+          <span><b id="openDiaryName">Дневник занятий</b><small id="openDiaryHint">Время занятий за сегодня</small></span>
+          <input type="checkbox" role="switch" checked data-prep-row="openDiary" aria-labelledby="openDiaryName" aria-describedby="openDiaryHint">
+        </label>
+        <label>
+          <svg class="glyph" aria-hidden="true"><use href="#i-date"/></svg>
+          <span><b id="openWeekName">План недели</b><small id="openWeekHint">Сколько задач осталось на сегодня</small></span>
+          <input type="checkbox" role="switch" checked data-prep-row="openWeek" aria-labelledby="openWeekName" aria-describedby="openWeekHint">
+        </label>
+        <label>
+          <svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg>
+          <span><b id="openActivityName">Активность</b><small id="openActivityHint">Календарь занятий за месяц</small></span>
+          <input type="checkbox" role="switch" data-prep-row="openActivity" aria-labelledby="openActivityName" aria-describedby="openActivityHint">
+        </label>
+        <label>
+          <svg class="glyph" aria-hidden="true"><use href="#i-restore"/></svg>
+          <span><b id="homeRepeatName">К повторению</b><small id="homeRepeatHint">Неразобранные ошибки по предмету</small></span>
+          <input type="checkbox" role="switch" checked data-prep-row="homeRepeat" aria-labelledby="homeRepeatName" aria-describedby="homeRepeatHint">
+        </label>
+        <label>
+          <svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg>
+          <span><b id="homeNextName">Ближайший пробник</b><small id="homeNextHint">Дата и время, если пробник назначен</small></span>
+          <input type="checkbox" role="switch" checked data-prep-row="homeNext" aria-labelledby="homeNextName" aria-describedby="homeNextHint">
+        </label>
+      </div>
+      <button class="btn-sec" id="showPrepRows">Показать все пункты</button>
+    </section>
+    <small id="blockStatus" role="status">Настройки сохраняются на этом устройстве. Скрытие блоков не удаляет прогресс.</small>
+  </div>
 </dialog>
 <dialog id="prefs">
   <div class="heading"><button class="square" aria-label="Назад" onclick="backSettings()"><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button><h1 id="settingsTitle">Настройки</h1></div>
 <div id="settingsMenu" class="card">
 <button  data-page="profile"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg></span><span><b>Профиль</b><small>Предметы и цель на ЕГЭ</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 <button  data-page="style"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-filter"/></svg></span><span><b>Оформление</b><small>Тема, цвет и плотность</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
-<button id="editHome" data-page="home"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-home"/></svg></span><span><b>Главный экран</b><small>Блоки и их порядок</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
+<button id="editHome" data-page="home"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-home"/></svg></span><span><b>Главный экран</b><small>Блоки, порядок и подготовка</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 <button  data-page="cloud"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-restore"/></svg></span><span><b>Облако</b><small>Telegram и синхронизация</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 <button  data-page="data"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-share"/></svg></span><span><b>Данные</b><small>Резервные копии и перенос</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 <button  data-page="about"><span class="tile"><svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>О приложении</b><small>Версия и обновления</small></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
 </div>
   <div class="card" data-section="about" hidden>
+    <h3>3.2 · Своя главная</h3><p>В настройках главного экрана открой «Подготовку». Можно отдельно скрыть дневник и план недели или добавить календарь активности. На небольших экранах стало удобнее менять порядок блоков.</p>
     <h3>3.1 · Study Edition</h3><p>Записывай занятия и смотри точность по номерам на карте заданий. В дневнике можно составить план недели и посмотреть время подготовки за месяц. В Telegram команда /weekly открывает недельный отчёт.</p>
     <h3>3.0.1 · UI Polish</h3><p>На главной появились подписи к цветам карты заданий. В разделе «Вузы» фильтры занимают меньше места, а в форме «Свой вуз» видно, какое поле нужно исправить. В симуляторе одинаковые значения показываются один раз.</p>
     <h3>3.0 · Моя подготовка</h3><p>Отмечай освоенные задания, собирай три стратегии по предмету и сравнивай их с пробниками. Карта и стратегии доступны с главной и из раздела «Пробники».</p>
@@ -640,7 +689,7 @@
     <p class="muted">Для ручного переноса экспортируй данные и выбери «Объединить прогресс» на другом устройстве. Пробники, занятия и избранное добавятся без повторов.</p>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 3.1 · Study Edition</center>
+  <center class="muted">Ege.calc 3.2 · Своя главная</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -1126,8 +1175,8 @@
       </form>
     </div>
   </dialog>
-  <script src="./diary.js?v=31"></script>
-  <script src="./prep.js?v=31"></script>
+  <script src="./diary.js?v=32"></script>
+  <script src="./prep.js?v=32"></script>
   <script src="./journal.js?v=31"></script>
   <script>
     const SUBJECTS = {
@@ -2963,7 +3012,7 @@
     });
 
   </script>
-  <script src="./look.js?v=31"></script>
+  <script src="./look.js?v=32"></script>
   <script src="./data/admission-2026.js?v=28"></script>
   <script src="./admission.js?v=281"></script>
   <script src="./compare.js?v=281"></script>
@@ -2971,7 +3020,7 @@
   <script src="./smart.js?v=31"></script>
   <script src="./sync.js?v=31"></script>
   <div id="feedback" role="status" hidden></div>
-  <script src="./ui.js?v=30"></script>
+  <script src="./ui.js?v=32"></script>
   <script src="./progress.js?v=29"></script>
   <script src="./planner.js?v=31"></script>
   <dialog id="simulator" aria-labelledby="simTitle">

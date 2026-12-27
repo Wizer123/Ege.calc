@@ -199,27 +199,83 @@ function initLook(){
   applyLook();
 }
 
+// The dashboard replaces its rows when scores or the selected subject change.
+// The settings controls stay mounted and are the source of local visibility.
+const prepRows=[...document.querySelectorAll('#prepChoices [data-prep-row]')];
+function applyPrepRows(){
+  for(const input of prepRows){
+    const row=byId(input.dataset.prepRow);
+    if(row)row.hidden=!input.checked;
+  }
+}
+
 function initHomeBlocks(){
-  const key='ege.calc.hiddenHomeBlocks';
-  const switches=[...document.querySelectorAll('#homePrefs [data-block]')];
-  let hidden;
-  try { hidden=JSON.parse(localStorage.getItem(key)); } catch {}
-  if(Array.isArray(hidden)) switches.forEach(el=>el.checked=!hidden.includes(el.dataset.block));
-  function update(save){
+  const key='ege.calc.hiddenHomeBlocks',partsKey='ege.calc.prepRows';
+  const panel=byId('homePrefs');
+  const switches=[...panel.querySelectorAll('[data-block]')];
+  const parent=panel.querySelector('[data-block=homePrep]');
+  const views=[...panel.querySelectorAll('[data-layout]')];
+  const status=byId('blockStatus');
+  function read(name){
+    try{return JSON.parse(localStorage.getItem(name))}catch{return null}
+  }
+  function save(name,value){
+    try{localStorage.setItem(name,JSON.stringify(value))}
+    catch{status.textContent='Не удалось сохранить выбор на устройстве. Он действует до перезагрузки.'}
+  }
+  const hidden=read(key),prefs=read(partsKey);
+  if(Array.isArray(hidden))switches.forEach(el=>el.checked=!hidden.includes(el.dataset.block));
+  for(const el of prepRows){
+    const value=prefs?.[el.dataset.prepRow];
+    if(typeof value==='boolean')el.checked=value;
+  }
+
+  function updateBlocks(persist){
     switches.forEach(el=>byId(el.dataset.block).hidden=!el.checked);
     const off=switches.filter(el=>!el.checked).map(el=>el.dataset.block);
     byId('showBlocks').disabled=!off.length;
-    if(save) {
+    byId('prepOff').hidden=parent.checked;
+    byId('prepExplanation').hidden=!parent.checked;
+    if(persist){
+      save(key,off);
       renderHomeUnis();
-      try { localStorage.setItem(key,JSON.stringify(off)); }
-      catch { byId('blockStatus').textContent='Выбор действует до перезагрузки страницы'; }
     }
   }
-  byId('homePrefs').onchange=()=>update(true);
+  function updateRows(persist){
+    applyPrepRows();
+    byId('showPrepRows').disabled=prepRows.every(el=>el.checked);
+    if(persist)save(partsKey,Object.fromEntries(prepRows.map(el=>[el.dataset.prepRow,el.checked])));
+  }
+  function selectView(view){
+    for(const btn of views){
+      const active=btn.dataset.layout===view;
+      btn.setAttribute('aria-pressed',active);
+      byId(btn.getAttribute('aria-controls')).hidden=!active;
+    }
+    byId('homeScroll').scrollTop=0;
+  }
+  for(const btn of views)btn.onclick=()=>selectView(btn.dataset.layout);
+  panel.addEventListener('close',()=>{if(!panel.open)selectView('blocks')});
+  panel.onchange=e=>{
+    if(e.target.hasAttribute('data-prep-row'))updateRows(true);
+    else if(e.target.hasAttribute('data-block'))updateBlocks(true);
+  };
   byId('showBlocks').onclick=()=>{
     switches.forEach(el=>el.checked=true);
-    update(true);
+    updateBlocks(true);
+    views[0].focus();
   };
-  update(false);
+  byId('showPrepRows').onclick=()=>{
+    prepRows.forEach(el=>el.checked=true);
+    updateRows(true);
+    views[1].focus();
+  };
+  byId('enablePrep').onclick=()=>{
+    parent.checked=true;
+    updateBlocks(true);
+    prepRows[0].focus();
+  };
+  updateBlocks(false);
+  updateRows(false);
 }
 initHomeBlocks();

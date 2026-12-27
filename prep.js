@@ -42,20 +42,23 @@ const prep=(()=>{
     const plan=Object.values(state.plans||{}).filter(p=>!p.deleted && p.at>Date.now()).sort((a,b)=>a.at-b.at)[0];
     const box=byId('homePrep');
     box.innerHTML=`<div class="prepLine"><h2>Подготовка</h2><select aria-label="Предмет на главной" id="homeSubject">${options(state.selected,k)}</select></div>
-      <div class="prepLine prepCount"><span>Освоено заданий</span><strong>${learned} из ${a.length}</strong></div>
+      <div id="homeMastery"><div class="prepLine prepCount"><span data-level="3"><i aria-hidden="true"></i>Освоено заданий</span><strong>${learned} из ${a.length}</strong></div>
       ${meter(k)}
       ${a.some(v=>v===1 || v===2) ? `<div class="prepLegend">${[1,2].filter(v=>a.includes(v)).map(v=>
         `<span data-level="${v}"><i></i>${labels[v]} · ${a.filter(x=>x===v).length}</span>`).join('')}</div>` : ''}
+      </div>
       <div class="prepLinks"><button data-open="map">${glyph('list')}Карта заданий</button><button data-open="plan">${glyph('target')}Стратегии</button></div>
       ${diary.home()}
-      ${count?`<button class="prepRow" id="homeRepeat">${glyph('book')}К повторению <b>${count}</b>${glyph('next')}</button>`:''}
-      ${plan?`<button class="prepRow" id="homeNext">${glyph('date')}<span>Пробник · ${SUBJECTS[plan.subject].short}</span><b>${new Date(plan.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b>${glyph('next')}</button>`:''}`;
+      ${count?`<button class="prepRow" id="homeRepeat">${glyph('restore')}<span>К повторению</span><b>${count}</b>${glyph('next')}</button>`:''}
+      ${plan?`<button class="prepRow" id="homeNext">${glyph('list')}<span>Пробник · ${SUBJECTS[plan.subject].short}</span><b>${new Date(plan.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b>${glyph('next')}</button>`:''}`;
+    applyPrepRows();
     byId('homeSubject').onchange=e=>{focusKey=e.target.value;renderDashboard()};
     box.onclick=e=>{
       const b=e.target.closest('button');
       if(!b)return;
       if(b.id==='openDiary')return diary.open();
       if(b.id==='openWeek')return diary.open('week');
+      if(b.id==='openActivity')return diary.open('month');
       if(b.dataset.open)return open(k,b.dataset.open);
       switchScreen('Mocks');
       if(b.id==='homeNext'){

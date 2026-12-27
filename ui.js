@@ -85,7 +85,7 @@ function scoreFeedback(previous){
 
 function initOrder(){
   const key='ege.calc.homeOrder';
-  const list=byId('homePrefs').querySelector('.card');
+  const list=byId('layoutBlocks').querySelector('.card');
   const rows=new Map();
   let dragged;
   function arrange(save){
