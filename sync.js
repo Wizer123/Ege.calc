@@ -72,6 +72,7 @@ const syncCloud=(()=>{
       compared.clear();updateCompareCount();
       applyLook();renderAll();renderHome();renderStudy();
       diary.draw();
+      practice.refresh();
       if(byId('savedList').open)openSavedList();
       if(citiesList.length){
         renderCityChips();

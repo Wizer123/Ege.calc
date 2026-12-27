@@ -109,7 +109,8 @@ export async function connect(tg){
     });
     tg.BackButton.onClick(()=>{
       const modal=document.activeElement?.closest('dialog[open]') || document.querySelector('dialog[open]');
-      if(byId('diaryEdit').open)diary.cancel();
+      if(byId('practice').open)practice.back();
+      else if(byId('diaryEdit').open)diary.cancel();
       else if(byId('diaryHub').open)byId('diaryHub').close();
       else if(byId('mistakeEditor').open)errorBook.cancel();
       else if(byId('practiceBook').open)byId('practiceBook').close();
@@ -149,7 +150,7 @@ export async function connect(tg){
         byId('vibrate').onchange=e=>{state.vibrate=e.target.checked;saveState()};
       }
       const route=new URLSearchParams(location.search).get('section');
-      const screens={settings:'Home',diary:'Home',week:'Home',calc:'Calc',universities:'Unis',simulator:'Unis',compare:'Unis',myunis:'Home',favorites:'Unis',progress:'Mocks',mistakes:'Mocks',profile:'Home'};
+      const screens={reviews:'Home',library:'Home',settings:'Home',diary:'Home',week:'Home',calc:'Calc',universities:'Unis',simulator:'Unis',compare:'Unis',myunis:'Home',favorites:'Unis',progress:'Mocks',mistakes:'Mocks',profile:'Home'};
       if(Object.hasOwn(screens,route))switchScreen(screens[route]);
       if(route==='diary'||route==='week')diary.open(route==='week'?'week':'log');
       if(route==='simulator')byId('openSim').click();
@@ -167,6 +168,7 @@ export async function connect(tg){
         if(!allRussia)byId('btnAllRussia').click();
       }
       if(route==='settings')openSettings();
+      if(route==='reviews'||route==='library')practice.open(route);
     }
   };
 }

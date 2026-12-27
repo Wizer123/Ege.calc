@@ -56,6 +56,7 @@ const prep=(()=>{
     box.onclick=e=>{
       const b=e.target.closest('button');
       if(!b)return;
+      if(b.id==='openReviews')return practice.open('reviews');
       if(b.id==='openDiary')return diary.open();
       if(b.id==='openWeek')return diary.open('week');
       if(b.id==='openActivity')return diary.open('month');

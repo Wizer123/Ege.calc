@@ -1,0 +1,74 @@
+/* Practice follows the existing diary's sheet, colour and type settings. */
+body:has(#practice[open]) #diaryHub {visibility:hidden}
+#practice .heading {justify-content:flex-start;gap:12px}
+#practiceBack {display:grid;place-items:center}
+#practiceBack .glyph {width:22px;height:22px}
+#practiceScroll {padding:16px;overflow:auto;overscroll-behavior:contain;container-type:inline-size}
+#practiceStatus:not(:empty),#pProblem:not(:empty) {color:var(--purple);font-size:.9rem;line-height:1.45;padding:6px 0 12px}
+#pProblem {margin:0}
+#pProblem:empty {display:none}
+.pLinks,.pPair,.pIntervals,.pChart {display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.pLinks {margin:0 0 12px;gap:0 12px}
+.pLinks button {display:flex;align-items:center;gap:7px;text-align:left;font-size:.86rem}
+.pLinks button:last-child {grid-column:1/-1;border-block:1px solid var(--border)}
+.pLinks .glyph,.pPlan small {color:var(--purple);flex:none}
+.pLinks button:last-child .glyph:last-child {margin-left:auto;color:var(--muted)}
+.pGoals {border-block:1px solid var(--border);margin:10px 0 0;padding:4px 0}
+.pGoals .dSummary {margin:6px 0 14px}
+.pGoals .dSummary progress {margin-top:6px}
+.pPair {grid-template-columns:minmax(0,1fr) minmax(84px,27%);margin-bottom:12px}
+#practice label {display:grid;min-width:0;gap:5px;grid-template-columns:minmax(0,1fr);color:var(--muted);font-size:.86rem;font-weight:600}
+#practice :is(input,select,textarea) {color:var(--text);margin:0;text-align:left}
+#practice input[type=number] {width:100%;font:inherit;font-size:1rem}
+#practice input[type=date] {color-scheme:dark}
+.light #practice input[type=date] {color-scheme:light}
+#pForm {display:grid;gap:13px}
+#pForm .pPair,#pForm .dPrimary,#pForm .dDelete,#pForm .dHint {margin:0}
+#pForm .pAlert {display:flex;gap:10px;align-items:center;min-height:44px;font-size:.95rem;color:var(--text)}
+#pForm [type=checkbox] {width:23px;height:23px;min-height:0;flex:none;accent-color:var(--deep)}
+.pIntervals {grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.pIntervals button,.pReview>div button {background:var(--card-2);border-radius:11px;font-size:.86rem}
+.pIntervals button[aria-pressed=true] {background:var(--deep);color:white}
+#pItems .dEntry b {display:block;margin:3px 0;font-size:1rem}
+#pItems .dEntry .glyph {color:var(--muted)}
+#practice .pTitle {font-size:1.3rem;margin:6px 0 13px}
+.pSource {display:inline-block;min-height:44px;padding:10px 0;color:var(--purple)}
+.pDetails {border-top:1px solid var(--border)}
+.pDetails summary {padding:13px 0;font-weight:650;font-size:.95rem;cursor:pointer}
+.pDetails .dFlex {font-size:.87rem;padding:6px 0}
+.pDetails pre {max-width:100%;overflow:auto}
+.pReview {border-bottom:1px solid var(--border);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:11px 0 15px}
+.pReview .pPlan {display:grid;gap:4px;text-align:left}
+.pReview .pPlan b {font-size:.98rem}
+.pReview .pPlan small {font-size:.8rem;color:var(--muted)}
+.pReview>div {display:flex;gap:8px;grid-column:1/-1}
+.pReview>div button {flex:1}
+.pReview>div button[data-finish] {color:var(--purple);background:var(--purple-soft)}
+.pChart {grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:4px;margin:18px 0 8px}
+.pChart>div {display:grid;gap:7px;justify-items:center;text-align:center;font-size:.76rem;font-variant-numeric:tabular-nums}
+.pChart .pBar {position:relative;width:58%;background:var(--track);height:112px;border-radius:6px}
+.pChart i {position:absolute;bottom:0;left:0;width:100%;background:var(--purple);border-radius:6px}
+.pChart small {font-size:.72rem}
+#updateNotice {margin:8px 0 14px;padding:14px 16px;background:var(--card);border-radius:16px;border:1px solid var(--border);overflow-wrap:anywhere}
+#updateNotice ul {padding-left:20px;font-size:.91rem;line-height:1.5}
+#updateNotice>div {display:flex;gap:8px;flex-wrap:wrap}
+#updateNotice button,#prefs #checkRelease {padding:10px 14px;min-height:44px;color:var(--purple);background:var(--purple-soft);border:none;border-radius:12px;font:inherit;font-size:.92rem;font-weight:600}
+#updateNotice #installRelease {color:white;background:var(--deep)}
+#prefs #checkRelease {width:100%;margin:8px 0}
+#prefs #releaseStatus:empty {display:none}
+@container (width < 19rem) {
+  .pLinks,.pPair,.pReview {grid-template-columns:minmax(0,1fr)}
+  .pLinks button {border-top:1px solid var(--border)}
+  .pReview {gap:4px}
+  .pReview .dLink {text-align:left}
+  .pIntervals {grid-template-columns:1fr 1fr}
+  .pChart {display:flex;flex-direction:column}
+  .pChart>div {grid-template-columns:3rem minmax(0,1fr) 3rem;align-items:center}
+  .pChart .pBar {width:100%;height:13px}
+  .pChart small {grid-row:1;grid-column:1}
+  .pChart b {grid-row:1;grid-column:3}
+  .pChart i {height:100%!important;width:var(--accuracy)}
+}
+@container (width < 14rem) {
+  .pPeriods button {flex-basis:100%}
+}

@@ -23,7 +23,7 @@ class Cloud(unittest.TestCase):
         return self.call('pair',code=code).json['session']
 
     def test_release(self):
-        self.assertEqual(self.client.get("/health").json, {"version":"3.2"})
+        self.assertEqual(self.client.get("/health").json, {"version":"3.3"})
 
     def test_code(self):
         with self.db:
@@ -55,6 +55,16 @@ class Cloud(unittest.TestCase):
         self.assertEqual(self.call('delete',web,rev=rev).status_code,200)
         self.assertIsNone(self.db.execute('SELECT 1 FROM weekly_reports WHERE uid=1').fetchone())
         self.assertEqual(self.call('read',mini).status_code,401)
+
+    def test_review_sync(self):
+        key=self.login(17)
+        day=self.now//86400+4
+        state={'reviews':{'inf.5':dict(day=day,done=False,alert=True,updated=self.now)}}
+        rev=self.call('write',key,state=state,rev='').json['rev']
+        self.assertEqual(self.db.execute('SELECT uid,day FROM review_alerts').fetchone(),(17,day))
+        self.assertEqual(self.call('write',key,state={},rev='').status_code,409)
+        self.assertEqual(self.call('delete',key,rev=rev).status_code,200)
+        self.assertIsNone(self.db.execute('SELECT 1 FROM review_alerts').fetchone())
 
     def test_logout(self):
         key=self.login(2)

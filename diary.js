@@ -12,7 +12,7 @@ const diary=(()=>{
     return /^[a-z]+\.[1-9]\d?$/.test(k)&&task(s,+n);
   };
   function valid(st){
-    return ['lessons','weekTasks','taskNotes'].every(type=>{
+    return practice.valid(st) && ['lessons','weekTasks','taskNotes'].every(type=>{
       const data=st[type];
       if(data===undefined)return true;
       return obj(data)&&Object.entries(data).every(([id,r])=>{
@@ -66,7 +66,7 @@ const diary=(()=>{
     const active=new Set(history.filter(r=>r.day>=first&&r.day<=today).map(r=>r.day)).size;
     return `<button class="prepRow" id="openDiary">${glyph('book')}<span>Дневник занятий</span><b>${m?duration(m)+' сегодня':'Добавить'}</b>${glyph('next')}</button>
       <button class="prepRow" id="openWeek">${glyph('date')}<span>План недели</span><b>${todayTasks.length?'Сегодня · '+todayTasks.length:'Открыть'}</b>${glyph('next')}</button>
-      <button class="prepRow" id="openActivity">${glyph('chart')}<span>Активность</span><b>${active?active+' дн. за месяц':'Календарь'}</b>${glyph('next')}</button>`;
+      <button class="prepRow" id="openActivity">${glyph('chart')}<span>Активность</span><b>${active?active+' дн. за месяц':'Календарь'}</b>${glyph('next')}</button>${practice.home()}`;
   }
   function taskSummary(s,n){
     const list=lessons().filter(r=>r.s===s&&r.rows.some(x=>x[0]===n));
@@ -97,7 +97,7 @@ const diary=(()=>{
     const start=week(studyToday());
     const current=list.filter(r=>r.day>=start&&r.day<=studyToday());
     let prev;
-    return summary(current,'За эту неделю')+addButton('Записать занятие','new')+
+    return summary(current,'За эту неделю')+addButton('Записать занятие','new')+practice.shortcuts(filter)+
       (list.length?list.slice(0,visibleLimit).map(r=>{
         const title=r.day===prev?'':`<h3>${r.day===studyToday()?'Сегодня · ':''}${date(r.day,{day:'numeric',month:'long',year:'numeric'})}</h3>`;
         prev=r.day;
@@ -115,6 +115,7 @@ const diary=(()=>{
       <div class="dResult"><b>${right}</b> из ${total} верно <strong>${percent}</strong></div>
       <small>${total?'Последнее занятие · '+date(relevant[0].day,{day:'numeric',month:'long',year:'numeric'}):'Занятий пока нет'}</small></div>
       ${addButton('Записать занятие','new')}
+      ${practice.shortcuts(filter,slot)}
       <div class="dFlex"><h3>Мои заметки</h3><button class="dLink" data-action="notes">${notes&&!notes.deleted?'Изменить':'Добавить'}</button></div>
       ${notes?.note?`<p class="dNote">${safe(notes.note)}</p>`:''}
       ${notes?.code?`<pre tabindex="0"><code>${safe(notes.code)}</code></pre>`:''}
@@ -147,7 +148,8 @@ const diary=(()=>{
             <button data-plan="${r.id}"><span><b>${SUBJECTS[r.s].name} · № ${r.n}</b>${r.note?`<span class="dExcerpt">${safe(r.note)}</span>`:''}</span>${glyph('next')}</button></div>`).join('')}</section>`
     };
     return nav(date(start)+' – '+date(start+6)+' '+dayDate(start+6).getUTCFullYear())+
-      `<div class="dFlex"><small>Выполнено · ${done} из ${list.length}</small><button class="dLink" data-action="today">Сегодня</button></div>
+      `${practice.goals(start,filter)}
+      <div class="dFlex"><small>Выполнено · ${done} из ${list.length}</small><button class="dLink" data-action="today">Сегодня</button></div>
       ${weekDays.slice(split).map(row).join('')}
       ${split?`<details id="dEarlier" ${byId('dEarlier')?.open?'open':''}><summary>Прошедшие дни · ${split}</summary>${weekDays.slice(0,split).map(row).join('')}</details>`:''}
       <small>Нажми «+», чтобы добавить задание. Открой запись, чтобы изменить дату. Отметить выполнение можно со дня занятия.</small>`;
@@ -318,6 +320,7 @@ const diary=(()=>{
       if(!b||b.id==='diaryClose')return;
       const {action,view,shift,date:pick,planDay,plan,lesson,check}=b.dataset;
       byId('diaryMessage').textContent='';
+      if(b.dataset.practice)return practice.open(b.dataset.practice,filter,slot,week(day));
       if(view){tab=view;day=studyToday();draw(true);return}
       if(lesson)return startEdit('lessons',lesson);
       if(plan||planDay)return startEdit('weekTasks',plan,+planDay);
@@ -342,5 +345,5 @@ const diary=(()=>{
     };
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!editor().open)draw()});
   }
-  return {valid,init,home,open,draw,cancel,lessons,taskSummary};
+  return {persist,stats,week,date,iso,subjectOptions,numbers,valid,init,home,open,draw,cancel,lessons,taskSummary};
 })();

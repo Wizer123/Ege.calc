@@ -128,7 +128,7 @@ function mergedProgress(local,remote){
     }
     out[key]=[...records.values()].sort((a,b)=>a.id-b.id);
   }
-  for(const field of ['lessons','weekTasks','taskNotes']){
+  for(const field of ['lessons','weekTasks','taskNotes','cards','reviews','weekGoals']){
     if(!local[field]&&!remote[field])continue;
     out[field]={...local[field]};
     for(const [id,row] of Object.entries(remote[field]||{})){

@@ -72,6 +72,9 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
       state.lessons={[crypto.randomUUID()]:{s:'inf',day:studyToday(),minutes:35,rows:[[5,3,2],[14,7,5]],note:'Занятие',updated:2}};
       state.weekTasks={[crypto.randomUUID()]:{s:'inf',day:studyToday(),n:14,done:false,note:'План',updated:2}};
       state.taskNotes={'inf.14':{code:'print(14)',note:'Системы счисления',updated:2}};
+      state.reviews={'inf.14':{day:studyToday()+3,done:false,alert:true,updated:4}};
+      state.weekGoals={['inf.'+diary.week(studyToday())]:{target:30,updated:2}};
+      state.cards={[crypto.randomUUID()]:{s:'inf',n:14,title:'Деление',prompt:'Задача',url:'',answer:'',code:'print(7)',updated:3}};
       state.idPts=7;state.uniBonuses={kfu:0};
       state.singleMocks=[{id:Date.now(),s:'inf',v:34,d:'26.12',mistakes:{
         'inf.19':{reason:'code',note:'Разобрать рекурсию',done:false,updated:1}
@@ -87,10 +90,12 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     with sqlite3.connect(db) as conn:
         assert conn.execute("SELECT uid,subject,lead FROM mock_alerts").fetchall()==[(42,'inf',60)]
 
+        assert conn.execute("SELECT uid, tasks FROM review_alerts").fetchall()==[(42,'{"inf": [14]}')]
     b=device(True)
     b.locator('#syncPull').click()
     synced(b)
     assert b.evaluate('state.idPts===7 && state.uniBonuses.kfu===0 && state.plans[0].lead===60')
+    assert b.evaluate("state.reviews['inf.14'].alert && Object.values(state.cards)[0].code==='print(7)' && Object.values(state.weekGoals)[0].target===30")
     b.wait_for_function('compared.size===1 && state.favs[0]===state.comparisonKeys[0]')
     assert b.evaluate("state.singleMocks[0].mistakes['inf.19'].note==='Разобрать рекурсию'")
     assert b.evaluate("state.preparation['inf.main'].target===82 && state.preparation['inf.14'].level===2")

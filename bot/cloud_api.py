@@ -1,5 +1,5 @@
 """Opt-in Ege.calc sync. Keep profiles and login credentials out of logs."""
-VERSION = '3.2'
+VERSION = '3.3'
 
 import hashlib
 import hmac
@@ -28,6 +28,10 @@ def setup(db):
         uid INTEGER, event TEXT, due INTEGER, subject TEXT, lead INTEGER, sent INTEGER DEFAULT 0,
         PRIMARY KEY(uid,event,due));
     CREATE INDEX IF NOT EXISTS mock_due ON mock_alerts(sent,due);
+    CREATE TABLE IF NOT EXISTS review_alerts(
+        uid INTEGER, day INTEGER, tasks TEXT NOT NULL, sent INTEGER NOT NULL DEFAULT 0,
+        retry_after INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uid,day));
+    CREATE INDEX IF NOT EXISTS review_due ON review_alerts(day,sent,retry_after);
     CREATE TABLE IF NOT EXISTS weekly_reports(
         uid INTEGER PRIMARY KEY, enabled INTEGER NOT NULL DEFAULT 0,
         sent_week INTEGER NOT NULL DEFAULT -1, retry_after INTEGER NOT NULL DEFAULT 0);
@@ -38,6 +42,36 @@ def setup(db):
 SUBJECT_NAMES = dict(rus="Русский язык", math="Математика", inf="Информатика", phys="Физика",
                      chem="Химия", bio="Биология", soc="Обществознание", hist="История",
                      eng="Английский", geo="География", lit="Литература")
+
+
+TASK_COUNTS = dict(rus=27,math=19,inf=27,phys=26,chem=34,bio=28,soc=25,hist=21,eng=42,geo=29,lit=11)
+
+
+def update_reviews(db, uid, state, now):
+    """Only keep the date and validated task numbers. One batch per Moscow day."""
+    today=(now+10800)//86400
+    db.execute("DELETE FROM review_alerts WHERE uid=? AND day<?",(uid,today))
+    reviews=state.get('reviews')
+    batches={}
+    if isinstance(reviews,dict):
+        for slot,r in reviews.items():
+            if not isinstance(slot,str) or not isinstance(r,dict) or r.get('deleted'):
+                continue
+            subject,_,number=slot.partition('.')
+            day=r.get('day')
+            if (subject not in TASK_COUNTS or not 1<=len(number)<=2 or not number.isascii()
+                    or not number.isdecimal() or number.startswith('0') or int(number)>TASK_COUNTS[subject]
+                    or type(day) is not int or not today<=day<=47481
+                    or r.get('alert') is not True or r.get('done') is not False):
+                continue
+            batches.setdefault(day,{}).setdefault(subject,[]).append(int(number))
+    for day, in db.execute("SELECT day FROM review_alerts WHERE uid=? AND sent=0",(uid,)).fetchall():
+        if day not in batches:
+            db.execute("DELETE FROM review_alerts WHERE uid=? AND day=?",(uid,day))
+    for day,group in batches.items():
+        db.execute("""INSERT INTO review_alerts(uid,day,tasks) VALUES (?,?,?)
+                      ON CONFLICT(uid,day) DO UPDATE SET tasks=excluded.tasks WHERE sent=0""",
+                   (uid,day,json.dumps(group,sort_keys=True)))
 
 
 def update_alerts(db, uid, state, now):
@@ -148,6 +182,7 @@ def create_app(path, token):
                 abort(409)
             if action=='delete':
                 db.execute('DELETE FROM mock_alerts WHERE uid=?',(uid,))
+                db.execute('DELETE FROM review_alerts WHERE uid=?',(uid,))
                 db.execute('DELETE FROM weekly_reports WHERE uid=?',(uid,))
                 db.execute('DELETE FROM profiles WHERE uid=?',(uid,))
                 db.execute('DELETE FROM sessions WHERE uid=?',(uid,))
@@ -161,6 +196,7 @@ def create_app(path, token):
             rev=secrets.token_hex(16)
             db.execute('INSERT OR REPLACE INTO profiles VALUES (?,?,?,?)',(uid,rev,payload,body))
             update_alerts(db,uid,data['state'],now)
+            update_reviews(db,uid,data['state'],now)
             return {'rev':rev}
     return app
 
