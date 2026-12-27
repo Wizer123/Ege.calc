@@ -42,7 +42,7 @@
   #settingsMenu small {font-size:.73rem}
   #prefs .themes {gap:5px}
 }
-body .bottom-nav {bottom:calc(10px + var(--insetBottom,env(safe-area-inset-bottom)));margin:auto;width:min(94%,560px);padding:5px;border:1px solid var(--border);border-radius:24px;background:color-mix(in srgb,var(--card) 89%,transparent);backdrop-filter:blur(19px);box-shadow:0 7px 22px #0002}
+body .bottom-nav {bottom:calc(10px + var(--insetBottom,env(safe-area-inset-bottom)));margin:auto;width:min(94%,560px);padding:5px;border:1px solid var(--border);border-radius:24px;background:var(--card);box-shadow:0 7px 22px #0002}
 .bottom-nav-inner {position:relative;gap:0;isolation:isolate}
 .bottom-nav-inner:before {content:'';position:absolute;inset:0 auto 0 0;width:25%;border-radius:18px;background:var(--gradient);z-index:-1;transform:translateX(calc(var(--pos,0)*100%));transition:transform .24s cubic-bezier(.22,.75,.22,1)}
 .bottom-nav .nav-btn {color:var(--muted);gap:3px;padding:7px 0;align-items:center}
@@ -69,7 +69,7 @@ body .bottom-nav {bottom:calc(10px + var(--insetBottom,env(safe-area-inset-botto
 #tasksGrid {grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:6px}
 #tasksGrid .task-pill {min-height:47px;background:var(--card-2);padding:5px 1px;justify-content:center}
 #tasksGrid .task-pill span {color:var(--muted)}
-#tasksGrid .on {background:var(--purple-soft);border-color:var(--purple);outline:none}
+#tasksGrid .on {background:var(--purple-soft);border-color:var(--purple)}
 #tasksGrid .on span {color:var(--purple)}
 #tasksGrid .full {background:color-mix(in srgb,var(--mint) 11%,transparent);border-color:color-mix(in srgb,var(--mint) 55%,transparent)}
 #tasksGrid .full span {color:var(--mint)}
@@ -110,3 +110,48 @@ body:has(.screen.active)::after {content:"";position:fixed;inset:auto 0 0;height
 .ringMax,.useRing .scaledScore>span:not(.ringMax) {display:none}
 .useRing .ringMax {display:block}
 @media(max-width:370px){#scoreMode button {flex-direction:column;gap:3px;padding:6px 0;font-size:.79rem}}
+@media (prefers-reduced-motion:reduce) {
+  .bottom-nav-inner:before,#goalArc {transition:none}
+  #feedback {animation:none}
+}
+
+/* Keep both tools visible above the results. Open panels get the full row. */
+.uni-options {display:grid;grid-template-columns:1.45fr 1fr;gap:7px;margin:9px 0 10px}
+.uni-options:has(details[open]) {grid-template-columns:minmax(0,1fr)}
+#screenUnis .uni-options :is(#strategyBox,#advanced) {
+  margin:0;padding:0 11px;background:var(--card);border:1px solid var(--border);
+  border-radius:14px;min-width:0;
+}
+#screenUnis .uni-options :is(#strategyBox,#advanced)[open] {padding-bottom:12px}
+.uni-options summary {min-height:44px;padding:12px 0;font-size:.84rem;line-height:1.4}
+.uni-options summary::marker {color:var(--purple)}
+#screenUnis #subjectTags button {min-height:36px}
+.uni-foot button,.conditions label {min-height:40px}
+#screenUnis :is(.uni-actions,.subject-modes)>button {min-height:40px}
+#screenUnis #calcHint {margin:4px 0 9px}
+#screenUnis .heading {margin-bottom:10px}
+
+/* Reflow when a large text preference leaves too little room for columns. */
+body {container-type:inline-size}
+@container (width < 18rem) {
+  .brand strong {font-size:min(1.36rem,8vw)}
+  .heading,.progressHead,.prepLine,.prepLinks,.sum-top,.slider-head,.prepRow {flex-wrap:wrap}
+  #screenMocks>.heading h1,.screen .heading h1 {font-size:min(1.75rem,10vw)}
+  #screenHome #overview {grid-template-columns:1fr}
+  #screenHome .hero {flex-wrap:wrap}
+  #screenHome #homeSubject {max-width:100%}
+  #screenHome .score-dial {width:4rem;max-width:min(100%,132px)}
+  #screenHome .hero-content {min-width:0}
+  .screen .prepLinks button {flex-basis:100%}
+  .screen .goal-stats,.uni-options,#funding,.subject-modes,.uni-actions,.fund-grid,.mock-summary,.scorePair {grid-template-columns:minmax(0,1fr)}
+  #mockTracker .mock-summary>div {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  #mockTabs,#timeWindow,#subjTabs {flex-direction:column}
+  #screenCalc .top-actions {max-width:100%}
+  #screenCalc #pickBtnText {white-space:normal}
+  #screenCalc .scaledScore:has(svg) {max-width:100%}
+  .useRing #screenCalc .scaledScore {width:min(9rem,100%)}
+  .useRing #screenCalc .scaledScore b {font-size:min(3rem,16vw)}
+  #screenCalc .rawScore {display:flex;flex-wrap:wrap;justify-content:center}
+  .screen {overflow-wrap:anywhere}
+  body .bottom-nav .nav-btn {font-size:min(.76rem,3.35vw)}
+}

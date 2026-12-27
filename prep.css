@@ -117,3 +117,5 @@ body:has(#prep[open]) {overflow:hidden}
   #screenHome #overview button[data-key] b {font-size:1.2rem}
   #screenHome #overview b small {font-size:.75rem}
 }
+#homePrep .prepLegend {display:flex;flex-wrap:wrap;margin:-6px 0 11px;gap:4px 16px}
+#homePrep .prepLegend span {font-size:.77rem;color:var(--muted)}

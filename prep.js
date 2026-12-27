@@ -44,6 +44,8 @@ const prep=(()=>{
     box.innerHTML=`<div class="prepLine"><h2>Подготовка</h2><select aria-label="Предмет на главной" id="homeSubject">${options(state.selected,k)}</select></div>
       <div class="prepLine prepCount"><span>Освоено заданий</span><strong>${learned} из ${a.length}</strong></div>
       ${meter(k)}
+      ${a.some(v=>v===1 || v===2) ? `<div class="prepLegend">${[1,2].filter(v=>a.includes(v)).map(v=>
+        `<span data-level="${v}"><i></i>${labels[v]} · ${a.filter(x=>x===v).length}</span>`).join('')}</div>` : ''}
       <div class="prepLinks"><button data-open="map">${glyph('list')}Карта заданий</button><button data-open="plan">${glyph('target')}Стратегии</button></div>
       ${count?`<button class="prepRow" id="homeRepeat">${glyph('book')}К повторению <b>${count}</b>${glyph('next')}</button>`:''}
       ${plan?`<button class="prepRow" id="homeNext">${glyph('date')}<span>Пробник · ${SUBJECTS[plan.subject].short}</span><b>${new Date(plan.at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</b>${glyph('next')}</button>`:''}`;

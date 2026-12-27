@@ -1,7 +1,7 @@
 #openSim {
   display:flex;align-items:center;gap:10px;width:100%;padding:12px;
   min-height:50px;border-radius:14px;border:1px solid color-mix(in srgb,var(--purple) 35%,var(--border));
-  background:linear-gradient(110deg,var(--purple-soft),var(--card-2));
+  background:var(--card);
   color:var(--text);font-size:.92rem;font-weight:700;text-align:left;
 }
 #openSim .glyph {color:var(--purple)}
@@ -43,7 +43,7 @@ html:has(#simulator[open]) {overflow:hidden}
 }
 .simHero {
   padding:15px 16px 0;
-  background:radial-gradient(ellipse at 95% -20%,var(--purple-soft),transparent 80%),var(--card);
+  background:var(--card);
   border-color:color-mix(in srgb,var(--purple) 25%,var(--border));
 }
 .simCaption,.simScore,.simAdjust,#simDetails summary,.simStatus {
@@ -154,7 +154,7 @@ html:has(#simulator[open]) {overflow:hidden}
 .simSearchBar:focus-within {border-color:var(--purple)}
 .simSearchBar .glyph {width:18px;height:18px;color:var(--muted)}
 #simQuery {
-  flex:1;min-width:0;border:0;outline:none;padding:0 5px 0 0;
+  flex:1;min-width:0;border:0;padding:0 5px 0 0;
   height:100%;font-size:1rem;background:none;color:var(--text);
 }
 #simQuery::placeholder {font-size:.85rem;color:var(--muted)}

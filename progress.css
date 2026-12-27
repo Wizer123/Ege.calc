@@ -22,7 +22,6 @@
 #mockTracker .mock-summary>div:last-child {text-align:right}
 #mockTracker .mock-summary>div:nth-child(2) {text-align:center}
 #mockTracker .mock-change {margin-top:3px}
-#mockTracker .card.result {background:linear-gradient(145deg,color-mix(in srgb,var(--card) 91%,var(--purple)),var(--card) 55%)}
 #mockTracker .result .chart {margin:6px 0 9px;display:block}
 #mockTracker .mock-progress {height:5px;margin:6px 0}
 #mockTracker .estimateBox {color:var(--muted);font-size:.82rem;margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
@@ -84,7 +83,7 @@
 #dayPlan .progressHead {margin-top:0}
 #dayPlan,#tasksToggleBtn,#analysisPanel {scroll-margin-top:12px}
 body .bottom-nav {transition:transform .22s}
-body .bottom-nav.away:not(:focus-visible) {transform:translateY(calc(100% + 24px + var(--insetBottom,env(safe-area-inset-bottom))))}
+body .bottom-nav.away:not(:focus-within) {transform:translateY(calc(100% + 24px + var(--insetBottom,env(safe-area-inset-bottom))))}
 body:has(.away)::after {opacity:0}
 @media(max-width:365px){
   #screenHome .progressHead h2 {font-size:1rem}

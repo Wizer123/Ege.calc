@@ -4,7 +4,7 @@
   --text:#fbfaff;--muted:#b1aec6;--mint:#66f2c1;--track:#35314b;
   --deep:#7132dc;--bright:#a875ff;--radius:17px;
   --purple-soft:color-mix(in srgb,var(--purple) 17%, transparent);
-  --gradient:linear-gradient(120deg,var(--deep),color-mix(in srgb,var(--bright) 62%,var(--deep)));
+  --gradient:var(--deep);
   background:var(--bg);
 }
 :root.light {
@@ -35,7 +35,7 @@ h3 {font-size:1.1rem}
 .track,.meter {display:block;border-radius:25px;background:#fff4;overflow:hidden;position:relative}
 .track {height:20px;margin:9px 0 12px}
 .track strong {position:absolute;inset:0 10px 0 auto;color:white;font-size:13px;line-height:20px;text-shadow:0 1px 3px #0009}
-#progress,.meter i {display:block;height:100%;background:var(--purple);border-radius:inherit;transition:width .45s ease}
+#progress,.meter i {display:block;height:100%;background:var(--purple);border-radius:inherit}
 #progress {background:white}
 #remaining {font-weight:600}
 .upcoming {color:inherit;text-align:left;flex-wrap:wrap;font-size:.99rem}
@@ -124,7 +124,7 @@ body:has(#prefs[open]) {overflow:hidden}
 .light :is(.pill-ok,.st-good,.st-great,.mock-delta-up,.st-max,.city-tag,.plan-badge) {color:#046350}
 .light :is(.pill-bad,.st-bad,.mock-delta-dn,.del-x) {color:#a52a41}
 .light :is(.pill-warn,.st-min,#certificate:not(.passed)) {color:#934200}
-.light :is(.chip-btn.on,.chip-btn.all-on,.chip-btn.pass-on,.chip-btn.fav-on,.prio-btn.active,.id-btn.active,.subj-tile.active) {color:var(--deep)!important}
+.light :is(.chip-btn.on,.chip-btn.all-on,.chip-btn.pass-on,.chip-btn.fav-on,.id-btn.active,.subj-tile.active) {color:var(--deep)!important}
 @keyframes rise {from {opacity:.45;transform:translateY(6px)} to {opacity:1;transform:none}}
 .screen.active,.section-body,.entry[open]>.card {animation:rise .22s ease-out}
 .still *,.still *:before {animation:none!important;transition:none!important}
@@ -172,7 +172,6 @@ body:has(#prefs[open]) {overflow:hidden}
   #upcoming .glyph {width:24px}
   #screenMocks h1 {font-size:1.6rem}
 }
-.light .prio-btn {background:var(--card-2);color:var(--text)}
 .light .sum-id-tag {color:var(--deep)}
 .light .tasks-mini-btn,.light #tasksToggleMeta {color:var(--text)}
 .light .subj-tile.active {border-width:2px}
@@ -235,3 +234,39 @@ body:has(#comparison[open]) {overflow:hidden}
 .applicationStage select {width:100%;min-width:0;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--border);font:inherit}
 #screenUnis .applicationStage select {background:var(--card-2);color:var(--text)}
 .ruleLink {display:inline-flex;align-items:center;min-height:38px;font-size:.83rem;margin-right:10px}
+
+/* Common controls and keyboard navigation */
+html {scroll-padding-bottom:calc(100px + var(--insetBottom,env(safe-area-inset-bottom)))}
+body :focus-visible {outline:2px solid var(--text);outline-offset:2px}
+button.section-head,button.search-opt {
+  border:0;background:none;color:inherit;width:100%;text-align:left;min-height:44px;
+}
+button.section-head {padding:0}
+button.search-opt {border-bottom:1px solid var(--border);gap:10px}
+button.search-opt:is(:hover,:focus-visible) {background:var(--purple-soft);outline-offset:-3px}
+.city-chip:has(button) {padding:0 0 0 10px}
+.city-chip button {min-width:36px;min-height:36px;border-radius:50%}
+input::placeholder,textarea::placeholder {color:var(--muted);opacity:1}
+#screenUnis :is(#uniSearch,#cityInput),#scaleSubjInput {min-height:44px;font-size:1rem}
+#addUniForm {
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:15px;margin-bottom:12px;font-size:.88rem;
+}
+#addUniForm:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+#addUniForm input:not([type=checkbox]) {
+  font-size:1rem;min-height:44px;min-width:0;background:var(--card-2);
+}
+#addUniForm label,#addUniForm legend {font-weight:650}
+#addUniForm fieldset {border:0;min-width:0;padding:0}
+#addUniForm legend {padding:0;margin-bottom:6px}
+#addUniForm .custom-subjects {display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500}
+#customSubjects {flex:none;width:20px;height:20px;accent-color:var(--deep)}
+.custom-scores {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7em,100%),1fr));gap:10px}
+.custom-scores label {font-size:.84rem;color:var(--muted)}
+.custom-scores input {display:block;margin-top:5px}
+#customHint {margin:0 0 4px;line-height:1.45}
+#addUniForm .btn {min-height:44px}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  button:active {transform:none}
+}

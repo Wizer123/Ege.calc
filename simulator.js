@@ -106,7 +106,8 @@
       return;
     }
     const change = after-before;
-    byId(id).innerHTML = '<span>'+before+'</span> → <b>'+after+'</b>'+
+    byId(id).innerHTML = '<span'+(change ? '' : ' hidden')+'>'+before+'</span>' +
+      (change ? ' → ' : '') + '<b>'+after+'</b>'+
       (change ? ' <strong class="'+(change>0?'simUp':'simDown')+'">'+signed(change)+'</strong>' : '');
   }
 
@@ -346,6 +347,8 @@
     byId('simDiff').textContent = signed(change);
     byId('simDiff').className = change>=0 ? 'simUp' : 'simDown';
     byId('simDiff').hidden = !change;
+    byId('simBase').hidden = !change;
+    document.querySelector('.simArrow').hidden = !change;
     byId('simSplit').textContent = marks.join(' + ');
     for (const button of dialog.querySelectorAll('[data-step]')) {
       button.disabled = Number(button.dataset.step)>0 ? value===Number(total.max) : !value;
