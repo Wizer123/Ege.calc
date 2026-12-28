@@ -39,7 +39,7 @@ def parse_radar(html, city, row):
     key = (code[1] + " " if code else "") + FORMS[row["format"]] + " форма " + city + ", филиал"
     if not re.search(r"(?<![\w-])"+re.escape(key), text):
         raise ValueError(f"Место, код или форма не совпали: {key}")
-    match = re.search(r"Проходной 2026 (\d{2,3}) общий конкурс, бюджет", text)
+    match = re.search(r"Проходной 2026 (\d{2,3}) общий конкурс, (?:бюджет|основной этап)", text)
     if not match or not 1 <= int(match[1]) <= 310:
         raise ValueError("Нет подтверждённого проходного по общему конкурсу")
     header = next((h for h in doc.select("h2,h3") if h.get_text(strip=True) == "Вступительные испытания"), None)
@@ -77,6 +77,7 @@ def review(data, provider, session):
     conflicts = []
     prices = kfu_prices(get(session, FEES)) if provider == "kfu" else {}
     checked = 0
+    errors = []
     for campus in candidate.values():
         for row in campus["rows"]:
             if provider == "kfu":
@@ -92,12 +93,17 @@ def review(data, provider, session):
                 try:
                     value = parse_radar(get(session, url), campus["name"], row)
                 except Exception as exc:
-                    raise ValueError(f"{url}: {exc}") from exc
+                    errors.append(f"{url}: {exc}")
+                    if len(errors) >= 4 or isinstance(exc, requests.RequestException) or "HTTP " in str(exc):
+                        raise ValueError("\n".join(errors)) from exc
+                    continue
                 field = "b"
             checked += 1
             if row[field] != value:
                 conflicts.append(f"{campus['name']} {row['p']} {field}: {row[field]} → {value}")
                 row[field] = value
+    if errors:
+        raise ValueError("\n".join(errors))
     if not checked:
         raise ValueError("Нет данных для сверки")
     print(f"{provider}: проверено {checked}, расхождений {len(conflicts)}")
