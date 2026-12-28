@@ -53,7 +53,22 @@ function campusSources(host,path,exams,seats,fees,results){
     ['Общежития',root+'dormitory/'],['Справочник ВШЭ',hseGuide],
     ...results.map(([label,slug])=>[label,page+slug])];
 }
+const uustRoot='https://uust.ru/admission/bachelor-and-specialist/';
 const profileSources={
+  politeh:[
+    ['Бюджет 2026','https://mospolytech.ru/upload/iblock/8a7/yzt1mwrx208lhvkb7iqqsz7gyw1gsxtp/Otchet_priemnoy_komissii_B_S_10092026.pdf'],
+    ['Бюджет 2025','https://mospolytech.ru/upload/iblock/eda/xej45gxxhmlfqfdpkkh903x1mxlltpnd/Otchet-priemnoy-komissii-Moskovskogo-Politekha-za-2025-god-_bakalavriat_-spetsialitet_.pdf']
+  ],
+  misis:[
+    ['Испытания и минимумы','https://misis.ru/applicants/admission/baccalaureate-and-specialty/list/perechen_vstupitel_nyhispytanii/'],
+    ['Проходные баллы','https://misis.ru/applicants/admission/baccalaureate-and-specialty/list/prohodnyebally/']
+  ],
+  uust:[
+    ['Испытания и минимумы',uustRoot+'entrance-tests/2026/'],
+    ['Бюджет',uustRoot+'passing-scores/2026/?funding=budget'],
+    ['Платное',uustRoot+'passing-scores/2026/?funding=contract'],
+    ['Места',uustRoot+'adm-plan/2026/'],['Цена 2026',uustRoot+'tuition-fees/2026/']
+  ],
   hseSpb:campusSources('spb','ba','minimum','kolbak','fee',
     [2024,2025,2026].map(y=>['Баллы '+y,'statistics'+y])),
   hseNn:campusSources('nnov','bacnn','minpoints','numbs','commbak',[['Итоги приёма','statist']]),
@@ -64,13 +79,68 @@ const profileSources={
     ['Цена 2025','https://ba.hse.ru/mirror/pubs/share/1046357165.pdf'],
     ...[2024,2025,2026].map(y=>['Баллы '+y,'https://ba.hse.ru/result'+y])
   ],
-  kfu:[['ИТИС КФУ','https://kpfu.ru/itis/admissions'],['Итоги КФУ','https://admissions.kpfu.ru/wp-content/uploads/2026/10/itogi-priema-kazan.pdf']],
+  kfu:[
+    ['План и экзамены','https://admissions.kpfu.ru/wp-content/uploads/2026/06/plan_priema_2026_2027-bakalavriat-speczialitet-1.pdf'],
+    ['Цена 2026','https://admissions.kpfu.ru/wp-content/uploads/2026/11/15.05.2026_01-03_487_safin-l.r._urazova-a.r_compressed.pdf'],
+    ['ИТИС КФУ','https://kpfu.ru/itis/admissions'],['Итоги КФУ','https://admissions.kpfu.ru/wp-content/uploads/2026/10/itogi-priema-kazan.pdf']],
   spbpu:[2025,2026].map(y=>['СПбПУ '+y,'https://www.spbstu.ru/upload/sveden/competition'+y+'.pdf']),
   itmo:[['Итоги ИТМО','https://abit.itmo.ru/ru/bachelor']]
 };
-const courseCode=r=>r.p.match(/\b\d{2}\.0[35]\.\d{2}\b/)?.[0]||'';
+const courseCode=r=>r.groupCode||r.p.match(/\b\d{2}\.0[35]\.\d{2}\b/)?.[0]||'';
+// The catalog has no city file for some branches. An empty base lets the
+// existing loader, offline cache and saved-list resolver use the same path.
+function addUniversityCities(){
+  if(typeof uust26==='undefined')return;
+  for(const [id,campus] of Object.entries(uust26)){
+    if(citiesList.some(c=>c.id===id))continue;
+    citiesList.push({id,name:campus.name,count:campus.rows.length});
+    cityCache[id]=[];
+  }
+}
+function enrichUust(city,rows){
+  const campus=uust26[city.id];
+  const slug=city.id==='ufa'?'fgbou-vo-ufimskiy-universitet-nauki-i-tehnologiy':
+    city.id==='kumertau'?'filial-fgbou-vpo-ugatu-v-g-kumertau':'uust-'+city.id;
+  const school=rows.filter(r=>r.l===slug);
+  const old=new Map(school.map(r=>[r.p,r]));
+  const covered=new Set();
+  for(const entry of campus.rows){
+    const p=entry.p+(entry.format?' · '+formats[entry.format]:'');
+    const previous=old.get(p);
+    const aliases=school.filter(r=>r.format===entry.format && courseCode(r)===courseCode(entry) && r.p!==p);
+    const fresh={...entry,p,l:slug,_cid:city.id,_cname:city.name,registry:'uust',
+      u:previous?.u||school[0]?.u||'УУНиТ · '+city.name,gov:true,dorm:school[0]?.dorm,
+      source:profileSources.uust[0][1],year:2026};
+    // Keep the old u in the storage key, use the current campus name for search.
+    if(city.id==='kumertau')fresh.schoolName='УУНиТ · филиал в Кумертау';
+    if(aliases.length)fresh.direction=aliases.map(r=>r.p).join(' ');
+    covered.add(entry.format+'|'+courseCode(entry));
+    if(previous)rows[rows.indexOf(previous)]=fresh;
+    else rows.push(fresh);
+  }
+  // Old profile titles are used as keys in saved lists. Keep them resolvable.
+  for(const r of school)if(covered.has(r.format+'|'+courseCode(r)))r.legacyGroup=true;
+}
 function enrichPrograms(city,rows){
+  if(typeof uust26!=='undefined' && Object.hasOwn(uust26,city.id))enrichUust(city,rows);
   if(typeof intake26==='undefined')return;
+  if(city.id==='moskva'){
+    for(const r of rows){
+      if(!['misis','politeh'].includes(r.l) || r.year && r.year!==2026)continue;
+      const record=intake26[r.l][r.p];
+      if(!record || !Object.hasOwn(intake26[r.l],r.p))continue;
+      if(record.c && r.c!==record.c){
+        delete r.orders;
+        delete r.paidSeats;
+      }
+      Object.assign(r,record,{registry:r.l,year:2026});
+      if(r.l==='misis'){
+        if(record.s)r.source=profileSources.misis[0][1];
+        const group=r.p.match(/\d{2}\.00\.00/)?.[0];
+        if(group)r.groupCode=group;
+      }
+    }
+  }
   if(city.id==='sankt-peterburg'){
     for(const r of rows){
       if(r.format || !['itmo','spbpu'].includes(r.l))continue;
@@ -124,7 +194,12 @@ function bonusField(r){
 }
 function examLine(r){
   if(!r.s?.length || r.l&&!r.source)return 'Уточни экзамены в вузе';
-  const slots=r.s.map((s,i)=>formatSubjTags([s])+(r.min?' ≥ '+r.min[i]:''));
+  const slots=r.s.map((s,i)=>{
+    const limit=r.min?.[i];
+    if(Array.isArray(s) && limit && typeof limit==='object')
+      return '('+s.map(k=>formatSubjTags([k])+' ≥ '+limit[k]).join(' или ')+')';
+    return formatSubjTags([s])+(limit!=null?' ≥ '+limit:'');
+  });
   return (r.l?'ЕГЭ 2026 · ':'ЕГЭ · ')+slots.join(' + ')+(r.dvi?.length?' · ДВИ · '+r.dvi.map((x,i)=>x+(r.dviMin?' ≥ '+r.dviMin[i]:'')).join(', '):'');
 }
 // A null score is never eligible for a threshold, ranking or strategy tier.
@@ -239,10 +314,10 @@ function admissionLink(r){
     kfu:'https://admissions.kpfu.ru/bakalavriat-specialitet/informaciya-o-priyome/pravila-priyoma/',
     itmo:'https://abit.itmo.ru/page/66'
   };
-  const url=r.registry?.startsWith('hse')?rules[hseSlug]:Object.hasOwn(rules,r.l)?rules[r.l]:null;
-  const href=url||r.source||catalogRoot+r.l;
+  const url=r.registry==='uust'?uustRoot+'rules/2026/':r.registry?.startsWith('hse')?rules[hseSlug]:Object.hasOwn(rules,r.l)?rules[r.l]:null;
+  const href=url||r.source||profileSources[r.registry]?.[0][1]||catalogRoot+r.l;
   if(!/^https:\/\//.test(href))return '';
-  const label=url?(r.l==='mgu'?'Правила приёма · 2026':'Правила приёма вуза'):r.source?'Источник требований':'Карточка в каталоге';
+  const label=url?(r.l==='mgu'?'Правила приёма · 2026':'Правила приёма вуза'):r.source?'Источник требований':r.registry?'Источник вуза':'Карточка в каталоге';
   return `<a class="uni-source ruleLink" href="${safe(href)}" target="_blank" rel="noopener">${label} ↗</a>`;
 }
 function summary(r,score){
@@ -253,7 +328,10 @@ function summary(r,score){
 function facts(r){
   if(r.official) return '<p>Приём 2026 · минимум 60 за каждый экзамен. Проходные баллы и стоимость не указаны.</p>';
   const root=catalogRoot+r.l;
-  const note=r.registry==='kfu'?'Цена первого курса для граждан РФ и СНГ. Если данные ИТИС и сводки КФУ расходятся, балл скрыт.':
+  const note=r.registry==='politeh'?'По отчёту Московского Политеха. Для сводного направления показан наименьший проходной на бюджет по этой форме и план мест соответствующей группы.':
+    r.registry==='misis'?'Сверь минимумы по каждому экзамену на сайте МИСИС. Для бюджета и платного обучения требования различаются.':
+    r.registry==='uust'?'УУНиТ · сводка по направлению и форме обучения. Бюджетные места указаны по общему конкурсу. У отдельных профилей баллы могут отличаться.':
+    r.registry==='kfu'?'Цена первого курса для граждан РФ. Бюджетные места включают квоты. Если данные ИТИС и сводки КФУ расходятся, балл скрыт.':
     r.registry?.startsWith('hse')?'Места по плану приёма, включая квоты. Балл на бюджет не указан, если места заняты по приоритетному зачислению или бюджета нет.':
     'Цена и балл могут относиться к разным профилям. Сверь минимумы ЕГЭ и ДВИ с вузом.';
   return `<p class="muted">${[r.gov?'Государственный':'',r.dorm?'Есть общежитие':''].filter(Boolean).join(' · ')}</p>
@@ -369,7 +447,7 @@ function compareView(scenario=null){
     <p class="matrixNote" id="matrixNote"></p>
     <p class="muted"><span class="currentOnly">Расчёт по цене 2026/27 без индексации. </span>Баллы прошлых лет не гарантируют поступление.</p>`+
     rows.map((r,i)=>{
-      return `<section><b>${safe(r.u)} · ${safe(r._cname)}</b><p>${safe(r.p)}</p>
+      return `<section><b>${safe(r.schoolName||r.u)} · ${safe(r._cname)}</b><p>${safe(r.p)}</p>
         <p class="muted currentOnly">${safe(examLine(r))}</p>
         <div class="compareBreakdown currentOnly"></div>
         <strong class="comparePrice currentOnly"></strong>

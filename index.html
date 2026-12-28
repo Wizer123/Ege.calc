@@ -1284,7 +1284,7 @@
     function matchesUniQuery(item, tokens) {
       let entry = searchIndex.get(item);
       if (!entry) {
-        const name = item.u.toLowerCase().replace(/ё/g,'е');
+        const name = (item.schoolName||item.u).toLowerCase().replace(/ё/g,'е');
         const full = [name,item.p,item.direction,item._cname,...(item.orders||[]).map(x=>x[3]),...(item.profiles||[]).map(x=>x[0]),getAbbr(name),getAbbr(name.replace(/\([^)]*\)/g,' '))]
           .join(' ').toLowerCase().replace(/ё/g,'е');
         entry = { full, slug: (item.l || '').replace(/[^a-z0-9]/g,'') };
@@ -2034,7 +2034,8 @@
             if(state.applicationStages?.[key]!==undefined) state.applicationStages[next]??=state.applicationStages[key];
           }
         }
-        const updTxt = !Array.isArray(data) && data.updated ? ` • обн. ${data.updated}` : '';
+        addUniversityCities();
+        const updTxt = !Array.isArray(data) && data.updated ? ` • каталог ${data.updated}` : '';
         document.getElementById('cityLabel').textContent = `Города (в базе: ${citiesList.length}${updTxt})`;
         state.cities = state.cities.filter(id => citiesList.some(c => c.id === id));
         if (!state.cities.length && citiesList.length) state.cities = [citiesList[0].id];
@@ -2244,7 +2245,9 @@
         }
         const slot = requirements[index];
         for (const key of Array.isArray(slot) ? slot : [slot]) {
-          if (!scores.has(key) || used.has(key) || minimums && scores.get(key)<minimums[index]) continue;
+          const limit = minimums?.[index];
+          const min = typeof limit === 'object' && limit ? limit[key] : limit;
+          if (!scores.has(key) || used.has(key) || scores.get(key)<min) continue;
           used.add(key);
           visit(index + 1, sum + scores.get(key));
           used.delete(key);
@@ -2357,10 +2360,10 @@
       const cache=new Map();
       const exams = item.dvi || [];
       const saved = savedDvi(item);
-      const catalog = !item.official && item.l && /^[a-z0-9-]+$/.test(item.l) ? 'https://www.postupashkin.ru/catalog/' + item.l : '';
+      const catalog = !item.official && item.registry!=='uust' && item.l && /^[a-z0-9-]+$/.test(item.l) ? 'https://www.postupashkin.ru/catalog/' + item.l : '';
       const link = (url,label) => /^https:\/\//.test(url || '') ? `<a class="uni-source" href="${safe(url)}" target="_blank" rel="noopener">${label} ↗</a>` : '';
       dialog.innerHTML = `<div class="sheet-head"><span class="city-tag">${safe(item._cname)}</span><button type="button" id="dismiss">Закрыть ×</button></div>
-        <h2 id="programTitle">${safe(item.p)}</h2><p>${safe(item.u)}</p>
+        <h2 id="programTitle">${safe(item.p)}</h2><p>${safe(item.schoolName||item.u)}</p>
         <div id="detailSummary"></div>
         ${yearTable(item)}
         <p>${safe(examLine(item))}</p>
@@ -2534,7 +2537,7 @@
       const visible = filtered.slice(0, uniLimit);
       displayed = visible;
       let html = visible.map((item,index) => {
-        const uStr = String(item.u || ''), pStr = String(item.p || '');
+        const uStr = String(item.schoolName || item.u || ''), pStr = String(item.p || '');
 
         const itemCityId = item._cid || item.city || state.cities[0];
         const key = `${itemCityId}|${uStr}|${pStr}`;
@@ -2560,7 +2563,7 @@
           <div class="uni-prog">${safe(cleanTitle(pStr))}</div>
           <div class="uni-tags">${cityBadge}<span>${safe(exams)}</span></div>
           ${dvi}
-          ${item.legacyGroup?'<div class="muted">Сохранённая сводка · смотри актуальные профили в поиске</div>':''}
+          ${item.legacyGroup?'<div class="muted">Архивная запись · актуальные данные в поиске</div>':''}
           ${summary(item,myScore)}
           ${admissionLink(item)}
           ${onlyFav?`<label class="applicationStage">Мой статус<select data-stage>${stageOptions(stageOf(key))}</select></label>`:''}
@@ -3040,9 +3043,10 @@
 
   </script>
   <script src="./look.js?v=32"></script>
-  <script src="./data/admission-2026.js?v=28"></script>
-  <script src="./admission.js?v=281"></script>
-  <script src="./compare.js?v=281"></script>
+  <script src="./data/admission-2026.js?v=281"></script>
+  <script src="./data/uust-2026.js?v=1"></script>
+  <script src="./admission.js?v=282"></script>
+  <script src="./compare.js?v=282"></script>
   <script src="./study.js?v=291"></script>
   <script src="./smart.js?v=33"></script>
   <script src="./sync.js?v=33"></script>
@@ -3121,7 +3125,7 @@
     </div>
   </dialog>
   <script src="./updates.js?v=33"></script>
-  <script src="./simulator.js?v=3001"></script>
+  <script src="./simulator.js?v=3002"></script>
   <script>
     async function startApp(){
     if(miniLaunch){

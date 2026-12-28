@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     tap('#navUnis')
     page.wait_for_function('cityCache.kazan && supplement.kazan')
     ev("()=>{uniSearch.value='кфу 09.03.04';renderUnis(true)}")
-    assert ev("displayed.length===5 && uniList.querySelector('.ruleLink').href.includes('admissions.kpfu.ru')")
+    assert ev("displayed.length===6 && uniList.querySelector('.ruleLink').href.includes('admissions.kpfu.ru')")
     tap('.fav-btn')
     tap('#btnOnlyFav')
     assert ev("document.querySelector('[data-stage]').value==='0'")

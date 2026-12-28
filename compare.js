@@ -17,7 +17,7 @@ function admissionScoreSources(scenario){
 
 // Compare each programme with its own eligible exam sum, bonuses and DVI.
 const shortSchool=r=>({hse:'НИУ ВШЭ',hseSpb:'ВШЭ СПб',hseNn:'ВШЭ НН',hsePerm:'ВШЭ Пермь',
-  itmo:'ИТМО',kfu:'КФУ',spbpu:'СПбПУ'}[r.registry] || r.u);
+  itmo:'ИТМО',kfu:'КФУ',spbpu:'СПбПУ'}[r.registry] || r.schoolName || r.u);
 const shortProgram=r=>r.l?r.p.replace(/ \(\d{2}\.0[35]\.\d{2}\)$/,''):r.p;
 function scoreGap(score,cut){
   if(score===null || !cut)return '—';
@@ -39,7 +39,7 @@ function comparisonTable(rows,year,values,term){
     `<b>${x[key]}</b>${current && x.v.score!==null?' '+scoreGap(x.v.score,x[key]):''}`:'—');
   const compact=r=>shortProgram(r)
     .replace('Программирование и инжиниринг компьютерных игр','Инжиниринг игр');
-  const columns=rows.map((r,i)=>`<th scope="col"><button data-jump="${i}" aria-label="Подробнее · ${safe(r.u+' · '+r.p)}">
+  const columns=rows.map((r,i)=>`<th scope="col"><button data-jump="${i}" aria-label="Подробнее · ${safe((r.schoolName||r.u)+' · '+r.p)}">
     <strong>${safe(shortSchool(r))}</strong><span>${safe(compact(r))}</span>
     <small>${safe(courseCode(r)||r._cname)}</small></button></th>`);
   return `<table class="matrix" style="--programs:${rows.length}">

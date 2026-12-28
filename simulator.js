@@ -144,7 +144,7 @@
     const tuition = session.basis==='c' && row.tuition ? '<p>Обучение · '+safe(tuitionLabel(row))+' в год</p>' : '';
     return `<details class="simResult" data-item="${index}"><summary>
       <span class="simMeta">${saved?'★ · ':''}${safe(cleanTitle(row._cname))} · Проходной${year?' '+safe(year):' (свой)'} · ${safe(cut||'—')}</span>
-      <b>${safe(cleanTitle(row.u))}</b>
+      <b>${safe(cleanTitle(row.schoolName||row.u))}</b>
       <span>${safe(row.p)}</span>
       <span class="simStatus ${ok?'simUp':cut&&after.score!==null?'simDown':''}">${safe(status)}${glyph('next')}</span>
       </summary>
@@ -243,7 +243,7 @@
       scroll:dialog.scrollTop,shown:session.shown
     };
     const box = byId('simTrial');
-    byId('simTrialTitle').textContent = cleanTitle(entry.row.u)+' · '+entry.row.p;
+    byId('simTrialTitle').textContent = cleanTitle(entry.row.schoolName||entry.row.u)+' · '+entry.row.p;
     byId('simTrialSubject').textContent = SUBJECTS[key].name+' · '+session.marks[index]+' → '+marks[index];
     byId('simTrialScore').textContent = 'Итог '+actual.score+' · Проходной '+cut;
     box.hidden = false;
