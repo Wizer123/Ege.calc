@@ -196,6 +196,50 @@ function yearTable(r){
     <tbody>${Object.entries(years).reverse().map(([year,[b,c,fee]])=>
       `<tr><th scope="row">${year}</th><td>${b??'—'}</td><td>${c??'—'}</td><td>${fee?(year==='2026'&&r.tuitionMax?'от ':'')+amount(fee):'—'}</td></tr>`).join('')}</tbody></table>`;
 }
+// Institute figures and the university-wide catalog can describe different competitions.
+const irit27={
+  "09.03.04": {
+    "url": "https://priem-rtf.urfu.ru/program/programmnaya-inzheneriya/",
+    "cut2026": 272,
+    "budget": 130,
+    "paid": 100,
+    "cap": 390000
+  },
+  "09.03.01": {
+    "url": "https://priem-rtf.urfu.ru/program/informatics-and-computers/",
+    "cut2026": 251,
+    "budget": 140,
+    "paid": 20,
+    "cap": 300000
+  },
+  "09.03.03": {
+    "url": "https://priem-rtf.urfu.ru/program/applied-informatics/",
+    "cut2026": 258,
+    "budget": 130,
+    "paid": 80,
+    "cap": 300000
+  },
+  "11.03.02": {
+    "url": "https://priem-rtf.urfu.ru/program/infocommunication-technologies-communication-systems/",
+    "cut2026": 240,
+    "budget": 66,
+    "paid": 10,
+    "cap": 275000
+  }
+};
+function plan2027(r){
+  return r._cid==='ekaterinburg' && r.l==='urfu' && r.format===0 && irit27[courseCode(r)];
+}
+function iritDetails(r){
+  const plan=plan2027(r);
+  if(!plan)return '';
+  const total=courseCode(r)==='09.03.04'?' Минимальная сумма — 160.':'';
+  return `<section class="uni-estimate"><b>ИРИТ-РТФ УрФУ · приём 2027</b>
+    <p>Бюджетных мест — ${plan.budget}, платных — ${plan.paid}. Стоимость до ${amount(plan.cap)} ₽.</p>
+    <p>Минимумы ЕГЭ по данным института. Математика — 40, русский — 40, информатика — 46, физика — 41.${total}</p>
+    <p>Проходной ИРИТ-РТФ в 2026 году — ${plan.cut2026}. ${r.b && r.b!==plan.cut2026?'В подборе учтён балл сводной карточки УрФУ ('+r.b+'). Конкурсные группы могут различаться.':''}</p>
+    <a class="uni-source" href="${plan.url}" target="_blank" rel="noopener">ИРИТ-РТФ · проверено 28.12.2026 ↗</a></section>`;
+}
 function sourceLinks(r){
   if(r.registry==='archive26'){
     return r.archiveId==='2521'?'<a class="uni-source ruleLink" target="_blank" rel="noopener" href="https://pstu.ru/enrollee/admission/2026/%D0%9F%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%20%D0%BF%D1%80%D0%B8%D0%B5%D0%BC%D0%B0.pdf#page=40">Экзамены ПНИПУ ↗</a>':'';

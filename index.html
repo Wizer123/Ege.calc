@@ -2366,6 +2366,7 @@
       dialog.innerHTML = `<div class="sheet-head"><span class="city-tag">${safe(item._cname)}</span><button type="button" id="dismiss">Закрыть ×</button></div>
         <h2 id="programTitle">${safe(item.p)}</h2><p>${safe(item.schoolName||item.u)}</p>
         <div id="detailSummary"></div>
+        ${iritDetails(item)}
         ${yearTable(item)}
         <p>${safe(examLine(item))}</p>
         ${bonusField(item)}
@@ -2566,6 +2567,7 @@
           ${dvi}
           ${item.legacyGroup?'<div class="muted">Архивная запись · актуальные данные в поиске</div>':''}
           ${item.archiveId?'<div class="uni-estimate">Проходной не подтверждён</div>':''}
+          ${plan2027(item)?'<div class="uni-estimate">В деталях — план ИРИТ-РТФ на 2027 год. Проходной института за 2026 год — '+plan2027(item).cut2026+'.</div>':''}
           ${summary(item,myScore)}
           ${admissionLink(item)}
           ${onlyFav?`<label class="applicationStage">Мой статус<select data-stage>${stageOptions(stageOf(key))}</select></label>`:''}

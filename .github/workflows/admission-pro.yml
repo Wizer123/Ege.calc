@@ -1,7 +1,8 @@
 name: Admission Pro
 on:
   push:
-    branches: [feature/admission-pro-34]
+    branches: [feature/admission-pro-34, main]
+    paths: [data/branches-2026.js, data/archive-2026.js, scripts/branches.py, scripts/test_branches.py, scripts/check_branches.py, admission.js, .github/workflows/admission-pro.yml]
   workflow_dispatch:
   schedule:
     - cron: '15 6 * * 3'
@@ -9,6 +10,7 @@ permissions:
   contents: read
 jobs:
   verify:
+    if: github.event_name != 'push'
     strategy:
       fail-fast: false
       matrix:

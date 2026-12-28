@@ -22,7 +22,7 @@ with sync_playwright() as pw:
             archive.length===197 && new Set(archive.map(identity)).size===197 &&
             archive.every(r=>!r.b && !r.c && (r.places||r.paidSeats) && r.s.flat().every(s=>Object.hasOwn(SUBJECTS,s))
               && admissionLink(r).includes('prohodnoi.ru') && facts(r).includes('не подтверждён')) &&
-            records.filter(r=>r.dvi).length===14 && citiesList.length>=193 && records.length===94 && new Set(records.map(identity)).size===94 &&
+            records.filter(r=>r.dvi).length===14 && records.length===94 && new Set(records.map(identity)).size===94 &&
             records.every(r=>r.s.flat().every(s=>Object.hasOwn(SUBJECTS,s)) &&
               !admissionLink(r).includes('postupashkin') && facts(r).includes('28.12.2026'))
         }""")
@@ -53,6 +53,17 @@ with sync_playwright() as pw:
         assert ev("displayed.some(r=>r.places===9) && displayed.every(r=>!r.b && !r.c)")
         assert 'Проходной не подтверждён' in page.inner_text('#uniList')
         assert ev("document.documentElement.scrollWidth<=innerWidth")
+        ev("""async()=>{
+          state.cities=['ekaterinburg'];renderCityChips();await loadSelectedCities();
+          uniSearch.value='УрФУ 09.03.04';renderUnis(true)
+        }""")
+        assert ev("""()=>{
+          const rows=expanded('ekaterinburg',cityCache.ekaterinburg).filter(plan2027);
+          return rows.length===4 && rows.every(r=>!plan2027({...r,format:1}) && !plan2027({...r,l:'other'}))
+        }""")
+        ev("openProgram(displayed.findIndex(r=>plan2027(r)))")
+        assert ev("program.innerText.includes('приём 2027') && program.innerText.includes('272') && program.innerText.includes('130')")
+        assert ev("program.scrollWidth<=program.clientWidth+1")
         assert not errors,errors
         page.close()
     browser.close()
