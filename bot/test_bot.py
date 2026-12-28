@@ -11,6 +11,20 @@ class Bot(unittest.TestCase):
     def reply(self,text,user=1):
         return respond(self.db,dict(chat=dict(id=user),text=text,message_id=8),1800000000)
 
+    def test_python(self):
+        def link(cmd):
+            return self.reply(cmd)["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"]
+        self.assertIn("/python",self.reply("/help")["text"])
+        self.assertIn("56", self.reply("/python")["text"])
+        for n in range(1,28):
+            url=link("/python@EgeCalcBot № "+str(n))
+            if n in (10,12,18,26):
+                self.assertTrue(url.endswith("?section=python"))
+            else:
+                self.assertTrue(url.endswith("?section=python&task="+str(n)))
+        self.assertIn("19–21",self.reply("/python 20")["text"])
+        self.assertEqual(link("/python 14&task=2"),link("/python"))
+
     def test_calc(self):
         self.assertIn("222",self.reply("/calc 72 86 64")["text"])
         self.assertIn("до пяти",self.reply("/calc 101")["text"])
@@ -36,7 +50,7 @@ class Bot(unittest.TestCase):
         sim=self.reply("/simulator")
         self.assertIn("Рядом",sim["text"])
         self.assertTrue(sim["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("?section=simulator"))
-        self.assertIn("3.3",self.reply("/help")["text"])
+        self.assertIn("3.3.1",self.reply("/help")["text"])
         self.assertIn("Список поступления",self.reply("/favorites")["text"])
 
     def test_home_settings(self):

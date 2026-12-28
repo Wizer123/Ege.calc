@@ -16,7 +16,8 @@ from urllib.error import HTTPError
 
 URL = "https://wizer123.github.io/Ege.calc/"
 MSK = timezone(timedelta(hours=3))
-SECTIONS = dict(reviews="Повторения", library="Библиотека", diary="Дневник занятий", week="План недели", calc="Баллы", universities="Вузы", profile="Мой прогресс",
+PYTHON_TASKS = frozenset(str(i) for i in range(1,28) if i not in (10,12,18,26))
+SECTIONS = dict(python="Шаблоны Python",reviews="Повторения", library="Библиотека", diary="Дневник занятий", week="План недели", calc="Баллы", universities="Вузы", profile="Мой прогресс",
                 compare="Сравнить", myunis="Мои вузы", mistakes="Журнал ошибок",
                 simulator="Симулятор поступления", progress="Пробники", favorites="Избранное", settings="Настройки")
 COMMANDS = {
@@ -29,6 +30,7 @@ COMMANDS = {
     "favorites": "Список поступления и статусы заявлений",
     "progress": "Сравнить пробники и подбор вузов",
     "mistakes": "Разобрать ошибки в пробниках и отметить повторение",
+    "python": "Шаблоны по информатике · /python 14",
     "reviews": "Повторить задания или перенести дату",
     "library": "Условия, решения и шаблоны кода",
     "diary": "Занятия и карта активности",
@@ -73,7 +75,7 @@ def api(method, **payload):
 
 
 def button(section):
-    icons=dict(reviews="🔁",library="📚",diary="📖",week="📅",mistakes="📝",compare="↔️",myunis="⭐",simulator="🎯",calc="🧮",universities="🏛",favorites="⭐",progress="📈",settings="⚙️",profile="🎯")
+    icons=dict(python="🐍",reviews="🔁",library="📚",diary="📖",week="📅",mistakes="📝",compare="↔️",myunis="⭐",simulator="🎯",calc="🧮",universities="🏛",favorites="⭐",progress="📈",settings="⚙️",profile="🎯")
     return {"text":icons.get(section,"🚀")+" "+SECTIONS.get(section,"Открыть Ege.calc"),
             "web_app":{"url":URL+"?section="+section}}
 
@@ -245,6 +247,19 @@ def respond(db, msg, now):
             return {"text":HELP}
         deleted=db.execute("DELETE FROM reminders WHERE chat=? AND id=?",(chat,int(arg))).rowcount
         return {"text":"Напоминание удалено." if deleted else "Такого напоминания нет."}
+    if cmd=="python":
+        link=button("python")
+        task=arg.removeprefix("№").strip()
+        if not arg:
+            text="56 шаблонов по информатике. Для перехода к номеру отправь /python 14. Задания 19–21 собраны вместе."
+        elif task in PYTHON_TASKS:
+            label="19–21" if task in ("19","20","21") else task
+            link["web_app"]["url"]+="&task="+task
+            link["text"]="🐍 Открыть № "+label
+            text="Информатика · № "+label+". Выбери пример, чтобы посмотреть код, пояснение и результат."
+        else:
+            text="Доступны номера 1–9, 11, 13–17, 19–25 и 27. Например, /python 14."
+        return {"text":text,"reply_markup":{"inline_keyboard":[[link]]}}
     if cmd in SECTIONS:
         note={"reviews":"Назначь повторение через 1, 3, 7 или 14 дней. С подключённым облаком можно включить напоминание на 10:00 МСК. Измени дату в разделе «Повторения», чтобы перенести его.",
               "library":"Сохраняй условия, ссылки, решения и шаблоны кода по номерам. Поиск работает по тексту записей.",
@@ -262,7 +277,7 @@ def respond(db, msg, now):
         return {"text":note,"reply_markup":{"inline_keyboard":[[button(cmd)]]}}
     name=" ".join(msg.get("from",{}).get("first_name","").split())[:48]
     greeting="Привет"+(", "+escape(name) if name else "")+"! 👋"
-    return {"text":f"<b>{greeting}</b>\n\nЗдесь можно посчитать баллы ЕГЭ, подобрать вузы и следить за результатами пробников.\n\nМои вузы — /myunis · Сравнить — /compare\nСимулятор поступления — /simulator\nЖурнал ошибок — /mistakes\nБыстрый расчёт в чате — <code>/calc 67 67 69</code>\nВсе команды — /help",
+    return {"text":f"<b>{greeting}</b>\n\nЗдесь можно посчитать баллы ЕГЭ, подобрать вузы и следить за результатами пробников.\n\nМои вузы — /myunis · Сравнить — /compare\nСимулятор поступления — /simulator\nЖурнал ошибок — /mistakes\nШаблоны Python — /python\nБыстрый расчёт в чате — <code>/calc 67 67 69</code>\nВсе команды — /help",
             "parse_mode":"HTML","banner":cmd=="start",
             "reply_markup":{"inline_keyboard":[[button("home")],[button("calc"),button("universities")],
             [button("simulator")],[button("compare"),button("myunis")],[button("progress"),button("mistakes")],[button("diary"),button("week")],[button("reviews"),button("library")],[button("favorites")],[button("profile"),button("settings")]]}}

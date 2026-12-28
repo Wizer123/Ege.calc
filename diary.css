@@ -157,3 +157,7 @@ body:has(#pythonPanel[open]) :is(#diaryHub,#practice) {visibility:hidden}
 #pythonBody .pyHint {font-size:.89rem;color:var(--muted)}
 #pythonBody pre {font-size:.82rem;user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto}
 #pythonBody summary {cursor:pointer;min-height:44px;padding:12px 0;color:var(--purple);font-weight:600}
+#pythonBody #pythonSearch {display:block;width:100%;min-width:0;box-sizing:border-box;min-height:44px;
+  margin:10px 0 4px;padding:10px 12px;border:1px solid var(--border);border-radius:12px;
+  font:inherit;font-size:1rem;text-align:left;background:var(--card-2);color:var(--text)}
+#pythonSearch::placeholder {color:var(--muted)}

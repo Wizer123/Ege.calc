@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 src=(Path(__file__).resolve().parents[1]/'python-templates.js').read_text()
 examples=re.findall(r'code:`([^`]+)`',src)
-assert len(examples)==14
+assert len(examples)==56
 url='http://localhost:8766/'
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.getenv('CHROME'))
@@ -30,6 +30,18 @@ with sync_playwright() as pw:
     p.select_option('#diaryFilter','inf')
     tap('[data-python]')
     assert p.locator('[data-example]').count()==len(examples)
+    assert p.locator('.pyEntry span').first.inner_text()=='№ 1'
+    p.fill('#pythonSearch','№ 20')
+    assert p.locator('[data-example]').count()==4
+    p.fill('#pythonSearch','ip_network')
+    assert p.locator('[data-example]').count()==3
+    tap('.pyEntry')
+    tap('#pythonBack')
+    assert p.input_value('#pythonSearch')=='ip_network'
+    p.fill('#pythonSearch','<img>')
+    assert not p.locator('[data-example]').count()
+    p.fill('#pythonSearch','')
+    assert ev("Array.from(pythonNumber.options,o=>+o.value)")==[0,1,2,3,4,5,6,7,8,9,11,13,14,15,16,17,19,22,23,24,25,27]
     for i,code in enumerate(examples):
         tap(f'[data-example="{i}"]')
         assert p.text_content('#pythonCode')==code
@@ -44,7 +56,7 @@ with sync_playwright() as pw:
             ev("z=>document.documentElement.style.fontSize=z+'%'",zoom)
             assert ev("""()=>{
               const fits=()=>pythonBody.scrollWidth<=pythonBody.clientWidth+1;
-              for(let i=0;i<14;i++){
+              for(let i=0;i<56;i++){
                 if(!fits())return false;
                 pythonBody.querySelectorAll('[data-example]')[i].click();
                 if(!fits())return false;
@@ -62,7 +74,7 @@ with sync_playwright() as pw:
     tap('#diaryClose')
     ev("diary.open('log','inf',21)")
     tap('[data-python="21"]')
-    assert p.input_value('#pythonNumber')=='19' and p.locator('[data-example]').count()==2
+    assert p.input_value('#pythonNumber')=='19' and p.locator('[data-example]').count()==4
     tap('#pythonBack')
     tap('#diaryClose')
     p.context.set_offline(True)
@@ -70,6 +82,8 @@ with sync_playwright() as pw:
     tap('[data-example="9"]')
     assert 'printable[:19]' in p.text_content('#pythonCode')
     assert ev("state.taskNotes['inf.14'].code==='print(42)' && !state.cards")
+    p.goto(url+'?section=python&task=27')
+    assert p.input_value('#pythonNumber')=='27' and p.locator('[data-example]').count()==3
     assert not errors,errors
-    print('14 Python examples, reference outputs, copy, mobile, notes, offline deep link OK')
+    print('56 Python examples, reference outputs, copy, mobile, notes, offline deep link OK')
     b.close()

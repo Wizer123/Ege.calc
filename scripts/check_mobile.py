@@ -13,9 +13,9 @@ with sync_playwright() as pw:
     page.on("dialog",lambda d:d.accept())
     page.goto(url)
     ev=page.evaluate
-    assert '3.3' in page.title()
-    assert page.locator('.brand small').inner_text() == '3.3'
-    assert '3.3' in page.request.get(page.url.rsplit('/', 1)[0]+'/manifest.json').json()['name']
+    assert '3.3.1' in page.title()
+    assert page.locator('.brand small').inner_text() == '3.3.1'
+    assert '3.3.1' in page.request.get(page.url.rsplit('/', 1)[0]+'/manifest.json').json()['name']
     assert not any('paid.json' in r for r in requests)
     ev("""()=>{state.singleMocks=[{s:'inf',id:1,v:56,d:'01.12'}];state.fullMocks=[{id:2,scores:{inf:65},sum:65,d:'02.12'}];state.idPts=5;saveState()}""")
     page.reload()
@@ -96,9 +96,15 @@ with sync_playwright() as pw:
                 removeItems(keys,cb){keys.forEach(k=>store.removeItem(k));cb(null,true)}
               }}};
         """))
+        tg.goto(url+'?section=python&task=20#tgWebAppData=mock')
+        tg.wait_for_selector('#pythonNumber')
+        assert tg.input_value('#pythonNumber')=='19'
+        assert tg.locator('.pyEntry').count()==4
+        tg.evaluate('miniBack()')
+        assert tg.evaluate('!pythonPanel.open')
         tg.goto(url+'?section=progress#tgWebAppData=mock')
         tg.wait_for_function("state.screen==='Mocks' && !!mini")
-        assert '3.3' in tg.locator('#prefs center').inner_text()
+        assert '3.3.1' in tg.locator('#prefs center').inner_text()
         tg.goto(url+'?section=settings#tgWebAppData=mock')
         tg.wait_for_selector('#prefs[open] #editHome')
         tg.tap('#editHome')
