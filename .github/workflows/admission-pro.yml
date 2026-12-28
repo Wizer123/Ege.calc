@@ -1,0 +1,26 @@
+name: Admission Pro
+on:
+  push:
+    branches: [feature/admission-pro-34]
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install requests beautifulsoup4
+      - run: |
+          python - <<'PY'
+          import requests, bs4
+          for url in ['https://vuzradar.ru/vuzy/kai/09-03-02-informatsionnye-sistemy-i-tekhnologii-leninogorskiy-filial-leninogorsk','https://priem.mai.ru/orders/plan/common/','https://priem.mai.ru/base/tuition-fees/']:
+              try:
+                  r=requests.get(url,timeout=12,headers={'User-Agent':'EgeCalcBot/3.4'})
+                  print(url, r.status_code)
+                  if r.status_code==200:
+                      soup=bs4.BeautifulSoup(r.content,'html.parser')
+                      print(soup.title.get_text(), len(soup.select('table')))
+                      print([t.get_text(strip=True)[:80] for t in soup.select('h2,h3,h4,button') if 'Ахтубинск' in t.get_text()])
+                      print(' '.join(soup.stripped_strings)[:350])
+              except requests.RequestException as e:
+                  print(type(e).__name__)
+          PY
