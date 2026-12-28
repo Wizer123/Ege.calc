@@ -1,0 +1,45 @@
+name: Preview phone menus
+on:
+  push:
+    branches: [verify/picker-preview-341]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install playwright
+      - run: |
+          export CHROME=$(which google-chrome)
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          mkdir shots
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import base64,os
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(executable_path=os.getenv("CHROME"))
+              p=b.new_page(viewport=dict(width=390,height=844),is_mobile=True,has_touch=True,device_scale_factor=2, reduced_motion='reduce')
+              p.goto("http://localhost:8766/")
+              def shot(key,field):
+                  p.tap(field)
+                  p.wait_for_selector('#choiceSheet[open]')
+                  p.screenshot(path='shots/'+key+'.png',animations='disabled')
+                  data=base64.b64encode(p.screenshot(type='jpeg',quality=77,scale='css')).decode()
+                  for i in range(0,len(data),3600):
+                      print('IMAGE'+key+' '+data[i:i+3600])
+                  p.tap('#choiceSheet header button')
+              shot('home','#homeSubject')
+              p.tap('#navMocks')
+              p.tap('#tabMockSingle')
+              shot('subjects','#singleMockSubjInput')
+              shot('date','#timerGrid select')
+              p.tap('#openBook')
+              shot('journal','#bookPeriod')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ege.calc-3.4.1-mobile
+          path: shots/*.png
