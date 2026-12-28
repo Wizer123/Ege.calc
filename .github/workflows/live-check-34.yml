@@ -1,0 +1,31 @@
+name: Live Admission Pro smoke test
+on:
+  push:
+    branches: [verify/live-admission-34]
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install playwright beautifulsoup4 requests
+      - run: |
+          export CHROME=$(which google-chrome)
+          python3 - <<'PY'
+          import requests, time
+          url = "https://wizer123.github.io/Ege.calc/"
+          for _ in range(10):
+              r = requests.get(url+'release.json',timeout=15)
+              if r.ok and r.json()['version']=='3.4':
+                  break
+              time.sleep(6)
+          else:
+              raise SystemExit("Release metadata is not live")
+          print('Live metadata:',r.json()['version'])
+          PY
+          sed -i 's|http://localhost:8766/|https://wizer123.github.io/Ege.calc/|g' scripts/check_branches.py
+          python3 scripts/check_branches.py
