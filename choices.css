@@ -1,0 +1,44 @@
+body:has(#choiceSheet[open]) {overflow:hidden}
+#choiceSheet {
+  position:fixed; inset:auto 0 max(10px,env(safe-area-inset-bottom)); margin:0 auto;
+  width:min(420px,calc(100vw - 20px)); box-sizing:border-box;
+  max-height:72vh; max-height:min(72dvh,560px);
+  padding:10px; border:1px solid var(--border); border-radius:23px;
+  color:var(--text); background:var(--card); box-shadow:0 12px 52px #0004;
+  overflow:hidden; text-align:left;
+}
+#choiceSheet[open] {display:flex;flex-direction:column}
+#choiceSheet::backdrop {background:rgb(0 0 0 / .46);backdrop-filter:blur(3px)}
+#choiceSheet header {display:flex;align-items:center;gap:10px;padding:0 0 8px 8px}
+#choiceSheet h2 {flex:1;margin:0;font-size:1.1rem;line-height:1.25;overflow-wrap:anywhere}
+#choiceSheet button {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0;min-height:46px;width:100%;padding:10px 13px;border:1px solid transparent;
+  border-radius:14px;background:transparent;color:inherit;cursor:pointer;
+  font:inherit;font-weight:500;line-height:1.35;text-align:left;overflow-wrap:anywhere;
+}
+#choiceSheet header button {width:44px;min-height:44px;padding:0;justify-content:center;background:var(--card-2)}
+#choiceSheet [role=group] {position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#choiceSheet button[aria-pressed=true] {
+  background:var(--purple-soft);font-weight:700;
+  border-color:color-mix(in srgb,var(--purple) 42%,transparent);
+}
+#choiceSheet button[aria-pressed=true]::after {
+  content:"";flex:none;width:7px;height:14px;margin:0 6px 4px;
+  border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+}
+#choiceSheet button:disabled {opacity:.5;cursor:default}
+#choiceSheet button:focus-visible {outline:2px solid currentColor;outline-offset:-3px}
+#choiceSheet button:enabled:active {background:var(--purple-soft)}
+@media (hover:hover) {
+  #choiceSheet button[aria-pressed=false]:enabled:hover {background:var(--card-2)}
+}
+@media (min-width:700px) {#choiceSheet {inset:0;margin:auto}}
+@media (prefers-reduced-motion:no-preference) {
+  #choiceSheet[open] {animation:choiceShow .15s ease-out}
+  @keyframes choiceShow {from {opacity:0;transform:translateY(12px)}}
+}
+.timer-date select[aria-label] {
+  appearance:none;background:var(--purple-soft);color:var(--text);border:1px solid var(--border);
+  border-radius:9px;font:inherit;text-align:center;min-height:36px;cursor:pointer;
+}

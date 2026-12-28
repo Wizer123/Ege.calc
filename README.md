@@ -1,4 +1,4 @@
-# Ege.calc 3.4 · Admission Pro
+# Ege.calc 3.4.1 · Admission Pro
 
 Мобильный калькулятор ЕГЭ и подбор направлений. Запустить локально можно командой `python -m http.server 8000` из корня проекта.
 

@@ -1,0 +1,38 @@
+name: Themed pickers
+on:
+  push:
+    branches: [fix/themed-pickers-341]
+permissions:
+  contents: read
+jobs:
+  choices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install playwright
+      - run: |
+          export CHROME=$(which google-chrome)
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          python3 scripts/check_choices.py
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -r bot/requirements.txt requests beautifulsoup4 playwright
+      - run: |
+          export CHROME=$(which google-chrome)
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          failed=0
+          python3 -m unittest discover -s bot || failed=1
+          python3 -m unittest discover -s scripts || failed=1
+          for check in branches admission simulator scenario_compare mobile offline updates sync practice diary preparation python_templates home_layout journal compare saved score_path; do
+            echo "Testing $check"
+            python3 scripts/check_$check.py || failed=1
+          done
+          exit "$failed"
