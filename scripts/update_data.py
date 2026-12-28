@@ -1,4 +1,8 @@
 import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
 import os
 import re
 import time
@@ -29,15 +33,22 @@ def clean_text(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[⭐★☆]", "", text or "")).strip()
 
 
+class CatalogError(RuntimeError):
+    pass
+
+
 def fetch_cities(session: requests.Session) -> list[tuple[str, str]]:
     cities: dict[str, str] = {}
     for page in range(1, 30):
         url = f"{BASE_URL}/catalog/city" if page == 1 else f"{BASE_URL}/catalog/city?page={page}"
         try:
             resp = session.get(url, timeout=20)
+            if page > 1 and resp.status_code == 404:
+                break  # optional next page
             if resp.status_code != 200:
-                break
+                raise CatalogError(f"{url}: HTTP {resp.status_code}")
             soup = BeautifulSoup(resp.text, "html.parser")
+            matched = False
             found_new = 0
             for a in soup.find_all("a", href=True):
                 m = re.match(r"^(?:https?://[^/]+)?/catalog/city/([a-z0-9\-]+)/?$", a["href"].strip())
@@ -45,15 +56,21 @@ def fetch_cities(session: requests.Session) -> list[tuple[str, str]]:
                     continue
                 slug = m.group(1)
                 name = clean_text(re.sub(r"\s*\(?\d+.*$", "", a.get_text(" ", strip=True)))
+                if slug in {"cities", "paid", "russia"}:
+                    raise CatalogError(f"{url}: reserved city id {slug}")
+                matched |= bool(name)
                 if name and slug not in cities:
                     cities[slug] = name
                     found_new += 1
+            if not matched:
+                raise CatalogError(f"{url}: HTTP 200, нет ссылок на города (пустой ответ или изменилась разметка)")
             if found_new == 0:
                 break
             time.sleep(0.1)
-        except Exception as e:
-            print(f"[ERR CITIES] p.{page}: {e}")
-            break
+        except requests.RequestException as e:
+            raise CatalogError(f"{url}: {e}") from e
+    else:
+        raise CatalogError("Достигнут лимит страниц каталога")
 
     print(f"Найдено городов в каталоге: {len(cities)}")
     return list(cities.items())
@@ -213,7 +230,7 @@ def load_existing_city(path: str) -> list[dict]:
         return []
 
 
-def main() -> None:
+def build_catalog() -> int:
     os.makedirs(DATA_DIR, exist_ok=True)
 
     with requests.Session() as session:
@@ -221,14 +238,16 @@ def main() -> None:
         cities = fetch_cities(session)
 
     if not cities:
-        print("Не удалось получить список городов.")
-        return
+        raise CatalogError("Не удалось получить список городов")
 
     index_path = os.path.join(DATA_DIR, "cities.json")
     old_index = {}
     if os.path.isfile(index_path):
         with open(index_path, encoding="utf-8") as file:
             old_index = {city["id"]: city for city in json.load(file)["cities"]}
+    if len(cities) < len(old_index) * 0.9:
+        raise CatalogError(f"Неполный каталог: {len(cities)} городов, было {len(old_index)}")
+    refreshed = 0
     cities_index = dict(old_index)
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = {
@@ -241,6 +260,7 @@ def main() -> None:
 
             previous = load_existing_city(city_path)
             if programs:
+                refreshed += 1
                 programs = merge_rows(previous, programs)
                 with open(city_path, "w", encoding="utf-8") as f:
                     json.dump(programs, f, ensure_ascii=False, separators=(",", ":"))
@@ -259,6 +279,8 @@ def main() -> None:
                     "count": final_count,
                 }
 
+    if not refreshed:
+        raise CatalogError("Нет свежих программ, доступны только старые данные")
     if cities_index:
         cities_index = sorted(cities_index.values(), key=lambda x: x["count"], reverse=True)
         payload = {
@@ -268,12 +290,43 @@ def main() -> None:
         with open(os.path.join(DATA_DIR, "cities.json"), "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, indent=2)
         write_bundle(DATA_DIR, cities_index)
-        print(f"Готово! Собрано городов: {len(cities_index)} ({payload['updated']})")
-    else:
-        print("Программы не найдены, cities.json не перезаписан.")
+        return refreshed
+    raise CatalogError("Программы не найдены")
+
+
+def main() -> None:
+    from fetch_paid import main as update_paid
+
+    # Both scripts use relative data/ paths. Keep all writes in a private
+    # workspace until the index, bundle and paid supplement have finished.
+    root = Path.cwd()
+    live = root / DATA_DIR
+    with tempfile.TemporaryDirectory(dir=root) as tmp:
+        stage = Path(tmp) / DATA_DIR
+        if live.exists():
+            shutil.copytree(live, stage)
+        try:
+            os.chdir(tmp)
+            refreshed = build_catalog()
+            update_paid()
+        finally:
+            os.chdir(root)
+        backup = Path(tmp) / "previous"
+        if live.exists():
+            live.rename(backup)
+        try:
+            stage.rename(live)
+        except OSError:
+            if backup.exists():
+                backup.rename(live)
+            raise
+    print(f"Готово! Получены свежие программы для городов: {refreshed}")
 
 
 if __name__ == "__main__":
-    from fetch_paid import main as update_paid
-    main()
-    update_paid()
+    try:
+        main()
+    except Exception as exc:
+        prefix = "::error::" if os.getenv("GITHUB_ACTIONS") else "Ошибка: "
+        print(f"{prefix}Обновление вузов прервано: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
