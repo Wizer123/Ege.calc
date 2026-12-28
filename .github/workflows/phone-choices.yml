@@ -23,6 +23,7 @@ jobs:
               b=pw.chromium.launch(executable_path=os.getenv("CHROME"))
               p=b.new_page(viewport=dict(width=390,height=844),is_mobile=True,has_touch=True,device_scale_factor=2, reduced_motion='reduce')
               p.goto("http://localhost:8766/")
+              p.evaluate("state.accent=3;state.theme='amoled';applyLook()")
               def shot(key,field):
                   p.tap(field)
                   p.wait_for_selector('#choiceSheet[open]')

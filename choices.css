@@ -2,7 +2,7 @@ body:has(#choiceSheet[open]) {overflow:hidden}
 #choiceSheet {
   position:fixed; inset:auto 0 max(10px,env(safe-area-inset-bottom)); margin:0 auto;
   width:min(420px,calc(100vw - 20px)); box-sizing:border-box;
-  max-height:72vh; max-height:min(72dvh,560px);
+  max-height:72vh; max-height:min(72dvh,600px);
   padding:10px; border:1px solid var(--border); border-radius:23px;
   color:var(--text); background:var(--card); box-shadow:0 12px 52px #0004;
   overflow:hidden; text-align:left;
