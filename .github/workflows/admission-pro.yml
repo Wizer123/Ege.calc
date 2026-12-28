@@ -2,25 +2,47 @@ name: Admission Pro
 on:
   push:
     branches: [feature/admission-pro-34]
+  workflow_dispatch:
+  schedule:
+    - cron: '15 6 * * 3'
 permissions:
   contents: read
 jobs:
-  sources:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [radar, kfu]
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
-      - run: pip install requests beautifulsoup4
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install requests beautifulsoup4 pypdf
+      - run: python3 scripts/branches.py ${{ matrix.source }}
+      - if: failure() && hashFiles('review-*.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-${{ matrix.source }}
+          path: review-*.json
+  checks:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -r bot/requirements.txt requests beautifulsoup4 playwright
       - run: |
-          python - <<'PY'
-          import requests, bs4
-          for url in ['https://vuzradar.ru/vuzy/kai/09-03-02-informatsionnye-sistemy-i-tekhnologii-leninogorskiy-filial-leninogorsk','https://priem.mai.ru/orders/plan/common/','https://priem.mai.ru/base/tuition-fees/']:
-              try:
-                  r=requests.get(url,timeout=12,headers={'User-Agent':'EgeCalcBot/3.4'})
-                  print(url, r.status_code)
-                  if r.status_code==200:
-                      soup=bs4.BeautifulSoup(r.content,'html.parser')
-                      print(soup.title.get_text(), len(soup.select('table')))
-                      print([t.get_text(strip=True)[:80] for t in soup.select('h2,h3,h4,button') if 'Ахтубинск' in t.get_text()])
-                      print(' '.join(soup.stripped_strings)[:350])
-              except requests.RequestException as e:
-                  print(type(e).__name__)
-          PY
+          export CHROME=$(which google-chrome)
+          python3 -m http.server 8766 --bind 127.0.0.1 >/tmp/web.log 2>&1 &
+          failed=0
+          python3 -m unittest discover -s bot || failed=1
+          python3 -m unittest discover -s scripts || failed=1
+          for check in branches admission simulator scenario_compare mobile offline updates sync practice diary preparation; do
+            echo "Testing $check"
+            python3 scripts/check_$check.py || failed=1
+          done
+          exit "$failed"

@@ -90,8 +90,9 @@ const courseCode=r=>r.groupCode||r.p.match(/\b\d{2}\.0[35]\.\d{2}\b/)?.[0]||'';
 // The catalog has no city file for some branches. An empty base lets the
 // existing loader, offline cache and saved-list resolver use the same path.
 function addUniversityCities(){
-  if(typeof uust26==='undefined')return;
-  for(const [id,campus] of Object.entries(uust26)){
+  const additions={...(typeof uust26==='undefined'?{}:uust26),
+    ...(typeof branches26==='undefined'?{}:branches26)};
+  for(const [id,campus] of Object.entries(additions)){
     if(citiesList.some(c=>c.id===id))continue;
     citiesList.push({id,name:campus.name,count:campus.rows.length});
     cityCache[id]=[];
@@ -122,6 +123,15 @@ function enrichUust(city,rows){
   for(const r of school)if(covered.has(r.format+'|'+courseCode(r)))r.legacyGroup=true;
 }
 function enrichPrograms(city,rows){
+  const branch=typeof branches26!=='undefined' && Object.hasOwn(branches26,city.id) && branches26[city.id];
+  if(branch){
+    const u=branch.school+' · '+city.name;
+    for(const entry of branch.rows){
+      if(rows.some(r=>r.u===u && r.p===entry.p))continue;
+      rows.push({...entry,u,l:'branch-'+city.id,year:2026,registry:'branch26',
+        _cid:city.id,_cname:city.name,checked:branch.checked});
+    }
+  }
   if(typeof uust26!=='undefined' && Object.hasOwn(uust26,city.id))enrichUust(city,rows);
   if(typeof intake26==='undefined')return;
   if(city.id==='moskva'){
@@ -179,6 +189,16 @@ function yearTable(r){
       `<tr><th scope="row">${year}</th><td>${b??'—'}</td><td>${c??'—'}</td><td>${fee?(year==='2026'&&r.tuitionMax?'от ':'')+amount(fee):'—'}</td></tr>`).join('')}</tbody></table>`;
 }
 function sourceLinks(r){
+  if(r.registry==='branch26'){
+    const links=[];
+    if(r._cid==='elabuga')links.push(...profileSources.kfu.slice(0,2));
+    if(r.source.startsWith('https://vuzradar.ru/vuzy/mai/')){
+      links.push(['Экзамены МАИ','https://priem.mai.ru/orders/programs/'],
+        ['Стоимость МАИ','https://priem.mai.ru/base/tuition-fees/']);
+      if(r.places)links.push(['План приёма МАИ','https://priem.mai.ru/orders/plan/common/']);
+    }
+    return links.map(([name,url])=>`<a class="uni-source ruleLink" href="${safe(url)}" target="_blank" rel="noopener">${name} ↗</a>`).join(' ');
+  }
   if(!r.registry)return '';
   return '<details class="intakeSources"><summary>Источники вуза</summary><div class="intakeLinks">'+profileSources[r.registry].map(([label,url])=>
     `<a class="uni-source" href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join('')+'</div></details>';
@@ -317,7 +337,7 @@ function admissionLink(r){
   const url=r.registry==='uust'?uustRoot+'rules/2026/':r.registry?.startsWith('hse')?rules[hseSlug]:Object.hasOwn(rules,r.l)?rules[r.l]:null;
   const href=url||r.source||profileSources[r.registry]?.[0][1]||catalogRoot+r.l;
   if(!/^https:\/\//.test(href))return '';
-  const label=url?(r.l==='mgu'?'Правила приёма · 2026':'Правила приёма вуза'):r.source?'Источник требований':r.registry?'Источник вуза':'Карточка в каталоге';
+  const label=r.registry==='branch26'?'Вузрадар · конкурс 2026':url?(r.l==='mgu'?'Правила приёма · 2026':'Правила приёма вуза'):r.source?'Источник требований':r.registry?'Источник вуза':'Карточка в каталоге';
   return `<a class="uni-source ruleLink" href="${safe(href)}" target="_blank" rel="noopener">${label} ↗</a>`;
 }
 function summary(r,score){
@@ -328,7 +348,11 @@ function summary(r,score){
 function facts(r){
   if(r.official) return '<p>Приём 2026 · минимум 60 за каждый экзамен. Проходные баллы и стоимость не указаны.</p>';
   const root=catalogRoot+r.l;
-  const note=r.registry==='politeh'?'По отчёту Московского Политеха. Для сводного направления показан наименьший проходной на бюджет по этой форме и план мест соответствующей группы.':
+  const note=r.registry==='branch26'?
+    'Проверено '+safe(r.checked.split('-').reverse().join('.'))+'. Балл по общему конкурсу на бюджет может учитывать допнабор.'+
+      (r.places?' Бюджетные места по плану, включая квоты.':'')+
+      (r.tuition?' Цена за первый курс.':''):
+    r.registry==='politeh'?'По отчёту Московского Политеха. Для сводного направления показан наименьший проходной на бюджет по этой форме и план мест соответствующей группы.':
     r.registry==='misis'?'Сверь минимумы по каждому экзамену на сайте МИСИС. Для бюджета и платного обучения требования различаются.':
     r.registry==='uust'?'УУНиТ · сводка по направлению и форме обучения. Бюджетные места указаны по общему конкурсу. У отдельных профилей баллы могут отличаться.':
     r.registry==='kfu'?'Цена первого курса для граждан РФ. Бюджетные места включают квоты. Если данные ИТИС и сводки КФУ расходятся, балл скрыт.':
