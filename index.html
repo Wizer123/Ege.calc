@@ -630,7 +630,7 @@
   <div class="card" data-section="about" hidden>
     <button id="checkRelease" class="btn-sec">Проверить обновления</button>
     <p id="releaseStatus" role="status"></p>
-    <h3>3.4 · Admission Pro</h3><p>В разделе «Вузы» появилось 94 варианта поступления в 21 населённом пункте. Открой карточку филиала, чтобы увидеть дату проверки и источники.</p>
+    <h3>3.4 · Admission Pro</h3><p>В разделе «Вузы» появился 291 вариант поступления в 78 населённых пунктах. Открой карточку филиала, чтобы увидеть дату проверки и источники.</p>
     <h3>3.3.1 · Информатика</h3><p>В дневнике теперь 56 шаблонов Python. Ищи их по теме, коду или номеру задания. В Telegram отправь /python 14, чтобы открыть задание № 14.</p>
     <h3>3.3 · Practice Edition</h3><p>В дневнике появились библиотека заданий, графики точности и повторения с напоминаниями в Telegram. Открой «Неделю», чтобы поставить цель по предмету.</p>
     <h3>3.2 · Своя главная</h3><p>В настройках главного экрана открой «Подготовку». Можно отдельно скрыть дневник и план недели или добавить календарь активности. На небольших экранах стало удобнее менять порядок блоков.</p>
@@ -2361,7 +2361,7 @@
       const cache=new Map();
       const exams = item.dvi || [];
       const saved = savedDvi(item);
-      const catalog = !item.official && item.registry!=='branch26' && item.registry!=='uust' && item.l && /^[a-z0-9-]+$/.test(item.l) ? 'https://www.postupashkin.ru/catalog/' + item.l : '';
+      const catalog = !item.official && !item.archiveId && item.registry!=='branch26' && item.registry!=='uust' && item.l && /^[a-z0-9-]+$/.test(item.l) ? 'https://www.postupashkin.ru/catalog/' + item.l : '';
       const link = (url,label) => /^https:\/\//.test(url || '') ? `<a class="uni-source" href="${safe(url)}" target="_blank" rel="noopener">${label} ↗</a>` : '';
       dialog.innerHTML = `<div class="sheet-head"><span class="city-tag">${safe(item._cname)}</span><button type="button" id="dismiss">Закрыть ×</button></div>
         <h2 id="programTitle">${safe(item.p)}</h2><p>${safe(item.schoolName||item.u)}</p>
@@ -2551,7 +2551,7 @@
         const titleHtml = safe(cleanTitle(uStr));
         const documented = item.registry || item.official || item.year === 2026 && /^https:\/\/(www\.postupashkin\.ru|cpk\.msu\.ru|gnesin-academy\.ru|ufaart\.ru)\//.test(item.source);
         const exams = item.s?.length && (!item.l || documented)
-          ? 'ЕГЭ: ' + formatSubjTags(item.s) : (item.l ? 'Уточни экзамены в вузе' : 'Свой вуз');
+          ? (item.archiveId && item.archiveId!=='2521'?'Примерный набор ЕГЭ: ':'ЕГЭ: ') + formatSubjTags(item.s) : (item.l ? 'Уточни экзамены в вузе' : 'Свой вуз');
         const dvi = item.dvi?.length ? `<div class="uni-estimate">ДВИ: ${safe(item.dvi.join(' · '))}</div>` : '';
         const cityBadge = multiCity && item._cname ? `<span class="city-tag">${item._cname}</span>` : '';
         const prioHtml = onlyFav ? `<div class="prio-row"><span class="prio-lbl">Приоритет</span>${[1,2,3,4,5].map(n =>
@@ -2565,6 +2565,7 @@
           <div class="uni-tags">${cityBadge}<span>${safe(exams)}</span></div>
           ${dvi}
           ${item.legacyGroup?'<div class="muted">Архивная запись · актуальные данные в поиске</div>':''}
+          ${item.archiveId?'<div class="uni-estimate">Проходной не подтверждён</div>':''}
           ${summary(item,myScore)}
           ${admissionLink(item)}
           ${onlyFav?`<label class="applicationStage">Мой статус<select data-stage>${stageOptions(stageOf(key))}</select></label>`:''}
@@ -3046,6 +3047,7 @@
   <script src="./look.js?v=32"></script>
   <script src="./data/admission-2026.js?v=281"></script>
   <script src="./data/uust-2026.js?v=1"></script>
+  <script src="./data/archive-2026.js?v=34"></script>
   <script src="./data/branches-2026.js?v=34"></script>
   <script src="./admission.js?v=34"></script>
   <script src="./compare.js?v=282"></script>

@@ -90,7 +90,7 @@ const courseCode=r=>r.groupCode||r.p.match(/\b\d{2}\.0[35]\.\d{2}\b/)?.[0]||'';
 // The catalog has no city file for some branches. An empty base lets the
 // existing loader, offline cache and saved-list resolver use the same path.
 function addUniversityCities(){
-  const additions={...(typeof uust26==='undefined'?{}:uust26),
+  const additions={...(typeof archive26==="undefined"?{}:archive26),...(typeof uust26==='undefined'?{}:uust26),
     ...(typeof branches26==='undefined'?{}:branches26)};
   for(const [id,campus] of Object.entries(additions)){
     if(citiesList.some(c=>c.id===id))continue;
@@ -123,6 +123,14 @@ function enrichUust(city,rows){
   for(const r of school)if(covered.has(r.format+'|'+courseCode(r)))r.legacyGroup=true;
 }
 function enrichPrograms(city,rows){
+  const archive=typeof archive26!=='undefined' && Object.hasOwn(archive26,city.id) && archive26[city.id];
+  if(archive){
+    for(const entry of archive.rows){
+      const source='https://prohodnoi.ru/universities/'+entry.archiveId+'/prohodnye-bally/2026';
+      rows.push({...entry,l:'archive-'+entry.archiveId,year:2026,registry:'archive26',
+        _cid:city.id,_cname:city.name,checked:archive.checked,source});
+    }
+  }
   const branch=typeof branches26!=='undefined' && Object.hasOwn(branches26,city.id) && branches26[city.id];
   if(branch){
     const u=branch.school+' · '+city.name;
@@ -189,6 +197,9 @@ function yearTable(r){
       `<tr><th scope="row">${year}</th><td>${b??'—'}</td><td>${c??'—'}</td><td>${fee?(year==='2026'&&r.tuitionMax?'от ':'')+amount(fee):'—'}</td></tr>`).join('')}</tbody></table>`;
 }
 function sourceLinks(r){
+  if(r.registry==='archive26'){
+    return r.archiveId==='2521'?'<a class="uni-source ruleLink" target="_blank" rel="noopener" href="https://pstu.ru/enrollee/admission/2026/%D0%9F%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0%20%D0%BF%D1%80%D0%B8%D0%B5%D0%BC%D0%B0.pdf#page=40">Экзамены ПНИПУ ↗</a>':'';
+  }
   if(r.registry==='branch26'){
     const links=[];
     if(r._cid==='elabuga')links.push(...profileSources.kfu.slice(0,2));
@@ -220,7 +231,7 @@ function examLine(r){
       return '('+s.map(k=>formatSubjTags([k])+' ≥ '+limit[k]).join(' или ')+')';
     return formatSubjTags([s])+(limit!=null?' ≥ '+limit:'');
   });
-  return (r.l?'ЕГЭ 2026 · ':'ЕГЭ · ')+slots.join(' + ')+(r.dvi?.length?' · ДВИ · '+r.dvi.map((x,i)=>x+(r.dviMin?' ≥ '+r.dviMin[i]:'')).join(', '):'');
+  return (r.archiveId && r.archiveId!=='2521'?'Примерный набор ЕГЭ 2026 · ':r.l?'ЕГЭ 2026 · ':'ЕГЭ · ')+slots.join(' + ')+(r.dvi?.length?' · ДВИ · '+r.dvi.map((x,i)=>x+(r.dviMin?' ≥ '+r.dviMin[i]:'')).join(', '):'');
 }
 // A null score is never eligible for a threshold, ranking or strategy tier.
 function evaluateOffer(r,scores,cache,results){
@@ -337,7 +348,7 @@ function admissionLink(r){
   const url=r.registry==='uust'?uustRoot+'rules/2026/':r.registry?.startsWith('hse')?rules[hseSlug]:Object.hasOwn(rules,r.l)?rules[r.l]:null;
   const href=url||r.source||profileSources[r.registry]?.[0][1]||catalogRoot+r.l;
   if(!/^https:\/\//.test(href))return '';
-  const label=r.registry==='branch26'?'Вузрадар · конкурс 2026':url?(r.l==='mgu'?'Правила приёма · 2026':'Правила приёма вуза'):r.source?'Источник требований':r.registry?'Источник вуза':'Карточка в каталоге';
+  const label=r.registry==='archive26'?'Архив «Проходной» · 2026':r.registry==='branch26'?'Вузрадар · конкурс 2026':url?(r.l==='mgu'?'Правила приёма · 2026':'Правила приёма вуза'):r.source?'Источник требований':r.registry?'Источник вуза':'Карточка в каталоге';
   return `<a class="uni-source ruleLink" href="${safe(href)}" target="_blank" rel="noopener">${label} ↗</a>`;
 }
 function summary(r,score){
@@ -348,7 +359,10 @@ function summary(r,score){
 function facts(r){
   if(r.official) return '<p>Приём 2026 · минимум 60 за каждый экзамен. Проходные баллы и стоимость не указаны.</p>';
   const root=catalogRoot+r.l;
-  const note=r.registry==='branch26'?
+  const note=r.registry==='archive26'?
+    'Проверено '+safe(r.checked.split('-').reverse().join('.'))+'. '+(r.places?'Показаны только основные бюджетные места.':'Цена и платные места по архиву.')+
+    ' Итоговый проходной не подтверждён. '+(r.archiveId==='2521'?'Экзамены по правилам ПНИПУ.':'Набор ЕГЭ примерный, уточни его в вузе.'):
+    r.registry==='branch26'?
     'Проверено '+safe(r.checked.split('-').reverse().join('.'))+'. Балл по общему конкурсу на бюджет может учитывать допнабор.'+
       (r.places?' Бюджетные места по плану, включая квоты.':'')+
       (r.tuition?' Цена за первый курс.':''):

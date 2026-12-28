@@ -17,7 +17,12 @@ with sync_playwright() as pw:
         ev = page.evaluate
         assert ev("""()=>{
           const records=Object.keys(branches26).flatMap(id=>expanded(id,cityCache[id]));
-          return citiesList.length>=193 && records.length===94 && new Set(records.map(identity)).size===94 &&
+          const archive=Object.keys(archive26).flatMap(id=>expanded(id,cityCache[id]));
+          return citiesList.length>=250 && new Set(citiesList.map(c=>c.name.toLowerCase().replaceAll('ё','е'))).size===citiesList.length &&
+            archive.length===197 && new Set(archive.map(identity)).size===197 &&
+            archive.every(r=>!r.b && !r.c && (r.places||r.paidSeats) && r.s.flat().every(s=>Object.hasOwn(SUBJECTS,s))
+              && admissionLink(r).includes('prohodnoi.ru') && facts(r).includes('не подтверждён')) &&
+            records.filter(r=>r.dvi).length===14 && citiesList.length>=193 && records.length===94 && new Set(records.map(identity)).size===94 &&
             records.every(r=>r.s.flat().every(s=>Object.hasOwn(SUBJECTS,s)) &&
               !admissionLink(r).includes('postupashkin') && facts(r).includes('28.12.2026'))
         }""")
@@ -40,7 +45,15 @@ with sync_playwright() as pw:
             evaluateOffer(p,scores,new Map()).score===null &&
             evaluateOffer(p,scores.set('inf',46),new Map()).score===226
         }""")
+        ev("""()=>{
+          program.close();
+          state.cities=['archive-2066'];
+          uniSearch.value='';renderCityChips();renderUnis(true)
+        }""")
+        assert ev("displayed.some(r=>r.places===9) && displayed.every(r=>!r.b && !r.c)")
+        assert 'Проходной не подтверждён' in page.inner_text('#uniList')
+        assert ev("document.documentElement.scrollWidth<=innerWidth")
         assert not errors,errors
         page.close()
     browser.close()
-    print("94 branch records, subject choices, minimum scores, DVI, sources, 320/390 px OK")
+    print("291 new records, subject choices, minimum scores, DVI, sources, 320/390 px OK")
