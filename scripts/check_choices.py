@@ -4,8 +4,8 @@ from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROME'))
-    for width in (320, 390):
-        page = browser.new_page(viewport=dict(width=width,height=720),is_mobile=True,has_touch=True)
+    for width, height in ((320,720), (390,720), (390,844)):
+        page = browser.new_page(viewport=dict(width=width,height=height),is_mobile=True,has_touch=True)
         page.set_default_timeout(6500)
         errors = []
         page.on("pageerror",lambda error:errors.append(str(error)))
@@ -49,7 +49,10 @@ with sync_playwright() as pw:
         pick('Литература')
         assert ev("singleMockSubjInput.value==='lit'")
         show('#singleMockSubjInput')
-        assert ev("choiceSheet.lastElementChild.scrollTop>0")
+        if height==844:
+            assert ev("choiceSheet.lastElementChild.scrollHeight<=choiceSheet.lastElementChild.clientHeight")
+        else:
+            assert ev("choiceSheet.lastElementChild.scrollTop>0")
         page.touchscreen.tap(10,30)
         assert not sheet.is_visible()
         show('#timerGrid select')
@@ -74,7 +77,7 @@ with sync_playwright() as pw:
         page.keyboard.press('Enter')
         assert ev("!choiceSheet.open && homeSubject.selectedIndex===0")
         assert not errors,errors
-        print(width, "Home, date, journal, all subjects, overlay, scroll, persistence, keyboard OK")
+        print(width,height, "Home, date, journal, all subjects, overlay, scroll, persistence, keyboard OK")
         page.close()
 
     page = browser.new_page()
