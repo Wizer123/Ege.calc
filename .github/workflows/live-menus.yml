@@ -1,0 +1,39 @@
+name: Verify published 3.4.1
+on:
+  push:
+    branches: [verify/live-menus-341]
+permissions:
+  contents: read
+jobs:
+  published:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install playwright
+      - run: |
+          export CHROME=$(which google-chrome)
+          python3 - <<'PY'
+          from pathlib import Path
+          from urllib.request import urlopen
+          from time import sleep, time
+          import json
+          site = 'https://wizer123.github.io/Ege.calc/'
+          for attempt in range(12):
+              try:
+                  for url in (site+'release.json','https://egecalc-production.up.railway.app/health'):
+                      version = json.load(urlopen(url+'?check='+str(time()),timeout=10))['version']
+                      print(url, version)
+                      assert version=='3.4.1'
+                  for path in ('index.html','sw.js','choices.css','choices.js','telegram.js'):
+                      assert urlopen(site+path+'?check='+str(time()),timeout=15).read() == Path(path).read_bytes(),path
+                      print(path,'matches release')
+                  break
+              except Exception as error:
+                  print(type(error).__name__,str(error)[:80])
+                  if attempt==11: raise
+                  sleep(6)
+          exec(Path('scripts/check_choices.py').read_text().replace('http://localhost:8766/',site))
+          PY
