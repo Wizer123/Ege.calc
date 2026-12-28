@@ -1,0 +1,26 @@
+name: Catalog regression
+on:
+  push:
+    branches: [fix/catalog-failure-dec28]
+permissions:
+  contents: read
+jobs:
+  parser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install requests beautifulsoup4
+      - name: Inspect public catalog response without updating data
+        run: |
+          cd scripts
+          python3 - <<'PY'
+          import requests
+          from update_data import BASE_URL, HEADERS, BeautifulSoup
+          r = requests.get(BASE_URL + '/catalog/city', headers=HEADERS, timeout=20)
+          doc = BeautifulSoup(r.content, 'html.parser')
+          print('Catalog HTTP', r.status_code, 'links', len(doc.select('a[href*="/catalog/city/"]')), 'title', repr(doc.title.get_text()[:100] if doc.title else ''))
+          PY
+      - if: always()
+        run: python3 -m unittest discover -s scripts -p 'test_catalog_guard.py' -v
