@@ -34,7 +34,7 @@ def get(session, url):
 
 def parse_radar(html, city, row):
     doc = BeautifulSoup(html, "html.parser")
-    text = " ".join(doc.get_text(" ", strip=True).split())
+    text = " ".join(doc.get_text(" ", strip=True).split()).replace(" ,", ",")
     code = re.search(r"\((\d\d\.\d\d\.\d\d)\)", row["p"])
     key = (code[1] + " " if code else "") + FORMS[row["format"]] + " форма " + city + ", филиал"
     if not re.search(r"(?<![\w-])"+re.escape(key), text):
@@ -45,7 +45,8 @@ def parse_radar(html, city, row):
     header = next((h for h in doc.select("h2,h3") if h.get_text(strip=True) == "Вступительные испытания"), None)
     if not header:
         raise ValueError("Нет перечня испытаний")
-    line = " ".join(header.find_next_sibling().get_text(" ", strip=True).split())
+    line = text.split("Вступительные испытания ", 1)[1].split(" По перечню", 1)[0].split(" Где стоит", 1)[0]
+    line = line.split(" Квоты и целевое", 1)[0]
     actual = [sorted(SUBJECTS[s.strip()] for s in slot.split(" или ")) for slot in line.split("·")]
     expected = [sorted(s) if isinstance(s, list) else [s] for s in row["s"]]
     expected.extend([["dvi"]] * len(row.get("dvi", [])))
