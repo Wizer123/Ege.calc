@@ -15,7 +15,11 @@ with sync_playwright() as pw:
     tap('.fastActions [data-go=pass]')
     page.wait_for_selector('#uniCountInfo [data-go=calc]')
     assert ev("sortByPass && onlyMatch && !onlyFav && !examOptions.open")
+    assert page.inner_text('#cityShort')=='Казань'
+    tap('#cityOptions summary')
+    assert page.is_visible('#cityInput')
     tap('#examOptions summary')
+    assert not page.is_visible('#cityInput')
     assert page.is_visible('#fromCalc')
     tap('#uniCountInfo [data-go=calc]')
     assert ev("state.screen==='Calc'")
@@ -49,9 +53,9 @@ with sync_playwright() as pw:
     fill('#findQuery','ююю')
     tap('#allTools')
     actions=ev("[...findResults.querySelectorAll('button[data-go]')].map(b=>b.dataset.go)")
-    assert len(actions)==len(set(actions))==35
+    assert len(actions)==len(set(actions))==37
     for term,action in [('перевести баллы','calc'),('цель','target'),('ошибки','errors'),('куда прохожу','pass'),
-                        ('расписание','exams'),('питон','python')]:
+                        ('план на сегодня','today'),('расписание','exams'),('питон','python')]:
         fill('#findQuery',term)
         assert page.locator('#findResults button').first.get_attribute('data-go')==action,term
     page.keyboard.press('Enter')
@@ -62,10 +66,10 @@ with sync_playwright() as pw:
         'subjects':'#pickerWrap','record':'#quickDialog','pass':'#btnSortPass[aria-pressed=true]',
         'lesson':'#diaryEdit','python':'#pythonPanel','errors':'#mistakeBook','calc':'#screenCalc',
         'target':'#prefs #goal','tasks':'#tasksWrap','goal':'#goalRange','bonus':'#idRange','scale':'#scaleGrid',
-        'week':'#diaryHub','diary':'#diaryHub','month':'#diaryHub','weekly':'#practice',
+        'today':'#studyPanel[open]','week':'#diaryHub','diary':'#diaryHub','month':'#diaryHub','weekly':'#practice',
         'map':'#prep','strategy':'#prep','reviews':'#practice','stats':'#practice','library':'#practice',
         'history':'#mockModeSingle','full':'#mockModeFull','calendar':'#calendarView','exams':'#timerGrid',
-        'city':'#uniSearch','saved':'#savedList','sim':'#simulator','filters':'#advanced[open]','compare':'#screenUnis',
+        'location':'#cityInput','city':'#uniSearch','saved':'#savedList','sim':'#simulator','filters':'#advanced[open]','compare':'#screenUnis',
         'style':'[data-section=style]','layout':'#homePrefs','cloud':'#syncPanel','data':'[data-section=data]',
         'about':'[data-section=about]'
     }
@@ -78,6 +82,12 @@ with sync_playwright() as pw:
         page.wait_for_selector(targets[action])
         ev("document.querySelectorAll('dialog[open]').forEach(d=>d.close())")
     assert ev("state.primary.inf===16 && state.subjectGoals.inf===82 && state.singleMocks[0].v===61")
+    ev("studyPanel.hidden=true")
+    tap('#openFinder')
+    fill('#findQuery','план на сегодня')
+    page.keyboard.press('Enter')
+    assert ev("studyPanel.hidden && state.screen==='Mocks' && !calendarView.hidden && selectedDay===studyToday()")
+    ev("studyPanel.hidden=false")
     for w in (320,390,768,1280):
         page.set_viewport_size(dict(width=w,height=800))
         for name in ('Home','Calc','Learn','Mocks','Unis'):
@@ -91,4 +101,4 @@ with sync_playwright() as pw:
                 })""",[w,name]),(w,name)
         assert ev('()=>navLearn.getBoundingClientRect().top>navHome.getBoundingClientRect().top')==(w>=940)
     assert not errors,errors
-    print('Navigation, weekly summary, 35 shortcuts, saved data and mobile/desktop layouts OK')
+    print('Navigation, weekly summary, 37 shortcuts, saved data and mobile/desktop layouts OK')

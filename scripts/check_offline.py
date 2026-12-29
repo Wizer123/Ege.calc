@@ -59,6 +59,7 @@ with sync_playwright() as pw:
             }''')
             page.tap('#navUnis')
             page.wait_for_function('cityCache.kazan && supplement.kazan')
+            page.tap('#cityOptions summary')
             page.tap('#btnAllRussia')
             page.wait_for_function('allRussia&&!allRussiaLoading&&cityCache.moskva',timeout=40000)
             page.wait_for_function("""async()=>!!await caches.match('./data/russia.json.gz') &&

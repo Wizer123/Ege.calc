@@ -115,6 +115,7 @@ with sync_playwright() as pw:
         !validBackup({app:'ege.calc',version:1,state:{...state,uniBonuses:{test:11}}})
     }""")
     search('')
+    tap('#cityOptions summary')
     tap('#btnAllRussia')
     page.wait_for_function('allRussia && !allRussiaLoading && cityCache.moskva',timeout=30000)
     assert ev('citiesList.every(c=>cityCache[c.id])')

@@ -8,11 +8,6 @@ const appTools=(()=>{
     el.focus({preventScroll:true});
     el.scrollIntoView({block:'center',behavior:'instant'});
   };
-  function filters(force=false){
-    const panel=byId('advanced');
-    panel.open=force || !panel.open;
-    if(panel.open)see(panel.querySelector('summary'));
-  }
   function pass(){
     switchScreen('Unis');
     if(!onlyMatch)byId('fromCalc').click();
@@ -62,6 +57,18 @@ const appTools=(()=>{
     bonus:['medal','Дополнительные баллы','Учти медаль, ГТО и другие достижения','ид индивидуальные',()=>calcPart('idRange')],
     scale:['chart','Таблица перевода','Шкалы и минимальные баллы ЕГЭ','пороги аттестат егэ',()=>calcPart('scaleGrid')],
     lesson:['plus','Записать занятие','Укажи время и решённые задания','добавить дневник учёба',newLesson],
+    today:['list','План на сегодня','Посмотри задания на день и отметь выполненные','сделать чеклист',()=>{
+      if(byId('studyPanel').hidden){
+        selectedDay=studyToday();
+        mocks('calendar');
+        see(byId('jumpToday'));
+      }else{
+        studyDay=studyToday();
+        switchScreen('Home');
+        byId('studyPanel').open=true;
+        see(byId('todayButton'));
+      }
+    }],
     week:['date','План недели','Распредели задания по дням','расписание сегодня задачи',()=>diary.open('week')],
     diary:['book','Дневник занятий','История занятий и заметки','уроки практика время учёба',()=>diary.open()],
     month:['date','Активность','Календарь занятий за месяц','дни учебы',()=>diary.open('month')],
@@ -81,8 +88,13 @@ const appTools=(()=>{
       switchScreen('Mocks');see(byId('timerGrid').closest('.card').querySelector('a'));
     }],
     pass:['uni','Куда прохожу','Сравни свои баллы с проходными','вузы бюджет платное баллам подбери поступление',pass],
-    city:['search','Поиск вузов','Найди вуз, город или направление','вузы рф специальности',()=>{switchScreen('Unis');see(byId('uniSearch'))}],
-    saved:['star','Мой список вузов','Избранное, приоритеты и подача документов','сохраненные поступление статусы',()=>openSavedList()],
+    location:['uni','Выбор городов','Добавь город или ищи по всей России','города рф сменить поменять удалить',()=>{
+      switchScreen('Unis');
+      byId('cityOptions').open=true;
+      see(byId('cityInput'));
+    }],
+    city:['search','Поиск вузов','Найди вуз или направление по названию и коду','вузы специальности',()=>{switchScreen('Unis');see(byId('uniSearch'))}],
+    saved:['star','Мои вузы','Избранное, приоритеты и подача документов','сохраненные поступление статусы',()=>openSavedList()],
     sim:['chart','Симулятор поступления','Проверь, что изменится с другими баллами','вузы сценарии если',async()=>{
       switchScreen('Unis');
       await ensureCatalog();
@@ -90,7 +102,7 @@ const appTools=(()=>{
       if(byId('openSim').disabled)notifyUI('База загружается. Затем открой симулятор.');
       else byId('openSim').click();
     }],
-    filters:['filter','Фильтры вузов','Укажи стоимость, места и форму обучения','бюджет платно цены общежитие сортировка',()=>{switchScreen('Unis');filters(true)}],
+    filters:['filter','Фильтры вузов','Укажи стоимость, места и форму обучения','бюджет платно цены общежитие сортировка',()=>{switchScreen('Unis');byId('advanced').open=true;see(byId('advanced').querySelector('summary'))}],
     compare:['list','Сравнение направлений','Сопоставь до пяти программ','вузы сравнить поступление',async()=>{
       switchScreen('Unis');
       await ensureCatalog();
@@ -106,9 +118,9 @@ const appTools=(()=>{
   };
   const groups=[
     ['Баллы',['calc','subjects','target','tasks','goal','bonus','scale']],
-    ['Учёба',['lesson','week','diary','month','weekly','map','strategy','reviews','stats','library','python']],
+    ['Учёба',['lesson','today','week','diary','month','weekly','map','strategy','reviews','stats','library','python']],
     ['Пробники',['record','history','full','errors','calendar','exams']],
-    ['Вузы',['pass','city','saved','sim','filters','compare']],
+    ['Вузы',['pass','city','location','saved','sim','filters','compare']],
     ['Настройки',['style','layout','cloud','data','about']]
   ];
   const study=[
@@ -185,7 +197,7 @@ const appTools=(()=>{
     }
   };
   document.addEventListener('keydown',e=>{
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){
+    if((e.ctrlKey||e.metaKey)&&(e.code==='KeyK'||e.key.toLowerCase()==='k')&&!document.querySelector('dialog[open]')){
       e.preventDefault();byId('openFinder').click();
     }
   });
@@ -196,5 +208,5 @@ const appTools=(()=>{
     if(finder.open)finder.close();
     tools[button.dataset.go][4]();
   });
-  return {refresh,filters};
+  return {refresh};
 })();

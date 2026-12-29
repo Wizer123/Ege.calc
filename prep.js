@@ -42,7 +42,7 @@ const prep=(()=>{
     const a=levels(k), learned=a.filter(v=>v===3).length, count=pending(k);
     const plan=Object.values(state.plans||{}).filter(p=>!p.deleted && p.at>Date.now()).sort((a,b)=>a.at-b.at)[0];
     const box=byId('homePrep');
-    box.innerHTML=`<div class="prepLine"><h2>Прогресс</h2><select aria-label="Предмет на главной" id="homeSubject">${options(state.selected,k)}</select></div>
+    box.innerHTML=`<div class="prepLine"><h2>Подготовка</h2><select aria-label="Предмет на главной" id="homeSubject">${options(state.selected,k)}</select></div>
       <div id="homeMastery"><div class="prepLine prepCount"><span data-level="3"><i aria-hidden="true"></i>Освоено заданий</span><strong>${learned} из ${a.length}</strong></div>
       ${meter(k)}
       ${a.some(v=>v===1 || v===2) ? `<div class="prepLegend">${[1,2].filter(v=>a.includes(v)).map(v=>

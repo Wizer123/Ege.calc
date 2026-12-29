@@ -32,7 +32,8 @@ jobs:
           failed=0
           python3 -m unittest discover -s bot || failed=1
           python3 -m unittest discover -s scripts || failed=1
-          for check in branches admission simulator scenario_compare mobile offline updates sync practice diary preparation python_templates home_layout journal compare saved score_path; do
+          for test in scripts/*.cjs; do node "$test" || failed=1; done
+          for check in access catalog_2026 list progress quality ui branches admission simulator scenario_compare mobile offline updates sync practice diary preparation python_templates home_layout journal compare saved score_path; do
             echo "Testing $check"
             python3 scripts/check_$check.py || failed=1
           done

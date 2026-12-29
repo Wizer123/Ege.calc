@@ -878,13 +878,21 @@
   </div>
 
   <!-- ЭКРАН 2: ВУЗЫ -->
-  <div class="screen" id="screenUnis"><div class="heading"><h1>Вузы</h1><button class="weekLink" data-go="saved"><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg>Мой список</button><button class="square" aria-label="Фильтры и сортировка" aria-controls="advanced" aria-expanded="false" onclick="appTools.filters()"><svg class="glyph" aria-hidden="true"><use href="#i-filter"/></svg></button></div>
+  <div class="screen" id="screenUnis"><div class="heading"><h1>Вузы</h1><button class="weekLink" data-go="saved"><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg>Мои вузы</button></div>
     <div class="card" style="overflow: visible;">
       <div class="uni-actions">
         <button class="chip-btn" id="btnSortPass" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg>Куда прохожу</button>
-        <button class="chip-btn" id="btnOnlyFav" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#i-star"/></svg>Избранное</button>
+        <button type="button" id="openSim" aria-label="Симулятор поступления" aria-haspopup="dialog"><svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg>Симулятор</button>
       </div>
       <div class="search-box"><input type="text" id="uniSearch" aria-label="Поиск вуза или направления" placeholder="Вуз, код или направление" /></div>
+      <div class="subject-modes" id="funding" role="group" aria-label="Основа обучения">
+          <button data-fund="" aria-pressed="true">Все</button><button data-fund="b" aria-pressed="false">Бюджет</button><button data-fund="c" aria-pressed="false">Платное</button>
+        </div>
+        <div id="paidNotice" class="muted"></div>
+        <button id="showCompare" class="btn-sec" hidden></button>
+      <div class="searchCriteria">
+      <details id="cityOptions" name="criteria">
+        <summary>Города <span id="cityShort">Выбрать</span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></summary>
       <div class="search-box" id="citySearchBox">
         <label for="cityInput" class="field-lbl" id="cityLabel">Города</label>
         <div class="city-row">
@@ -894,12 +902,8 @@
         <div class="city-chips" id="cityChips"></div>
         <div class="search-dropdown hidden" id="cityDropdown"></div>
       </div>
-      <div class="subject-modes" id="funding" role="group" aria-label="Основа обучения">
-          <button data-fund="" aria-pressed="true">Все</button><button data-fund="b" aria-pressed="false">Бюджет</button><button data-fund="c" aria-pressed="false">Платное</button>
-        </div>
-        <div id="paidNotice" class="muted"></div>
-        <button id="showCompare" class="btn-sec" hidden></button>
-      <details id="examOptions">
+      </details>
+      <details id="examOptions" name="criteria">
         <summary>Предметы <span id="examShort"></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></summary>
         <div class="subject-modes" role="group" aria-label="Предметы · ЕГЭ и ДВИ">
         <button id="fromCalc" aria-pressed="true">Из калькулятора</button>
@@ -914,6 +918,7 @@
         <div class="search-dropdown" id="subjectOptions" role="listbox" hidden></div>
       </div>
       </details>
+      </div>
       <div class="uni-options">
         <details class="study" id="strategyBox" ontoggle="renderUnis(true)"><summary>Стратегия · <span id="basis">Бюджет</span></summary>
           <select id="tier" aria-label="Группа направлений" onchange="renderUnis(true)">
@@ -967,7 +972,7 @@
         </details>
       </div>
       <div class="moreUni">
-        <button type="button" id="openSim" aria-haspopup="dialog"><svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg>Симулятор поступления</button>
+        <button class="chip-btn" id="btnOnlyFav" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#i-star"/></svg>Только избранное</button>
         <button class="chip-btn" id="btnToggleAdd" aria-expanded="false" aria-controls="addUniForm">+ Свой вуз</button>
       </div>
       <form id="addUniForm" hidden>
@@ -2115,6 +2120,10 @@
 
     function renderCityChips() {
       const chipsEl = document.getElementById('cityChips');
+      const first = citiesList.find(c=>c.id===state.cities[0]);
+      byId('cityShort').textContent = allRussia ? 'Вся Россия' : first
+        ? cleanTitle(first.name) + (state.cities.length>1 ? ' +'+(state.cities.length-1) : '')
+        : 'Выбрать';
       if (allRussia) {
         chipsEl.innerHTML = '';
         return;
@@ -2563,7 +2572,8 @@
         filtered.sort((a, b) => (Number(b.b || b.c || 0)) - (Number(a.b || a.c || 0)));
       }
 
-      document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length}. Приём 2026 · Разница с проходным, без гарантии зачисления.`;
+      const countLabel = words(filtered.length,['направление','направления','направлений']);
+      byId('uniCountInfo').textContent = `${filtered.length} ${countLabel} · Проходные 2026 года. `;
       if(sortByPass && ![...scores.values()].some(Boolean)){
         const enter = document.createElement('button');
         enter.type='button';
@@ -2571,9 +2581,10 @@
         enter.textContent='Ввести баллы';
         byId('uniCountInfo').textContent='Сначала укажи свои баллы ЕГЭ, чтобы сравнить их с проходными. Пока показан каталог.';
         byId('uniCountInfo').append(enter);
-      }else if(sortByPass)byId('uniCountInfo').textContent += funding
-        ? ' Сначала достигнутые проходные баллы по убыванию.'
-        : ' Сначала самый высокий проходной, который ты набираешь на бюджет или платное.';
+      }else{
+        if(sortByPass)byId('uniCountInfo').textContent += 'Сначала те, где баллов хватает. ';
+        byId('uniCountInfo').textContent += 'Зачисление не гарантировано.';
+      }
       const unavailable = activeIds.filter(id=>!cityCache[id]).length;
       if (unavailable) {
         const retry = document.createElement('button');
@@ -2955,9 +2966,6 @@
       searchTimer = setTimeout(()=>renderUnis(true),130);
     };
     byId('uniSearch').addEventListener('input',delayedSearch);
-    byId('advanced').addEventListener('toggle', e => {
-      document.querySelector('[aria-controls="advanced"]').setAttribute('aria-expanded',e.target.open);
-    });
     byId('advanced').addEventListener('input',e=>{
       if (e.target.id === 'offerSort' && e.target.value) {
         sortByPass = false;

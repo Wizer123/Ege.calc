@@ -39,6 +39,7 @@ with sync_playwright() as pw:
     assert share.evaluate("el=>el===document.activeElement")
     page.click("#navUnis")
     page.wait_for_function("citiesList.length && cityCache.kazan")
+    page.click('#cityOptions summary')
     page.fill("#cityInput", "Москва")
     key("ArrowDown")
     assert ev("cityDropdown.contains(document.activeElement)")

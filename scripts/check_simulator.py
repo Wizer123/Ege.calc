@@ -161,6 +161,7 @@ with sync_playwright() as pw:
     page.wait_for_function('cityCache.kazan && supplement.kazan')
     ev("""()=>{state.primary={math:17,rus:41,inf:19,phys:0,chem:0};
        state.selected=Object.keys(state.primary);saveState();renderUnis(true)}""")
+    tap('#cityOptions summary')
     tap('#btnAllRussia')
     page.wait_for_function("allRussia && !allRussiaLoading && citiesList.every(c=>cityCache[c.id])",timeout=30000)
     start()
