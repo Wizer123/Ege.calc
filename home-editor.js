@@ -157,7 +157,7 @@ function initHomeBlocks(){
         if(field.checked&&!buttons.length)buttons=defaults.slice();
         drawPins();
       }
-    }else if(field.dataset.card)sizeBlock(field.dataset.card,field.value);
+    }else if(field.dataset.homeSize)sizeBlock(field.dataset.homeSize,field.value);
     else return;
     updateLayout();
   };
@@ -211,7 +211,7 @@ function initHomeBlocks(){
       [5,11,17].map(y=>'<circle cx="5" cy="'+y+'" r="1.6"/><circle cx="11" cy="'+y+'" r="1.6"/>').join('')+
       '</svg></button><div class="sizeField">'+label.querySelector('svg').outerHTML+
       '<div>'+name+'<small><span></span>'+glyph('next')+'</small></div>'+
-      '<select data-card="'+id+'" aria-label="Размер · '+name+'">'+
+      '<select data-home-size="'+id+'" aria-label="Размер · '+name+'">'+
       Object.entries(sizes).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select></div>';
     input.setAttribute('aria-label',name);
     label.replaceWith(row);

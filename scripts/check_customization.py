@@ -43,7 +43,7 @@ with sync_playwright() as pw:
     home()
     tap('#undoLayout')
     assert layout()==initial
-    tap('select[data-card=overview]')
+    tap('select[data-home-size=overview]')
     p.get_by_role('button',name='Крупный',exact=True).tap()
     assert ev("overview.dataset.size==='large'")
     tap('[data-layout=pins]')
