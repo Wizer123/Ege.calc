@@ -110,6 +110,7 @@ export async function connect(tg){
     tg.BackButton.onClick(()=>{
       const modal=document.activeElement?.closest('dialog[open]') || document.querySelector('dialog[open]');
       if(byId('choiceSheet')?.open)byId('choiceSheet').close();
+      else if(byId('personalSettings').open)planUI.cancel();
       else if(byId('pythonPanel').open)pythonTemplates.back();
       else if(byId('practice').open)practice.back();
       else if(byId('diaryEdit').open)diary.cancel();

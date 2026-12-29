@@ -53,7 +53,7 @@ with sync_playwright() as pw:
     fill('#findQuery','ююю')
     tap('#allTools')
     actions=ev("[...findResults.querySelectorAll('button[data-go]')].map(b=>b.dataset.go)")
-    assert len(actions)==len(set(actions))==37
+    assert len(actions)==len(set(actions))==38
     for term,action in [('перевести баллы','calc'),('цель','target'),('ошибки','errors'),('куда прохожу','pass'),
                         ('план на сегодня','today'),('расписание','exams'),('питон','python')]:
         fill('#findQuery',term)
@@ -66,7 +66,7 @@ with sync_playwright() as pw:
         'subjects':'#pickerWrap','record':'#quickDialog','pass':'#btnSortPass[aria-pressed=true]',
         'lesson':'#diaryEdit','python':'#pythonPanel','errors':'#mistakeBook','calc':'#screenCalc',
         'target':'#prefs #goal','tasks':'#tasksWrap','goal':'#goalRange','bonus':'#idRange','scale':'#scaleGrid',
-        'today':'#studyPanel[open]','week':'#diaryHub','diary':'#diaryHub','month':'#diaryHub','weekly':'#practice',
+        'today':'#studyPanel[open]','personal':'#personalSettings','week':'#diaryHub','diary':'#diaryHub','month':'#diaryHub','weekly':'#practice',
         'map':'#prep','strategy':'#prep','reviews':'#practice','stats':'#practice','library':'#practice',
         'history':'#mockModeSingle','full':'#mockModeFull','calendar':'#calendarView','exams':'#timerGrid',
         'location':'#cityInput','city':'#uniSearch','saved':'#savedList','sim':'#simulator','filters':'#advanced[open]','compare':'#screenUnis',
@@ -101,4 +101,4 @@ with sync_playwright() as pw:
                 })""",[w,name]),(w,name)
         assert ev('()=>navLearn.getBoundingClientRect().top>navHome.getBoundingClientRect().top')==(w>=940)
     assert not errors,errors
-    print('Navigation, weekly summary, 37 shortcuts, saved data and mobile/desktop layouts OK')
+    print('Navigation, weekly summary, 38 shortcuts, saved data and mobile/desktop layouts OK')

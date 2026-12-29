@@ -71,6 +71,8 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
       state.preparation={'inf.14':{level:2,updated:1},'inf.main':{target:82,points:SUBJECTS.inf.tasks.slice(),updated:2}};
       state.lessons={[crypto.randomUUID()]:{s:'inf',day:studyToday(),minutes:35,rows:[[5,3,2],[14,7,5]],note:'Занятие',updated:2}};
       state.weekTasks={[crypto.randomUUID()]:{s:'inf',day:studyToday(),n:14,done:false,note:'План',updated:2}};
+      state.planRules={[studyToday()]:{active:true,minutes:120,priority:['inf'],rest:[],off:[],targets:{inf:[14]},updated:7}};
+      state.planItems={[studyToday()+'-math']:{day:studyToday()+1,s:'math',n:2,minutes:30,done:false,note:'Векторы',updated:8}};
       state.taskNotes={'inf.14':{code:'print(14)',note:'Системы счисления',updated:2}};
       state.reviews={'inf.14':{day:studyToday()+3,done:false,alert:true,updated:4}};
       state.weekGoals={['inf.'+diary.week(studyToday())]:{target:30,updated:2}};
@@ -108,7 +110,9 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     b.tap('#diaryClose')
     b.tap('#prepExit')
     b.evaluate("diary.open('week')")
-    b.tap('[data-check]')
+    assert b.evaluate("personalPlan.rule(studyToday()).minutes===120 && personalPlan.build(studyToday()+1).some(r=>r.note==='Векторы')")
+    b.locator('.dDay[aria-current] .dPlan').filter(has_text='План').locator('[data-check]').tap()
+    b.evaluate("()=>{state.planRules[studyToday()].minutes=90;state.planRules[studyToday()].updated=9;saveState()}")
     b.tap('#diaryClose')
     b.evaluate("()=>{errorBook.launch()}")
     b.tap('[data-review-toggle="0"]')
@@ -122,6 +126,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     a.wait_for_function('state.primary.inf===10')
     a.wait_for_function("savedList.querySelector('[data-status]')?.value==='2' && compared.size===1")
     assert a.evaluate("state.singleMocks[0].mistakes['inf.19'].done && state.singleMocks[0].v===34")
+    assert a.evaluate("personalPlan.rule(studyToday()).minutes===90 && personalPlan.build(studyToday()+1).some(r=>r.note==='Векторы')")
     assert a.evaluate("Object.values(state.weekTasks)[0].done && diary.lessons()[0].minutes===35")
     assert a.evaluate("state.preparation['inf.14'].level===3")
     a.reload()

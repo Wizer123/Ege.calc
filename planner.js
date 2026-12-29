@@ -5,6 +5,7 @@ function activityDays(today){
     if(day<=today)counts.set(day,(counts.get(day)||0)+1);
   }
   for(const r of diary.lessons())add(r.day);
+  for(const r of personalPlan.saved())if(r.done)add(r.day);
   for(const key of Object.keys(state.studyDone||{}))add(+key.split('-')[0]);
   for(const m of [...state.singleMocks,...state.fullMocks])add(localDay(m.id));
   return counts;
@@ -35,20 +36,12 @@ function drawActivity(today){
 function drawDay(){
   const day=selectedDay;
   const mocks=[...state.singleMocks,...state.fullMocks].filter(m=>localDay(m.id)===day);
-  const keys=new Set([...state.selected,...Object.keys(state.studyDone||{}).filter(k=>k.startsWith(day+'-')).map(k=>k.split('-')[1])]);
   let body=mocks.map(m=>`<p class="dailyScore">${m.s?SUBJECTS[m.s].name:'Сумма'} · ${scoreOf(m)} б.</p>`).join('');
   for(const r of diary.lessons().filter(item=>item.day===day))
     body+=`<p class="dailyScore">${SUBJECTS[r.s].name} · ${r.minutes} мин · № ${r.rows.map(row=>row[0]).join(', ')}</p>`;
-  for(const key of keys){
-    if(!Object.hasOwn(SUBJECTS,key))continue;
-    const id=day+'-'+key;
-    const done=state.studyDone?.[id];
-    const task=done??assignments(key,day)[0];
-    if(task===undefined)continue;
-    body+=`<label class="study-job"><input type="checkbox" data-mark="${id}" data-task="${safe(task)}" ${done!==undefined?'checked':''}>
-      <span><b>${SUBJECTS[key].name}</b><br>${safe(task)}</span></label>`;
-  }
+  body+=planUI.checklist(day,true);
   byId('dayPlan').innerHTML=`<div class="progressHead"><h3>${dateLabel(day)}</h3><button class="textAction" id="jumpToday">Сегодня</button></div>${body||'<p>На этот день нет занятий.</p>'}`;
+  planUI.bind(byId('dayPlan'),day);
   byId('jumpToday').onclick=()=>{selectedDay=studyToday();renderCalendar()};
 }
 byId('activity').onclick=e=>{
@@ -56,14 +49,6 @@ byId('activity').onclick=e=>{
   selectedDay=+e.target.dataset.heat;
   renderCalendar();
   byId('dayPlan').scrollIntoView({block:'center'});
-};
-byId('dayPlan').onchange=e=>{
-  const {mark,task}=e.target.dataset;
-  if(!mark || selectedDay>studyToday())return;
-  state.studyDone={...state.studyDone};
-  if(e.target.checked)state.studyDone[mark]=task;
-  else delete state.studyDone[mark];
-  saveState();renderRewards();renderStudy();renderCalendar();
 };
 function renderCalendar(){
   if(byId('calendarView').hidden)return;

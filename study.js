@@ -85,43 +85,37 @@ function renderStudy(){
   const today=studyToday();
   if(studyDay===lastToday)studyDay=today;
   lastToday=today;
-  const firstDay=Object.keys(state.studyDone||{}).reduce((min,id)=>{
-    const day=Number(id.split('-')[0]);
-    return Number.isInteger(day)&&day>0 ? Math.min(min,day) : min;
-  },today);
-  const finalDay=Math.max(...state.selected.map(lastExam))-1;
+  const fixed=personalPlan.saved();
+  const earliest=[...Object.keys(state.studyDone||{}).map(id=>Number(id.split('-')[0])),
+    ...Object.keys(state.planRules||{}).map(Number),...fixed.map(t=>t.day)];
+  const firstDay=Math.min(today,...earliest.filter(d=>Number.isInteger(d)&&d>0));
+  const finalDay=Math.max(today,...state.selected.map(lastExam),...fixed.map(t=>t.day));
   const box=byId('studyBody');
-  if(finalDay<today){box.textContent='Все выбранные экзамены завершены.';return}
   studyDay=Math.min(finalDay,Math.max(firstDay,studyDay));
   const start=studyDay-(studyDay+3)%7;
   const date=d=>new Date(d*dayMs).toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
   const days=Array.from({length:7},(_,i)=>start+i);
-  const jobs=state.selected.flatMap(k=>assignments(k,studyDay).map(task=>{
-    const id=studyDay+'-'+k;
-    const saved=state.studyDone?.[id];
-    const done=typeof saved==='string';
-    return `<label class="study-job"><input type="checkbox" data-job="${id}" data-text="${safe(task)}" ${done?'checked':''} ${studyDay>today?'disabled':''}><span><b>${SUBJECTS[k].name}</b><br>${safe(done?saved:task)}</span></label>`;
-  }));
+  const dayButton=(d,i)=>{
+    const why=personalPlan.reason(d,personalPlan.rule(d));
+    const label=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i];
+    return `<button data-day="${d}" aria-label="${label}, ${date(d)}${why?', '+why:''}" class="${why?'planRest':''}" aria-pressed="${d===studyDay}" ${d<firstDay||d>finalDay?'disabled':''}>${label}<br><b>${new Date(d*dayMs).getUTCDate()}</b></button>`;
+  };
   box.innerHTML=`<div class="study-nav"><button aria-label="Предыдущая неделя" data-day="${Math.max(firstDay,start-7)}" ${start<=firstDay?'disabled':''}>‹</button>
     <button data-day="${today}">Сегодня</button><b>${date(studyDay)}</b>
     <button aria-label="Следующая неделя" data-day="${start+7}" ${start+7>finalDay?'disabled':''}>›</button></div>
-    <div class="study-week">${days.map((d,i)=>`<button data-day="${d}" aria-pressed="${d===studyDay}" ${d<firstDay||d>finalDay?'disabled':''}>${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]}<br><b>${new Date(d*dayMs).getUTCDate()}</b></button>`).join('')}</div>
-    ${jobs.join('')}<small class="muted" id="studyTotal"></small>`;
-  const update=()=>byId('studyTotal').textContent='Выполнено за день · '+box.querySelectorAll(':checked').length+' из '+jobs.length;
-  update();
+    <div class="study-week">${days.map(dayButton).join('')}</div>
+    ${planUI.checklist(studyDay)}`;
+  planUI.bind(box,studyDay);
   box.onclick=e=>{
     const b=e.target.closest('[data-day]');
     if(b){studyDay=Number(b.dataset.day);renderStudy()}
   };
-  box.onchange=e=>{
-    const {job,text}=e.target.dataset;
-    if(!job || studyDay>studyToday())return;
-    state.studyDone={...state.studyDone};
-    if(e.target.checked)state.studyDone[job]=text;else delete state.studyDone[job];
-    saveState();update();renderRewards();renderCalendar();
-  };
 }
 
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden && byId('studyPanel').open) renderStudy();
+  if(!document.hidden){
+    renderRewards();
+    if(byId('studyPanel').open)renderStudy();
+    renderCalendar();
+  }
 });

@@ -1,0 +1,127 @@
+/* The same plan opens from Home, Study and the diary. */
+.personalLink,#diaryHub .personalLink {
+  display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:13px 14px;
+  border-radius:16px;border:1px solid var(--border);background:var(--card);
+  color:var(--text);font-size:.98rem;font-weight:640;line-height:1.3;margin-top:10px;
+}
+#diaryHub .personalLink {background:var(--card-2);font-size:.91rem;padding:10px}
+.personalLink>span:first-child {display:grid;place-items:center;width:38px;height:38px;flex:none;
+  background:var(--purple-soft);color:var(--purple);border-radius:12px}
+.personalLink .glyph {width:20px;height:20px}
+.personalLink>.glyph {width:16px;height:16px;margin-left:auto;color:var(--muted);flex:none}
+.personalLink small {display:block;color:var(--muted);font-size:.82rem;font-weight:450;margin-top:3px}
+#personalSettings .heading {border:0;padding:12px 16px 8px}
+#personalSettings h2 {letter-spacing:-.03em}
+#personalSettings {--pad:clamp(12px,4vw,18px);--stroke:var(--border)}
+#planScroll {min-height:0;overflow:auto;padding:14px var(--pad);overscroll-behavior:contain;scrollbar-width:thin}
+#planScroll h3 {margin:16px 0 4px;font-size:1rem}
+#planTabs,.timeChoices,#restDays,.numGrid,.planActions {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px
+}
+#planTabs {background:var(--bg);border:1px solid var(--border);border-radius:14px;margin:0 var(--pad);padding:4px;gap:4px}
+#planTabs button {color:var(--muted);border-radius:10px}
+#planTabs button[aria-pressed=true] {color:var(--text);background:var(--surface);box-shadow:0 2px 8px #0001}
+#planPreview {padding:14px;border-radius:15px;background:var(--tint);font-size:.91rem;line-height:1.35}
+.timeHeading {display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.timeHeading>span {font-size:.84rem;color:var(--muted)}
+#planPreview .timeHeading span {color:var(--purple);font-weight:660}
+.timeRail,.timeKey {display:flex;gap:4px}
+.timeRail {height:8px;overflow:hidden;border-radius:6px;margin:13px 0 10px}
+.timeRail:empty {display:none}
+.timeKey {flex-wrap:wrap;gap:5px 12px;font-size:.8rem}
+.timeKey span {display:inline-flex;align-items:center;gap:5px}
+.timeRail i,.timeKey span {--tone:var(--purple)}
+:is(.timeRail i,.timeKey span):nth-child(2) {--tone:var(--mint)}
+:is(.timeRail i,.timeKey span):nth-child(3) {--tone:#679dee}
+:is(.timeRail i,.timeKey span):nth-child(4) {--tone:#e781b2}
+:is(.timeRail i,.timeKey span):nth-child(5) {--tone:#9886e2}
+.timeRail i,.timeKey span:before {background:var(--tone)}
+.timeKey span:before {content:'';display:inline-block;height:8px;width:8px;border-radius:50%}
+#timeRules .timeHeading {margin-top:16px}
+#timeRules .timeHeading h3 {margin:0}
+.minsInput {display:flex;align-items:center;gap:7px}
+#planMinutes {width:76px;text-align:center;font-weight:640;-moz-appearance:textfield}
+#planMinutes::-webkit-inner-spin-button {appearance:none}
+.timeChoices {grid-template-columns:repeat(4,minmax(0,1fr));margin-top:9px}
+#restDays {grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#restDays,.addFreeRow {margin-top:10px}
+#planScroll :is(.timeChoices,#restDays,.numGrid,.addFreeRow,#freeList) button,.planActions button {
+  font-size:.86rem;background:var(--card-2);border-radius:12px;border:1px solid var(--stroke,var(--border));
+  color:var(--text);min-height:44px;font-weight:600;
+}
+#planScroll :is(.timeChoices,#restDays,.numGrid) button[aria-pressed=true],
+#planScroll #freeList button {background:var(--purple-soft);color:var(--purple);border-color:var(--purple)}
+.addFreeRow {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#planScroll .addFreeRow button {padding-inline:14px;color:var(--purple)}
+#freeDate {min-width:0;max-width:100%;color-scheme:dark}
+.light #freeDate {color-scheme:light}
+#freeList {display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#planScroll #freeList button {padding-inline:10px;font-size:.8rem}
+#pausePlan {display:block;margin:10px auto 0;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+#targetSubjects {margin:12px 0}
+.targetSubject {border:1px solid var(--border);border-radius:16px;padding:5px 12px;background:var(--card-2);margin-bottom:9px}
+.targetSubject>div,.targetSubject b,.targetSubject summary {display:flex;align-items:center;gap:8px}
+.targetSubject>div,.targetSubject summary {justify-content:space-between}
+.targetSubject b {font-size:.94rem}
+.targetSubject b .glyph {color:var(--purple)}
+.targetSubject button[data-priority] {min-width:44px;border-radius:12px;color:var(--muted);display:grid;place-items:center}
+.targetSubject [data-priority] .glyph {width:22px;height:22px}
+.targetSubject button[data-priority][aria-pressed=true] {background:var(--purple-soft);color:var(--purple)}
+.targetSubject [aria-pressed=true] .glyph {fill:currentColor}
+.targetSubject summary {cursor:pointer;color:var(--muted);min-height:44px;border-top:1px solid var(--border);padding:7px 0;font-size:.86rem}
+.targetSubject summary::-webkit-details-marker {display:none}
+.targetSubject summary .glyph {flex:none;width:16px;height:16px}
+.targetSubject details[open] .glyph {transform:rotate(90deg)}
+.numGrid {grid-template-columns:repeat(auto-fit,minmax(41px,1fr));gap:5px}
+#planScroll .numGrid button {background:var(--card)}
+#personalSettings footer {padding:10px var(--pad) 14px;border-top:1px solid var(--border)}
+#planSave {margin:0}
+#planIssue:not(:empty) {font-size:.85rem;color:var(--bad);margin:0 0 8px}
+#moveOptions {display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 12px}
+#dayWarning:empty {display:none}
+#dayWarning {color:var(--purple)}
+#dayPlan .planList {margin-top:12px}
+.planList .timeHeading {margin-top:15px;font-size:1rem}
+.planList progress {width:100%;height:5px;display:block;appearance:none;border-radius:5px;background:var(--track);border:0;margin:8px 0}
+.planList progress::-webkit-progress-bar {background:var(--track);border-radius:5px}
+.planList progress::-webkit-progress-value {background:var(--mint);border-radius:5px}
+.planLine,.planLine button,.planActions button {display:flex;align-items:center}
+.planLine {border-bottom:1px solid var(--rule)}
+.planLine label {display:grid;place-items:center;min-height:52px;min-width:42px;margin-left:-7px;cursor:pointer}
+.planLine input {appearance:auto;margin:0;width:21px;height:21px;accent-color:var(--mint)}
+.planLine button {flex:1;min-width:0;text-align:left;padding:11px 0;gap:7px;border:0;background:none;font:inherit;color:var(--text)}
+.planLine button>span {flex:1;min-width:0;overflow-wrap:anywhere}
+.planLine button strong,.planLine button small {color:var(--muted);font-weight:500;font-size:.81rem}
+.planLine button small {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;white-space:pre-wrap}
+.planLine button .glyph {width:16px;height:16px;color:var(--muted)}
+.planLine:has(:checked) b {text-decoration:line-through;color:var(--muted)}
+.planActions {margin:12px 0 4px}
+.planActions button {justify-content:center;gap:6px;line-height:1.3;padding:7px 3px}
+.planActions button:last-child {background:var(--purple-soft);color:var(--purple);border-color:transparent}
+.planActions .glyph {width:17px;height:17px;flex:none}
+.planNote {color:var(--purple);font-weight:550;margin:13px 0}
+.dayInfo {display:block;margin:2px 0;font-weight:450}
+#studyPanel .study-week {grid-template-columns:repeat(7,minmax(0,1fr))}
+#studyPanel .study-week button {padding:4px 1px;min-height:44px;line-height:1.45}
+#studyPanel .study-nav {flex-wrap:wrap}
+@media(max-width:360px){
+  #planScroll .timeChoices button,.planActions button {font-size:.78rem}
+  .timeKey {gap:5px 9px}
+  .targetSubject {padding:4px 8px}
+  #personalSettings h2 {font-size:1.14rem}
+  #personalSettings .heading {padding:8px 11px}
+  #planPreview {padding:11px}
+  #planScroll .addFreeRow button {padding-inline:8px}
+  #planScroll #restDays button {font-size:.8rem}
+  #studyPanel .study-nav {font-size:.8rem}
+  #studyPanel .study-nav button {padding-inline:4px}
+}
+
+#studyPanel .study-week button.planRest:not([aria-pressed=true]) {color:var(--muted);background:transparent;border:1px dashed var(--border)}
+#offDateLabel {font-size:.91rem}
+#personalSettings .heading,#planTabs,#personalSettings footer {flex-shrink:0}
+@media(max-height:440px){
+  #personalSettings .heading {padding-block:3px}
+  #personalSettings footer {padding-block:4px}
+  #planTabs button,#planSave {min-height:36px}
+}

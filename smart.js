@@ -25,16 +25,16 @@ function streaks(done,today){
 
 function studyActivity(){
   const days={...state.studyDone};
+  for(const r of personalPlan.saved())if(r.done)days[r.day+'-week']=true;
   for(const r of diary.lessons())days[r.day+'-diary']=true;
   return days;
 }
 function renderRewards(){
   const today=studyToday();
   const {best,current}=streaks(studyActivity(),today);
-  const jobs=state.selected.filter(k=>assignments(k,today).length);
-  const done=jobs.filter(k=>state.studyDone?.[today+'-'+k]).length;
-  byId('todayCount').textContent=jobs.length?done+' из '+jobs.length:'Нет занятий';
-  byId('runCount').textContent=current+' '+words(current,['день','дня','дней'])+' подряд';
+  const {jobs,done,why,total:planned}=planUI.summary(today);
+  byId('todayCount').textContent=jobs?done+' из '+jobs:why||'Нет занятий';
+  byId('runCount').textContent=(planned?diary.duration(planned)+' · ':'')+current+' '+words(current,['день','дня','дней'])+' подряд';
   const total=state.singleMocks.length+state.fullMocks.length;
   const badges=[
     ['Первый пробник',total,1],
@@ -128,7 +128,7 @@ function mergedProgress(local,remote){
     }
     out[key]=[...records.values()].sort((a,b)=>a.id-b.id);
   }
-  for(const field of ['lessons','weekTasks','taskNotes','cards','reviews','weekGoals']){
+  for(const field of ['lessons','weekTasks','taskNotes','cards','reviews','weekGoals','planRules','planItems']){
     if(!local[field]&&!remote[field])continue;
     out[field]={...local[field]};
     for(const [id,row] of Object.entries(remote[field]||{})){

@@ -12,7 +12,7 @@ const diary=(()=>{
     return /^[a-z]+\.[1-9]\d?$/.test(k)&&task(s,+n);
   };
   function valid(st){
-    return practice.valid(st) && ['lessons','weekTasks','taskNotes'].every(type=>{
+    return personalPlan.valid(st) && practice.valid(st) && ['lessons','weekTasks','taskNotes'].every(type=>{
       const data=st[type];
       if(data===undefined)return true;
       return obj(data)&&Object.entries(data).every(([id,r])=>{
@@ -60,7 +60,7 @@ const diary=(()=>{
   let tab,day,filter,slot,edit,shown,visibleLimit;
   function home(){
     const today=studyToday();
-    const todayTasks=all('weekTasks').filter(r=>r.day===today&&!r.done);
+    const todayTasks=personalPlan.build(today).filter(r=>!r.done);
     const history=lessons(),first=monthStart(today);
     const m=stats(history.filter(r=>r.day===today)).minutes;
     const active=new Set(history.filter(r=>r.day>=first&&r.day<=today).map(r=>r.day)).size;
@@ -135,20 +135,22 @@ const diary=(()=>{
   }
   function weekView(){
     const start=week(day),today=studyToday();
-    const list=all('weekTasks').filter(t=>t.day>=start&&t.day<start+7&&(!filter||filter===t.s));
+    const list=[...shown.values()].filter(t=>!filter||filter===t.s);
     const done=list.filter(r=>r.done).length;
     const weekDays=days(start,7);
     const split=Math.max(0,weekDays.indexOf(today));
     const row=d=>{
       const i=d-start;
       const rows=list.filter(t=>t.day===d);
+      const rule=personalPlan.rule(d),why=personalPlan.reason(d,rule),m=personalPlan.minutes(rows);
+      const dayInfo=[why,m?duration(m):''].filter(Boolean).join(' · ');
       return `<section class="dDay" ${d===today?`aria-current="date"`:``}><button class="dNewDay" data-plan-day="${d}" aria-label="Добавить задание на ${date(d)}">
-          <b>${names[i]}, ${date(d)}${d===today?' · сегодня':''}</b>${glyph('plus')}</button>
+          <b>${names[i]}, ${date(d)}${d===today?' · сегодня':''}${dayInfo?'<small class="dayInfo">'+dayInfo+'</small>':''}</b>${glyph('plus')}</button>
           ${rows.map(r=>`<div class="dPlan">
             <button class="dCheck" aria-label="Выполнено, ${SUBJECTS[r.s].name} № ${r.n}" aria-pressed="${r.done}" data-check="${r.id}" ${r.day>today?'disabled':''}><span>${r.done?'✓':''}</span></button>
-            <button data-plan="${r.id}"><span><b>${SUBJECTS[r.s].name} · № ${r.n}</b>${r.note?`<span class="dExcerpt">${safe(r.note)}</span>`:''}</span>${glyph('next')}</button></div>`).join('')}</section>`
+            <button data-plan="${r.id}"><span><b>${SUBJECTS[r.s].name} · № ${r.n}</b>${r.minutes?`<small> · ${duration(r.minutes)}</small>`:''}${r.note?`<span class="dExcerpt">${safe(r.note)}</span>`:''}</span>${glyph('next')}</button></div>`).join('')}</section>`
     };
-    return nav(date(start)+' – '+date(start+6)+' '+dayDate(start+6).getUTCFullYear())+
+    return planUI.link()+nav(date(start)+' – '+date(start+6)+' '+dayDate(start+6).getUTCFullYear())+
       `${practice.goals(start,filter)}
       <div class="dFlex"><small>Выполнено · ${done} из ${list.length}</small><button class="dLink" data-action="today">Сегодня</button></div>
       ${weekDays.slice(split).map(row).join('')}
@@ -183,7 +185,7 @@ const diary=(()=>{
     byId('diarySwitch').hidden=!!slot;
     byId('diaryFilter').innerHTML='<option value="">Все предметы</option>'+subjectOptions(filter);
     for(const b of hub().querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===tab);
-    shown=new Map(all('weekTasks').map(r=>[r.id,r.updated]));
+    if(tab==='week'&&!slot)shown=new Map(personalPlan.range(week(day),7).map(r=>[r.id,r]));
     const content=slot?taskView(list):tab==='week'?weekView():tab==='month'?monthView(list):logView(list);
     byId('diaryBody').innerHTML=content;
     if(reset&&byId('dEarlier'))byId('dEarlier').open=day<studyToday();
@@ -200,21 +202,29 @@ const diary=(()=>{
       ${field('Верно',`<input name="right" required type="number" inputmode="numeric" min="0" max="999" value="${c}">`)}
       <button type="button" aria-label="Убрать номер" data-remove-row>×</button></div>`);
   }
-  function startEdit(type,id,d=studyToday()){
-    const old=state[type]?.[id],r=old&&!old.deleted?old:null;
-    const s=r?.s||filter||focusKey||state.selected[0];
-    const note=type==='taskNotes',plan=type==='weekTasks';
-    edit={type,id,stamp:old?.updated,dirty:false};
-    byId('dEditTitle').textContent=note?'Заметки · № '+slot:plan?'Задание на неделю':r?'Изменить занятие':'Новое занятие';
+  function editTask(row,d=studyToday()){
+    const timed=!!row?.minutes||personalPlan.rule(d)?.active;
+    startEdit(timed?'planItems':'weekTasks',row?.id,d,row);
+  }
+  function startEdit(type,id,d=studyToday(),row){
+    const old=state[type]?.[id],r=row||(old&&!old.deleted?old:null);
+    const fromWeek=hub().open && tab==='week';
+    const timed=type==='planItems',note=type==='taskNotes',plan=type==='weekTasks'||timed;
+    const s=r?.s||(plan&&!fromWeek?'':filter)||focusKey||state.selected[0];
+    edit={type,id,stamp:old?.updated,dirty:false,row,fromWeek,day:d,rule:personalPlan.rule(d)?.updated};
+    byId('dEditTitle').textContent=note?'Заметки · № '+slot:plan?(r?'Изменить занятие':'Добавить в план'):r?'Изменить занятие':'Новое занятие';
     byId('dFields').innerHTML=(note?'':field('Предмет',`<select name="subject">${subjectOptions(s)}</select>`)+
       `<div class="dPair">${field('Дата',`<span class="dDate"><input type="date" required name="date" lang="ru" min="2000-01-01" max="${plan?'2099-12-31':iso(studyToday())}" value="${iso(r?.day??d)}"><span aria-hidden="true"><span id="dDateLabel">${iso(r?.day??d).split('-').reverse().join('.')}</span>${glyph('date')}</span></span>`)}
       ${plan?field('Задание',`<select name="num">${numbers(s,r?.n||1)}</select>`):
         field('Время, мин',`<input type="number" inputmode="numeric" name="minutes" required min="1" max="1440" value="${r?.minutes??''}">`)}</div>`+
+      (timed?field('Время, мин',`<input type="number" required name="minutes" inputmode="numeric" min="1" max="720" value="${r?.minutes??Math.min(30,personalPlan.rule(d)?.minutes||30)}">`)+
+        '<div id="moveOptions"><button type="button" class="dLink" id="moveTomorrow">На завтра</button><button type="button" class="dLink" id="moveNext">Следующий учебный день</button></div><small id="dayWarning"></small>':'')+
       (plan?'':'<div id="dLines"></div><button type="button" id="dMoreRow" class="dAction">+ Ещё номер</button>'))+
       field(plan?'Что сделать':note?'Моя заметка':'Заметка (необязательно)',`<textarea name="note" maxlength="${note?1400:500}" rows="${note?4:2}">${safe(r?.note)}</textarea>`)+
       (note?field('Шаблон кода',`<textarea name="code" spellcheck="false" autocapitalize="off" rows="7" maxlength="4000">${safe(r?.code)}</textarea>`):'');
     if(type==='lessons')for(const row of r?.rows||[[slot||1]])addRow(s,...row);
-    if(slot&&!note)input('subject').disabled=true;
+    if(slot&&!note&&!plan)input('subject').disabled=true;
+    if(timed)planUI.moveControls(d,r);
     byId('dDelete').hidden=!r;
     byId('dDelete').textContent=note?'Удалить заметки':plan?'Удалить задание':'Удалить занятие';
     byId('dProblem').textContent='';
@@ -226,7 +236,8 @@ const diary=(()=>{
     const old=state[type]?.[id];
     if(old?.updated!==stamp)return 'Запись изменилась на другом устройстве. Скопируй свои правки и открой запись заново.';
     if(storageBlocked || (miniLaunch&&!mini?.available))return 'Хранилище недоступно. Проверь настройки приложения.';
-    const next={...data,updated:Math.max(Date.now(),(stamp||0)+1)};
+    const previous=type==='planItems'?personalPlan.record(id)?.updated:stamp;
+    const next={...data,updated:Math.max(Date.now(),(previous||0)+1)};
     const before=state[type];
     const changes={...before,[id]:next};
     if(!valid({[type]:changes}))return 'Проверь дату, номера и значения.';
@@ -239,13 +250,19 @@ const diary=(()=>{
       if(before)state[type]=before;else delete state[type];
       return 'Не удалось записать данные. Проверь свободное место.';
     }
-    renderDashboard();renderRewards();renderCalendar();
+    renderDashboard();renderCalendar();
+    if(['planRules','planItems','weekTasks'].includes(type)){renderStudy();appTools.refresh()}
     return '';
   }
   function commit(remove=false){
     const {type,stamp}=edit;
     const id=edit.id||crypto.randomUUID();
     const problem=byId('dProblem');
+    const plan=type==='planItems'||type==='weekTasks';
+    if(plan && (edit.row?.updated!==personalPlan.record(id)?.updated || edit.rule!==personalPlan.rule(edit.day)?.updated)){
+      problem.textContent='План изменился. Открой задание заново.';
+      return;
+    }
     let item;
     if(remove){
       if(!confirm('Удалить запись? Это действие нельзя отменить.'))return;
@@ -255,9 +272,10 @@ const diary=(()=>{
       if(!item.note&&!item.code.trim()){problem.textContent='Добавь заметку или шаблон кода.';return}
     }else{
       item={day:Date.parse(input('date').value)/dayMs,s:input('subject').value,note:input('note').value.trim()};
-      if(type==='weekTasks'){
+      if(plan){
+        if(type==='planItems')item.minutes=+input('minutes').value;
         item.n=+input('num').value;
-        item.done=!!state.weekTasks?.[id]?.done&&item.day<=studyToday();
+        item.done=!!edit.row?.done&&item.day<=studyToday();
       }else{
         item.minutes=+input('minutes').value;
         item.rows=[];
@@ -271,13 +289,23 @@ const diary=(()=>{
     }
     const reason=persist(type,id,item,stamp);
     if(reason){problem.textContent=reason;return}
-    if(!remove&&type!=='taskNotes'){
+    if(!remove&&type!=='taskNotes'&&(!plan||edit.fromWeek)){
       day=item.day;
       if(filter&&filter!==item.s)filter=item.s;
+    }
+    if(plan&&!edit.fromWeek){
+      const msg=remove?'Задание убрано':item.day!==edit.day?'Занятие перенесено на '+date(item.day):'План сохранён';
+      notifyUI(msg);
     }
     editor().close();edit=null;
     draw(true);
     byId('diaryMessage').textContent=remove?'Запись удалена':miniLaunch?'Обновлено в приложении':'Сохранено';
+  }
+  function toggleTask(row){
+    if(!row || row.day>studyToday())return 'Пока рано отмечать это занятие.';
+    const {id,updated,...data}=row;
+    if(updated!==personalPlan.record(id)?.updated)return 'Задание изменилось. Открой план заново.';
+    return persist(row.minutes?'planItems':'weekTasks',id,{...data,done:!row.done},updated);
   }
   function cancel(){
     if(!edit?.dirty||confirm('Закрыть без сохранения изменений?')){edit=null;editor().close()}
@@ -321,16 +349,16 @@ const diary=(()=>{
       if(!b||b.id==='diaryClose')return;
       const {action,view,shift,date:pick,planDay,plan,lesson,check}=b.dataset;
       byId('diaryMessage').textContent='';
+      if(b.dataset.go)return;
       if(b.dataset.practice)return practice.open(b.dataset.practice,filter,slot,week(day));
       if(view){tab=view;day=studyToday();draw(true);return}
       if(lesson)return startEdit('lessons',lesson);
-      if(plan||planDay)return startEdit('weekTasks',plan,+planDay);
+      if(plan)return editTask(shown.get(plan),shown.get(plan).day);
+      if(planDay)return editTask(null,+planDay);
       if(action==='notes')return startEdit('taskNotes',filter+'.'+slot);
       if(action==='new'||action==='daylog')return startEdit('lessons',null,action==='daylog'?day:studyToday());
       if(check){
-        const old=state.weekTasks?.[check];
-        if(!old||old.deleted||old.day>studyToday())return draw();
-        const reason=persist('weekTasks',check,{...old,done:!old.done},shown.get(check));
+        const reason=toggleTask(shown.get(check));
         byId('diaryMessage').textContent=reason;
       }else if(shift){
         const next=tab==='month'?monthStart(day,+shift):day+7*Number(shift);
@@ -346,5 +374,5 @@ const diary=(()=>{
     };
     document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!editor().open)draw()});
   }
-  return {persist,stats,week,date,iso,subjectOptions,numbers,valid,init,home,open,draw,cancel,lessons,taskSummary};
+  return {persist,editTask,toggleTask,duration,stats,week,date,iso,subjectOptions,numbers,valid,init,home,open,draw,cancel,lessons,taskSummary};
 })();

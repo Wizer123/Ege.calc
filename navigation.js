@@ -69,6 +69,7 @@ const appTools=(()=>{
         see(byId('todayButton'));
       }
     }],
+    personal:['filter','Персональный план','Время, выходные, предметы и номера','приоритеты расписание отдых свободные дни настроить',()=>planUI.open()],
     week:['date','План недели','Распредели задания по дням','расписание сегодня задачи',()=>diary.open('week')],
     diary:['book','Дневник занятий','История занятий и заметки','уроки практика время учёба',()=>diary.open()],
     month:['date','Активность','Календарь занятий за месяц','дни учебы',()=>diary.open('month')],
@@ -118,7 +119,7 @@ const appTools=(()=>{
   };
   const groups=[
     ['Баллы',['calc','subjects','target','tasks','goal','bonus','scale']],
-    ['Учёба',['lesson','today','week','diary','month','weekly','map','strategy','reviews','stats','library','python']],
+    ['Учёба',['lesson','today','personal','week','diary','month','weekly','map','strategy','reviews','stats','library','python']],
     ['Пробники',['record','history','full','errors','calendar','exams']],
     ['Вузы',['pass','city','location','saved','sim','filters','compare']],
     ['Настройки',['style','layout','cloud','data','about']]
@@ -139,6 +140,7 @@ const appTools=(()=>{
   byId('learnTools').innerHTML=study.map(([title,ids])=>group(title,ids)).join('');
   function refresh(){
     if(state.screen!=='Learn')return;
+    byId('planLearn').innerHTML=planUI.link();
     const today=studyToday(),start=diary.week(today);
     const {minutes,total,right}=diary.stats(diary.lessons().filter(row=>row.day>=start&&row.day<=today));
     const time=minutes<60?minutes+' мин':Math.floor(minutes/60)+' ч'+(minutes%60?' '+minutes%60+' мин':'');
