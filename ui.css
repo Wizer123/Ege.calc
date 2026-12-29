@@ -143,8 +143,7 @@ body {container-type:inline-size}
   #screenHome .score-dial {width:4rem;max-width:min(100%,132px)}
   #screenHome .hero-content {min-width:0}
   .screen .prepLinks button {flex-basis:100%}
-  .screen .goal-stats,.uni-options,#funding,.subject-modes,.uni-actions,.fund-grid,.mock-summary,.scorePair {grid-template-columns:minmax(0,1fr)}
-  #mockTracker .mock-summary>div {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .screen .goal-stats,.uni-options,#funding,.subject-modes,.uni-actions,.fund-grid,.scorePair {grid-template-columns:minmax(0,1fr)}
   #mockTabs,#timeWindow,#subjTabs {flex-direction:column}
   #screenCalc .top-actions {max-width:100%}
   #screenCalc #pickBtnText {white-space:normal}

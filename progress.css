@@ -5,7 +5,7 @@
 #screenMocks>.heading button:last-child {color:white;background:var(--gradient);border:none}
 #mockTabs {display:flex;margin-bottom:12px}
 #mockTabs .seg-tab {padding:8px 2px;min-height:42px;flex:1;font-size:.88rem}
-#timeWindow,.progressHead,.heatDates,.heatHeader,.heatKey,.appointment,.compare23,.diffLine,.scoreShift {display:flex;align-items:center;gap:8px}
+#timeWindow,.progressHead,.heatKey,.appointment,.compare23,.diffLine,.scoreShift {display:flex;align-items:center;gap:8px}
 #timeWindow {gap:6px;margin-bottom:10px}
 #timeWindow button,.addScore,.textAction,.calendarLink {font-weight:650;font-size:.83rem;border:0;color:var(--purple);background:none;min-height:38px}
 #timeWindow button {color:var(--muted);flex:1;border-radius:12px;min-width:0;padding:4px}
@@ -17,13 +17,7 @@
 .calendarLink {width:100%;margin-top:10px;border-radius:12px}
 #mockTracker select,.sheet23 select,.sheet23 input {width:100%;min-width:0;background:var(--card-2);border:1px solid var(--border);color:var(--text);border-radius:13px;font:inherit;padding:12px;min-height:46px;font-size:1rem}
 #mockTracker #mockSet,#mockTracker #singleMockSubjInput {margin-bottom:12px;background:var(--card);font-weight:650}
-#mockTracker .mock-summary {font-size:.83rem}
-#mockTracker .mock-summary strong {font-size:1.65rem;letter-spacing:-.03em}
-#mockTracker .mock-summary>div:last-child {text-align:right}
-#mockTracker .mock-summary>div:nth-child(2) {text-align:center}
-#mockTracker .mock-change {margin-top:3px}
 #mockTracker .result .chart {margin:6px 0 9px;display:block}
-#mockTracker .mock-progress {height:5px;margin:6px 0}
 #mockTracker .estimateBox {color:var(--muted);font-size:.82rem;margin-top:12px;border-top:1px solid var(--border);padding-top:12px}
 .estimate summary {cursor:pointer;color:var(--text);font-size:.91rem;font-weight:600;min-height:30px}
 .estimate summary::marker,.estimate strong {color:var(--purple)}
@@ -59,10 +53,6 @@
 .up23,.dailyScore {color:var(--mint)}
 .down23 {color:var(--bad)}
 #compareResult small {margin-bottom:10px}
-#calendarView .heatHeader {gap:15px;justify-content:space-between;color:var(--muted);font-size:.84rem}
-.heatHeader b {display:block;color:var(--text);font-size:1.5rem;line-height:1.35;letter-spacing:-.03em}
-.heatHeader span:last-child b {color:var(--purple)}
-.heatDates {margin:12px 0 10px;font-size:.84rem;font-weight:650}
 .heatLayout {display:grid;grid-template-columns:22px 1fr;gap:6px}
 .heatMatrix {display:grid;grid-template-columns:repeat(13,1fr);grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px}
 .heatLabels {display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font-size:.69rem}
@@ -70,10 +60,6 @@
 .heatMatrix button:disabled {opacity:.25}
 .heatKey i {width:12px;border-radius:3px}
 .heatMatrix button[aria-pressed=true] {outline:2px solid var(--text);outline-offset:1px}
-#activity [data-count="1"] {background:color-mix(in srgb,var(--purple) 34%,var(--track))}
-#activity [data-count="2"] {background:color-mix(in srgb,var(--purple) 62%,var(--track))}
-#activity [data-count="3"] {background:var(--purple)}
-#activity [data-count="4"] {background:var(--mint)}
 .heatKey {gap:5px;justify-content:end;color:var(--muted);font-size:.73rem;margin:10px 0 12px}
 .appointment {padding:10px 0}
 .appointment>div {margin-right:auto;overflow-wrap:anywhere;min-width:0}
@@ -89,7 +75,6 @@ body:has(.away)::after {opacity:0}
   #screenHome .progressHead h2 {font-size:1rem}
   .addScore {padding:0 8px;font-size:.77rem}
   #mockTabs .seg-tab {font-size:.79rem}
-  #mockTracker .mock-summary {font-size:.74rem}
   .sheet23 {padding:14px}
   .when23 {grid-template-columns:1fr}
   .heatMatrix {gap:3px}
@@ -97,7 +82,6 @@ body:has(.away)::after {opacity:0}
 
 #quickForm .btn {margin-top:20px}
 #quickPoints {font-size:1.28rem}
-#screenMocks #mockTracker .mock-change {line-height:1.35}
 #screenMocks .progressHead h2 {margin:0}
 .sheet23 input[type=date],.sheet23 input[type=time] {color-scheme:inherit}
 #prefs #autoMenu {width:20px;height:20px;flex:none}

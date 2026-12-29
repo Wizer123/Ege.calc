@@ -98,10 +98,39 @@ function renderInsights(rows,key){
 function openComparison(rows,key){
   const pick=byId('comparePick'),result=byId('compareResult');
   byId('compareTitle').textContent=key?SUBJECTS[key].name:'Сумма баллов';
-  const options=rows.map((m,i)=>`<option value="${i}">${safe(m.d)} · ${scoreOf(m)} б. · №${i+1}</option>`).reverse().join('');
-  pick.innerHTML=['Первая работа','Вторая работа'].map((title,i)=>`<label>${title}<select>${options}</select></label>`).join('');
+  const detailed=rows.map(m=>key && hasTaskBreakdown(key,m));
+  const pairs=detailed.filter(Boolean).length;
+  pick.innerHTML=['Первая работа','Вторая работа'].map(title=>`<label>${title}<select></select></label>`).join('');
   const [a,b]=pick.querySelectorAll('select');
-  a.value=rows.length-2;
+  function options(only){
+    const choices=[];
+    rows.forEach((m,i)=>{
+      if(only&&!detailed[i])return;
+      const tag=!key?'':detailed[i]?' · задания':m.full?' · из суммы':' · итог';
+      const day=diary.date(localDay(m.id),{day:'2-digit',month:'2-digit',year:'2-digit'});
+      choices.push(new Option('№ '+(i+1)+' · '+day+' · '+scoreOf(m)+' б.'+tag,i));
+    });
+    const first=a.value,second=b.value;
+    a.replaceChildren(...choices.reverse());
+    b.innerHTML=a.innerHTML;
+    const keep=value=>choices.some(o=>o.value===value);
+    b.value=keep(second)?second:choices[0].value;
+    a.value=keep(first)&&first!==b.value?first:choices.find(o=>o.value!==b.value).value;
+  }
+  options(false);
+  if(pairs>=2&&pairs<rows.length){
+    const filter=document.createElement('button');
+    filter.className='detailFilter';
+    filter.textContent='Только с разбивкой · '+pairs;
+    filter.setAttribute('aria-pressed','false');
+    filter.onclick=()=>{
+      const only=filter.getAttribute('aria-pressed')!=='true';
+      filter.setAttribute('aria-pressed',only);
+      options(only);
+      pick.onchange();
+    };
+    pick.prepend(filter);
+  }
   pick.onchange=()=>{
     const sim=byId('simCompare');
     sim.hidden=true;
@@ -118,11 +147,26 @@ function openComparison(rows,key){
     if(!key){
       if(!sameSubjects(x,y))details='<p>Состав предметов отличается. Суммы напрямую несопоставимы.</p>';
       details+=[...new Set([...Object.keys(x.scores),...Object.keys(y.scores)])].map(k=>line(SUBJECTS[k].name,x.scores[k],y.scores[k])).join('');
-    }else if(x.points && y.points){
-      details='<h3>Изменения по заданиям</h3><small>Первичные баллы</small>';
-      details+=x.points.map((v,i)=>v===y.points[i]?'':line('№ '+(i+1),v,y.points[i])).join('') || '<p>По всем заданиям одинаковые баллы.</p>';
-    }else details='<p>Для сравнения по номерам нужны две работы с разбивкой по заданиям.</p>';
-    result.innerHTML=!key&&!sameSubjects(x,y)?details:`<div class="scoreShift">${scoreOf(x)} → ${scoreOf(y)} <b class="${delta<0?'down23':'up23'}">${signed(delta)}</b></div>${details}`;
+    }else if(detailed[a.value] && detailed[b.value]){
+      const changes=x.points.map((v,i)=>y.points[i]-v);
+      const up=changes.filter(n=>n>0).length,down=changes.filter(n=>n<0).length;
+      const count=changes.length;
+      details=`<h3>Задания · первичные баллы</h3>
+        <div class="taskDiff"><span class="up23">↑ ${up} лучше</span><span class="down23">↓ ${down} хуже</span><span>${count-up-down} без изменений</span></div>
+        <div class="statModes"><button aria-pressed="true">Изменения · ${up+down}</button><button aria-pressed="false">Все · ${count}</button></div>
+        <div class="taskLines">${x.points.map((v,i)=>`<div class="diffLine" ${changes[i]?'':'hidden'}>
+          <span>№ ${i+1}</span><b>${v} → ${y.points[i]} <small>из ${SUBJECTS[key].tasks[i]}</small></b>
+          <strong class="${changes[i]>0?'up23':changes[i]<0?'down23':''}">${signed(changes[i])}</strong></div>`).join('')}</div>
+        ${up+down?'':'<p>По всем заданиям одинаковые баллы.</p>'}`;
+    }else details='<p>Для сравнения по номерам нужны две работы с разбивкой по заданиям. По итоговому баллу её восстановить нельзя.</p>';
+    result.innerHTML=!key&&!sameSubjects(x,y)?details:`<div class="scoreShift">${scoreOf(x)} → ${scoreOf(y)} <b class="${delta<0?'down23':delta>0?'up23':''}">${signed(delta)}</b></div>${details}`;
+    const buttons=result.querySelectorAll('.statModes button');
+    buttons.forEach((button,i)=>button.onclick=()=>{
+      buttons.forEach(b=>b.setAttribute('aria-pressed',b===button));
+      result.querySelectorAll('.diffLine').forEach((row,n)=>row.hidden=!i&&x.points[n]===y.points[n]);
+      const empty=result.querySelector('p');
+      if(empty)empty.hidden=!!i;
+    });
   };
   pick.onchange();
   byId('compareDialog').showModal();

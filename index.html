@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 3.7 · Свой стиль · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 3.8 · Аналитика · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -472,14 +472,6 @@
     #goalGap.reached {color:var(--mint)}
     #goalExample {margin:8px 0 4px}
     #goalValue {white-space:nowrap}
-    .mock-summary {display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(.7rem,3vw,.85rem);color:var(--muted);gap:4px}
-    .mock-summary strong {display:block;color:var(--text);font-size:1.42rem;font-variant-numeric:tabular-nums}
-    .mock-summary div:first-child strong {color:var(--purple)}
-    .mock-change {margin-top:7px;font-size:.81rem}
-    .mock-status {display:flex;justify-content:space-between;font-size:.85rem;gap:6px;flex-wrap:wrap}
-    .mock-status b::before {content:"";display:inline-block;width:17px;border-top:2px dashed var(--mint);vertical-align:middle;margin-right:6px}
-    .mock-progress {height:7px;border-radius:6px;background:var(--track);overflow:hidden;margin:10px 0 6px}
-    .mock-progress div {height:100%;background:var(--mint);border-radius:inherit}
     .result svg.chart {height:auto;max-height:230px}
     .result .chart .value {fill:var(--text);stroke:var(--card);stroke-width:3px;paint-order:stroke}
     .result .chart .target {stroke:var(--mint)}
@@ -497,8 +489,8 @@
 #syncStatus {color:var(--muted);overflow-wrap:anywhere}
 #syncDelete {color:var(--bad)}
 </style>
-<link rel="stylesheet" href="./ui.css?v=3001">
-<link rel="stylesheet" href="./progress.css?v=3001">
+<link rel="stylesheet" href="./ui.css?v=38">
+<link rel="stylesheet" href="./progress.css?v=38">
 <link rel="stylesheet" href="./simulator.css?v=3001">
 <link rel="stylesheet" href="./compare.css?v=281">
 <link rel="stylesheet" href="./journal.css?v=291">
@@ -510,6 +502,7 @@
   <link rel="stylesheet" href="./navigation.css?v=35">
   <link rel="stylesheet" href="./plan.css?v=36">
   <link rel="stylesheet" href="./personal.css?v=37">
+  <link rel="stylesheet" href="./analytics.css?v=38">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
@@ -521,7 +514,7 @@
   <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7 1-5.1 5 1.2 7L12 18l-6.2 3.5 1.2-7-5.1-5 7-1z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
 </svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>3.7</small></strong>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>3.8</small></strong>
 <button id="openFinder" aria-label="Найти функцию" aria-haspopup="dialog"><svg class="glyph" aria-hidden="true"><use href="#i-search"/></svg><span>Найти</span></button>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
   <div id="storageNotice" role="alert" class="card" hidden></div>
@@ -681,6 +674,7 @@
   <div class="card" data-section="about" hidden>
     <button id="checkRelease" class="btn-sec">Проверить обновления</button>
     <p id="releaseStatus" role="status"></p>
+    <h3>3.8 · Аналитика</h3><p>В «Пробниках» можно выбрать точку на графике, посмотреть средние баллы и разброс, сравнить работы по заданиям. В календаре появилась тепловая карта с фильтром по предметам, итогами месяца и сериями занятий.</p>
     <h3>3.7 · Свой стиль</h3><p>В настройках главного экрана выбери готовую раскладку или собери свою. Перетащи карточки, задай размер и закрепи любимые функции. В оформлении появились четыре темы, свой цвет, шрифт, скругление и скорость анимаций.</p>
     <h3>3.6 · Персональный план</h3><p>В «Учёбе» выбери время, выходные, приоритетные предметы и номера. Меняй занятия и переноси их на другие дни прямо в плане.</p>
     <h3>3.5 · Новая навигация</h3><p>Открой «Учёбу», чтобы записать занятие, составить план или найти шаблон Python. Кнопка «Найти» вверху экрана покажет все функции и объяснит, для чего они нужны.</p>
@@ -793,7 +787,7 @@
     <p class="muted">Для ручного переноса экспортируй данные и выбери «Объединить прогресс» на другом устройстве. Пробники, занятия и избранное добавятся без повторов.</p>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 3.7 · Свой стиль</center>
+  <center class="muted">Ege.calc 3.8 · Аналитика</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
@@ -1108,7 +1102,10 @@
       <div id="mockModeFull" style="display:none">
         <select id="mockSet" aria-label="Набор предметов в пробниках" hidden></select>
 <div class="card result"><div id="mockChartLatest"></div>
-        <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="mockChart" viewBox="0 0 320 140"></svg>
+        <div class="scorePlot">
+          <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="mockChart" viewBox="0 0 320 140"></svg>
+          <input type="range" min="0" step="1" aria-label="Пробник на графике" hidden>
+        </div>
         <div id="mockChartGoal"></div><div id="teamInsights"></div></div>
         <section id="mockListSection">
           <h2>История</h2>
@@ -1122,7 +1119,10 @@
       <div id="mockModeSingle">
         <select id="singleMockSubjInput" aria-label="Предмет для аналитики" onchange="selectSingleMockSubj(this.value)"></select>
 <div class="card result"><div id="singleMockChartLatest"></div>
-        <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="singleMockChart" viewBox="0 0 320 140"></svg>
+        <div class="scorePlot">
+          <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="singleMockChart" viewBox="0 0 320 140"></svg>
+          <input type="range" min="0" step="1" aria-label="Пробник на графике" hidden>
+        </div>
         <div id="singleMockChartGoal"></div><div id="personalInsights"></div></div>
 <details class="card study" id="analysisPanel"><summary>Все задания и ошибки</summary><div id="analysisBody"></div></details>
         <section id="singleMockListSection">
@@ -1351,7 +1351,7 @@
   </dialog>
   <script src="./python-templates.js?v=35"></script>
   <script src="./personal-plan.js?v=36"></script>
-  <script src="./diary.js?v=36"></script>
+  <script src="./diary.js?v=38"></script>
   <script src="./prep.js?v=35"></script>
   <script src="./journal.js?v=31"></script>
   <script>
@@ -2845,6 +2845,8 @@
       const goal = byId(svgEl.id+'Goal');
       svgEl.toggleAttribute('hidden', !stats);
       if (!stats) {
+        svgEl.nextElementSibling.hidden=true;
+        svgEl.nextElementSibling.oninput=null;
         summary.textContent = target === null ? 'Пробники' : 'Цель на экзамене — ' + target;
         goal.innerHTML = periodDays
           ? '<p class="muted">За этот период нет пробников. Выбери «Всё время» или добавь результат.</p>'
@@ -2852,20 +2854,7 @@
         svgEl.innerHTML = '';
         return;
       }
-      const {last, delta, best, mean, percent, gap} = stats;
-      const change = delta === null ? 'Первый пробник' :
-        `<b class="${delta<0?'mock-delta-dn':'mock-delta-up'}">${delta>0?'+':''}${delta}</b> к прошлому пробнику`;
-      summary.innerHTML = `<div class="mock-summary">
-        <div>Последний<strong>${last}</strong></div>
-        <div>Средний<strong>${mean.toLocaleString('ru-RU',{maximumFractionDigits:1})}</strong></div>
-        <div>Лучший<strong>${best}</strong></div></div>
-        <div class="mock-change muted">${change}</div>`;
-      if (target===null) {
-        goal.innerHTML = '<small class="muted">Цель профиля относится к другому набору ЕГЭ.</small>';
-      } else goal.innerHTML = `<div class="mock-status"><b>Цель · ${target}</b><span>${percent}%</span></div>
-        <div class="mock-progress"><div style="width:${percent}%"></div></div>
-        <small class="muted">${gap ? 'Осталось набрать баллов: '+gap : '✓ Цель достигнута'}</small>`;
-      drawSeries(svgEl,items,maxVal,target);
+      mockAnalytics.draw(svgEl,items,maxVal,target,stats);
     }
 
     function drawSeries(svgEl,items,maxVal,target){
@@ -2941,12 +2930,14 @@
       if(mixed){
         byId('mockChart').setAttribute('hidden','');
         byId('mockChart').replaceChildren();
+        byId('mockChart').nextElementSibling.hidden=true;
+        byId('mockChart').nextElementSibling.oninput=null;
         byId('mockChartLatest').textContent='Последний пробник · '+list.at(-1).sum+' б.';
         byId('mockChartGoal').replaceChildren();
       }else {
         const subjectCount = list.length ? Object.keys(list[0].scores).length : state.selected.length;
         const matches = !list.length || signature(list[0]) === state.selected.slice().sort().join(',');
-        drawChart(byId('mockChart'),list.map(m=>({val:m.sum,d:m.d})),subjectCount*100,matches?targetScore():null);
+        drawChart(byId('mockChart'),list.map(m=>({val:m.sum,d:m.d,id:m.id})),subjectCount*100,matches?targetScore():null);
       }
       byId('mockListSection').hidden=!list.length;
       document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, r) => {
@@ -2985,7 +2976,7 @@
       renderInsights(list,singleMockSubjKey);
       showAnalysis(singleMockSubjKey,list);
       errorBook.refresh(list);
-      drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, subjectGoal(singleMockSubjKey));
+      drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d, id: m.id })), 100, subjectGoal(singleMockSubjKey));
       const dates=new Map();
       for(const m of list)dates.set(m.d,(dates.get(m.d)||0)+1);
       byId('singleMockListSection').hidden=!list.length;
@@ -3213,13 +3204,14 @@
   <script src="./data/branches-2026.js?v=34"></script>
   <script src="./admission.js?v=34"></script>
   <script src="./compare.js?v=37"></script>
-  <script src="./study.js?v=36"></script>
-  <script src="./smart.js?v=36"></script>
+  <script src="./study.js?v=38"></script>
+  <script src="./smart.js?v=38"></script>
+  <script src="./analytics.js?v=38"></script>
   <script src="./sync.js?v=33"></script>
   <div id="feedback" role="status" hidden></div>
   <script src="./ui.js?v=37"></script>
-  <script src="./progress.js?v=29"></script>
-  <script src="./planner.js?v=36"></script>
+  <script src="./progress.js?v=38"></script>
+  <script src="./planner.js?v=38"></script>
   <dialog id="simulator" aria-labelledby="simTitle">
     <div class="simHeader">
       <button id="simBack" class="square" aria-label="Назад" autofocus><svg class="glyph" aria-hidden="true"><use href="#i-back"/></svg></button>
@@ -3292,7 +3284,7 @@
   </dialog>
   <script src="./choices.js?v=341"></script>
   <script src="./plan-ui.js?v=36"></script>
-  <script src="./navigation.js?v=37"></script>
+  <script src="./navigation.js?v=38"></script>
   <script src="./home-editor.js?v=37"></script>
   <script src="./updates.js?v=33"></script>
   <script src="./simulator.js?v=35"></script>

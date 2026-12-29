@@ -23,11 +23,18 @@ function streaks(done,today){
   return {best,current:prev>=today-1?run:0};
 }
 
-function studyActivity(){
-  const days={...state.studyDone};
-  for(const r of personalPlan.saved())if(r.done)days[r.day+'-week']=true;
-  for(const r of diary.lessons())days[r.day+'-diary']=true;
+function studyActivity(subject=''){
+  const days={};
+  for(const key of Object.keys(state.studyDone||{}))if(!subject||key.endsWith('-'+subject))days[key]=true;
+  for(const r of personalPlan.saved())if(r.done&&(!subject||r.s===subject))days[r.day+'-week']=true;
+  for(const r of diary.lessons())if(!subject||r.s===subject)days[r.day+'-diary']=true;
   return days;
+}
+function activityStreaks(subject,today){
+  const {current,best}=streaks(studyActivity(subject),today);
+  const length=n=>n+' '+words(n,['день','дня','дней']);
+  return `<div class="heatRuns"><span>Серия сейчас<b>${length(current)}</b></span>
+    <span>Рекорд<b>${length(best)}</b></span></div>`;
 }
 function renderRewards(){
   const today=studyToday();

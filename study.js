@@ -1,9 +1,12 @@
 // Only explicit snapshots count. A total alone does not identify missed tasks.
+function hasTaskBreakdown(key,m){
+  const {tasks}=SUBJECTS[key];
+  return m.s===key && Array.isArray(m.points) && m.points.length===tasks.length &&
+    tasks.every((max,i)=>Number.isInteger(m.points[i]) && m.points[i]>=0 && m.points[i]<=max);
+}
 function taskReport(key, records) {
   const {tasks,scale} = SUBJECTS[key];
-  const rows = records.filter(m => m.s === key && Array.isArray(m.points) &&
-    m.points.length === tasks.length && tasks.every((max,i) =>
-      Number.isInteger(m.points[i]) && m.points[i]>=0 && m.points[i]<=max));
+  const rows = records.filter(m => hasTaskBreakdown(key,m));
   const count = rows.length;
   if (!count) return {count, items:[]};
   const items = tasks.map((max,i) => {

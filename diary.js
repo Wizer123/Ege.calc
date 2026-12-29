@@ -163,7 +163,7 @@ const diary=(()=>{
   }
   function monthView(list){
     const first=monthStart(day),end=monthStart(day,1),today=studyToday();
-    const month=list.filter(r=>r.day>=first&&r.day<end);
+    const month=list.filter(r=>r.day>=first&&r.day<end&&r.day<=today);
     const minutes=new Map();
     for(const r of month)minutes.set(r.day,(minutes.get(r.day)||0)+r.minutes);
     const picked=month.filter(r=>r.day===day);
@@ -175,6 +175,8 @@ const diary=(()=>{
        }).join('')}</div>
        <div class="dKey">${['1–29','30–59','60–89','90+ мин'].map((x,i)=>`<span><i data-heat31="${i+1}"></i>${x}</span>`).join('')}</div>
        ${summary(month,'Дней с занятиями · '+minutes.size)}
+       ${activityStreaks(filter,today)}
+       <small>Серии за всё время учитывают занятия и выполненные пункты плана.</small>
        <div class="dFlex"><h3>${date(day,{day:'numeric',month:'long'})}</h3><button class="dLink" data-action="daylog">+ Занятие</button></div>
        ${picked.map(r=>entry(r)).join('')||'<small>Нет занятий за этот день.</small>'}`;
   }

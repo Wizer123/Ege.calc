@@ -1,54 +1,114 @@
 // Planned times are absolute instants. Study-day keys are local calendar dates.
-function activityDays(today){
-  const counts=new Map();
-  function add(day){
-    if(day<=today)counts.set(day,(counts.get(day)||0)+1);
+function activityDays(today,subject){
+  const days=new Map();
+  function get(day){
+    if(!days.has(day))days.set(day,{records:0,minutes:0,total:0,right:0});
+    return days.get(day);
   }
-  for(const r of diary.lessons())add(r.day);
-  for(const r of personalPlan.saved())if(r.done)add(r.day);
-  for(const key of Object.keys(state.studyDone||{}))add(+key.split('-')[0]);
-  for(const m of [...state.singleMocks,...state.fullMocks])add(localDay(m.id));
-  return counts;
+  const matches=s=>!subject||subject===s;
+  for(const r of diary.lessons()){
+    if(r.day>today||!matches(r.s))continue;
+    const d=get(r.day),stats=diary.stats([r]);
+    d.records++;
+    d.minutes+=stats.minutes;
+    d.total+=stats.total;
+    d.right+=stats.right;
+  }
+  for(const r of personalPlan.saved())if(r.done&&r.day<=today&&matches(r.s))get(r.day).records++;
+  for(const key of Object.keys(state.studyDone||{})){
+    const [day,s]=key.split('-');
+    if(+day<=today&&matches(s))get(+day).records++;
+  }
+  for(const m of [...state.singleMocks,...state.fullMocks]){
+    const day=localDay(m.id);
+    if(day<=today&&(matches(m.s)||Number.isFinite(m.scores?.[subject])))get(day).records++;
+  }
+  return days;
 }
 function dateLabel(day){
   return new Date(day*dayMs).toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
 }
-let selectedDay=studyToday();
+let selectedDay=studyToday(),activitySubject='',activityMetric='minutes';
+const heatScales={
+  minutes:{name:'Время',steps:[1,30,60,90],unit:'мин'},
+  total:{name:'Задачи',steps:[1,5,10,20],unit:'задач'},
+  records:{name:'Записи',steps:[1,2,3,4],unit:'записи'}
+};
 function drawActivity(today){
-  const counts=activityDays(today);
-  const start=today-(today+3)%7-12*7;
+  const days=activityDays(today,activitySubject);
+  const start=diary.week(today)-12*7;
   selectedDay=Math.min(today,Math.max(start,selectedDay));
-  let active=0,marks='';
+  const scale=heatScales[activityMetric];
+  const label=d=>diary.date(d,{month:'short'});
+  let marks='',months='',active=0;
   for(let day=start;day<start+91;day++){
-    const count=counts.get(day)||0;
-    if(count)active++;
-    marks+=`<button data-heat="${day}" data-count="${Math.min(count,4)}" aria-pressed="${selectedDay===day}"
-      aria-label="${dateLabel(day)}, записей ${count}" ${day>today?'disabled':''}></button>`;
+    const value=days.get(day)?.[activityMetric]||0;
+    if(value)active++;
+    if((day-start)%7===0&&(day===start||label(day)!==label(day-7))){
+      const col=(day-start)/7+1;
+      if(col!==1||label(day)===label(day+7))months+=`<span style="grid-column:${col};${col===13?'justify-self:end':''}">${label(day)}</span>`;
+    }
+    const level=scale.steps.filter(cut=>value>=cut).length;
+    marks+=`<button data-heat="${day}" data-count="${level}" aria-pressed="${selectedDay===day}"
+      aria-label="${dateLabel(day)}, ${scale.name.toLowerCase()} — ${value}${activityMetric==='minutes'?' мин':''}" ${day>today?'disabled':''}></button>`;
   }
-  const {current}=streaks(studyActivity(),today);
-  byId('activity').innerHTML=`<div class="heatHeader"><span>Активных дней<b>${active}</b></span><span>Серия занятий<b>${current} ${words(current,['день','дня','дней'])}</b></span></div>
-    <div class="heatDates">${dateLabel(start)} — ${dateLabel(today)}</div>
-    <div class="heatLayout"><div class="heatLabels"><span>Пн</span><span>Ср</span><span>Пт</span><span>Вс</span></div>
+  const month=diary.iso(selectedDay).slice(0,7);
+  let minutes=0,total=0,right=0;
+  for(const [day,d] of days)if(d.minutes&&diary.iso(day).startsWith(month)){
+    minutes+=d.minutes;total+=d.total;right+=d.right;
+  }
+  const selected=days.get(selectedDay);
+  const detail=activityMetric==='records'?'Записей · '+(selected?.records||0):
+    selected?.minutes?diary.duration(selected.minutes)+' · верно '+selected.right+' из '+selected.total:'В дневнике пусто';
+  const modes=Object.entries(heatScales).map(([key,item])=>
+    `<button data-metric="${key}" aria-pressed="${activityMetric===key}">${item.name}</button>`).join('');
+  const legend=scale.steps.map((n,i)=>`<i data-count="${i+1}"></i>${n}+`).join(' ');
+  byId('activity').innerHTML=`<div class="progressHead"><h2>Активность</h2>
+      <button class="textAction" id="heatMonth">По месяцам →</button></div>
+    <select id="heatSubject" aria-label="Предмет на карте"><option value="">Все предметы</option>${diary.subjectOptions(activitySubject)}</select>
+    <div class="statModes" role="group" aria-label="Показатель активности">${modes}</div>
+    <div class="heatLayout"><div class="heatMonths">${months}</div>
+      <div class="heatLabels"><span>Пн</span><span>Ср</span><span>Пт</span><span>Вс</span></div>
       <div class="heatMatrix">${marks}</div></div>
-    <div class="heatKey">Меньше <i></i><i data-count="1"></i><i data-count="2"></i><i data-count="3"></i><i data-count="4"></i> Больше</div>
-    <small>Цвет показывает число занятий и пробников за день. Нажми на дату, чтобы открыть записи.</small>`;
+    <div class="heatKey"><span>${active} ${words(active,['день','дня','дней'])}</span>${legend} ${scale.unit}</div>
+    <button class="heatPicked" aria-controls="dayPlan"><b>${dateLabel(selectedDay)}</b><span>${detail}</span>${glyph('next')}</button>
+    <h3 class="heatPeriod">Дневник · ${diary.date(selectedDay,{month:'long',year:'numeric'})}</h3>
+    <div class="heatTotals"><span>Время<b>${diary.duration(minutes)}</b></span><span>Задач<b>${total}</b></span><span>Верно<b>${right}</b></span></div>
+    ${activityStreaks(activitySubject,today)}
+    <small>${activityMetric==='records'?'Записи включают занятия, выполненные пункты плана и пробники.':'Время и задачи берём из дневника.'} Серия учитывает занятия и выполненные пункты плана за всё время.</small>`;
+  byId('heatMonth').onclick=()=>diary.open('month',activitySubject,0,selectedDay);
+  byId('heatSubject').onchange=e=>{
+    activitySubject=e.target.value;
+    renderCalendar();
+    byId('heatSubject').focus({preventScroll:true});
+  };
 }
 function drawDay(){
   const day=selectedDay;
-  const mocks=[...state.singleMocks,...state.fullMocks].filter(m=>localDay(m.id)===day);
-  let body=mocks.map(m=>`<p class="dailyScore">${m.s?SUBJECTS[m.s].name:'Сумма'} · ${scoreOf(m)} б.</p>`).join('');
-  for(const r of diary.lessons().filter(item=>item.day===day))
+  const mocks=[...state.singleMocks,...state.fullMocks].filter(m=>localDay(m.id)===day&&(!activitySubject||m.s===activitySubject||Number.isFinite(m.scores?.[activitySubject])));
+  let body=mocks.map(m=>`<p class="dailyScore">${activitySubject?SUBJECTS[activitySubject].name:m.s?SUBJECTS[m.s].name:'Сумма'} · ${m.scores?.[activitySubject]??scoreOf(m)} б.</p>`).join('');
+  for(const r of diary.lessons().filter(item=>item.day===day&&(!activitySubject||item.s===activitySubject)))
     body+=`<p class="dailyScore">${SUBJECTS[r.s].name} · ${r.minutes} мин · № ${r.rows.map(row=>row[0]).join(', ')}</p>`;
+  if(activitySubject)body+=(body?'':'<p>Нет записей по предмету.</p>')+'<h3>План по всем предметам</h3>';
   body+=planUI.checklist(day,true);
   byId('dayPlan').innerHTML=`<div class="progressHead"><h3>${dateLabel(day)}</h3><button class="textAction" id="jumpToday">Сегодня</button></div>${body||'<p>На этот день нет занятий.</p>'}`;
   planUI.bind(byId('dayPlan'),day);
   byId('jumpToday').onclick=()=>{selectedDay=studyToday();renderCalendar()};
 }
 byId('activity').onclick=e=>{
-  if(!e.target.dataset.heat)return;
-  selectedDay=+e.target.dataset.heat;
-  renderCalendar();
-  byId('dayPlan').scrollIntoView({block:'center'});
+  const button=e.target.closest('button');
+  if(!button)return;
+  const {heat,metric}=button.dataset;
+  if(button.matches('.heatPicked'))return byId('dayPlan').scrollIntoView({block:'center'});
+  if(metric){
+    activityMetric=metric;
+    drawActivity(studyToday());
+    byId('activity').querySelector('[data-metric="'+metric+'"]').focus({preventScroll:true});
+  }else if(heat){
+    selectedDay=+heat;
+    renderCalendar();
+    byId('activity').querySelector('[data-heat="'+heat+'"]').focus({preventScroll:true});
+  }
 };
 function renderCalendar(){
   if(byId('calendarView').hidden)return;
