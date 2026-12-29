@@ -23,7 +23,7 @@ class Cloud(unittest.TestCase):
         return self.call('pair',code=code).json['session']
 
     def test_release(self):
-        self.assertEqual(self.client.get("/health").json, {"version":"3.4.1"})
+        self.assertEqual(self.client.get("/health").json, {"version":"3.5"})
 
     def test_code(self):
         with self.db:

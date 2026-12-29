@@ -28,20 +28,21 @@ const prep=(()=>{
     return `<div class="prepMeter" aria-hidden="true">${a.map(v=>`<i data-level="${v}"></i>`).join('')}</div>`;
   }
   function home(k){
-    byId('overview').innerHTML=state.selected.map(s=>{
+    byId('overview').innerHTML=`<div class="subjectHeader"><h2>Мои предметы</h2><button data-go="subjects">Изменить</button></div>
+      <div class="scoreLegend"><span>Открыть калькулятор</span><span>Балл / цель</span></div>`+state.selected.map(s=>{
       const score=getSec(s), goal=subjectGoal(s), rows=subjectHistory(state,s), last=rows.at(-1)?.v;
       const delta=rows.length>1?last-rows.at(-2).v:null;
       return `<button data-key="${s}" aria-label="${SUBJECTS[s].name}, калькулятор ${score}, цель ${goal}">
-        <span>${subjectIcon(s)} ${SUBJECTS[s].short}</span>
+        <span>${subjectIcon(s)} ${SUBJECTS[s].name}</span>
         <b>${score} <small>/ ${goal}</small></b>
         <span class="meter"><i style="width:${Math.min(100,score*100/goal)}%"></i></span>
-        <small>Пробник ${last??'—'}${delta? ` <em class="${delta>0?'rise':'fall'}">${signed(delta)}</em>`:''}</small>
+        ${last==null?'':`<small>Пробник ${last}${delta? ` <em class="${delta>0?'rise':'fall'}">${signed(delta)}</em>`:''}</small>`}
       </button>`;
     }).join('');
     const a=levels(k), learned=a.filter(v=>v===3).length, count=pending(k);
     const plan=Object.values(state.plans||{}).filter(p=>!p.deleted && p.at>Date.now()).sort((a,b)=>a.at-b.at)[0];
     const box=byId('homePrep');
-    box.innerHTML=`<div class="prepLine"><h2>Подготовка</h2><select aria-label="Предмет на главной" id="homeSubject">${options(state.selected,k)}</select></div>
+    box.innerHTML=`<div class="prepLine"><h2>Прогресс</h2><select aria-label="Предмет на главной" id="homeSubject">${options(state.selected,k)}</select></div>
       <div id="homeMastery"><div class="prepLine prepCount"><span data-level="3"><i aria-hidden="true"></i>Освоено заданий</span><strong>${learned} из ${a.length}</strong></div>
       ${meter(k)}
       ${a.some(v=>v===1 || v===2) ? `<div class="prepLegend">${[1,2].filter(v=>a.includes(v)).map(v=>

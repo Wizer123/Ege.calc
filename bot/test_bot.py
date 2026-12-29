@@ -50,7 +50,7 @@ class Bot(unittest.TestCase):
         sim=self.reply("/simulator")
         self.assertIn("Рядом",sim["text"])
         self.assertTrue(sim["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("?section=simulator"))
-        self.assertIn("3.4.1",self.reply("/help")["text"])
+        self.assertIn("3.5",self.reply("/help")["text"])
         self.assertIn("Список поступления",self.reply("/favorites")["text"])
 
     def test_home_settings(self):

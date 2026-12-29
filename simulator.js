@@ -292,6 +292,8 @@
     };
     if (!count('saved')) notes.saved = tokens.length ? 'По этому запросу в избранном ничего нет.' : 'Открой направление и нажми «В избранное».';
     if (!count('all')) notes.all = tokens.length ? 'Совпадений с известным проходным для выбранных ЕГЭ и основы обучения нет.' : 'Нет совпадений с известным проходным. Попробуй изменить баллы или основу обучения.';
+    if (!tokens.length && !count('all') && !session.marks.some(Boolean))
+      notes.all = 'Передвинь ползунок суммы или укажи баллы по предметам. Калькулятор останется без изменений.';
     if (session.noData) notes.all = 'Подключись к сети и повтори загрузку.';
     byId('simMessage').textContent = notes[view];
     session.list = groups[view];

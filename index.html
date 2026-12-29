@@ -16,7 +16,7 @@
       document.head.append(sdk);
     });
   </script>
-  <title>Ege.calc 3.4.1 · Admission Pro · ЕГЭ 2026–2027</title>
+  <title>Ege.calc 3.5 · Подготовка и поступление · ЕГЭ 2026–2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <style>
@@ -484,7 +484,6 @@
     .result .chart .value {fill:var(--text);stroke:var(--card);stroke-width:3px;paint-order:stroke}
     .result .chart .target {stroke:var(--mint)}
     .result .chart[hidden] {display:none}
-    #singleMockScore {min-width:0}
 </style>
 <link rel="stylesheet" href="./look.css?v=3001">
 <link rel="stylesheet" href="./study.css?v=19">
@@ -508,10 +507,20 @@
 <link rel="stylesheet" href="./home.css?v=32">
 <link rel="stylesheet" href="./practice.css?v=33">
   <link rel="stylesheet" href="./choices.css?v=341">
+  <link rel="stylesheet" href="./navigation.css?v=35">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"/></symbol><symbol id="i-calc" viewBox="0 0 24 24"><path d="M5 2H19V22H5Z M8 6H16 M9 11h.1 M15 11h.1 M9 15h.1 M15 15h.1 M9 19h.1 M15 19h.1"/></symbol><symbol id="i-uni" viewBox="0 0 24 24"><path d="M2 9 12 3 22 9Z M5 12v6 M10 12v6 M14 12v6 M19 12v6 M2 21H22"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V14 M10 20V9 M16 20V12 M22 20V4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.1 2.8 3-1.3 2.1.7 1.9 1.9.6v3l-2.3.5-1 2 1 2-3 2-2-1.5-2 .5L13 22h-3l-.7-2.2-2-.8-2 1-2.6-3 1.3-2-.7-2L1 12v-3l2.5-.5 1-2-.6-1.6 2.5-2 2 1.3L10 4Z M15.7 12a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2 M7 7l5-5 5 5 M4 11v10h16V11"/></symbol><symbol id="i-date" viewBox="0 0 24 24"><path d="M3 6H21V21H3Z M7 3V8 M17 3V8 M3 11H21"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 6h1 M3 12h1 M3 18h1 M9 6h12 M9 12h12 M9 18h12"/></symbol><symbol id="i-medal" viewBox="0 0 24 24"><path d="M18 9A6 6 0 1 1 6 9a6 6 0 1 1 12 0 M8 14l-3 7 5-1 2-5 2 5 5 1-3-7"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9 M6 4h4v4H6Z M14 10h4v4h-4Z M8 16h4v4H8Z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14 M12 5v14"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1 0 7"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 12h.1"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z"/></symbol></svg>
-<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>3.4.1</small></strong>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 3 10 21"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.5 7 1-5.1 5 1.2 7L12 18l-6.2 3.5 1.2-7-5.1-5 7-1z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+</svg>
+<header class="brand"><strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 11L15 3 28 11M4 18L15 11 26 18M8 24L15 20 22 24" fill="none" stroke="var(--purple)" stroke-width="4"/></svg>Ege.calc <small>3.5</small></strong>
+<button id="openFinder" aria-label="Найти функцию" aria-haspopup="dialog"><svg class="glyph" aria-hidden="true"><use href="#i-search"/></svg><span>Найти</span></button>
 <button class="square" id="gear" aria-label="Настройки"><svg class="glyph" aria-hidden="true"><use href="#i-gear"/></svg></button></header>
   <div id="storageNotice" role="alert" class="card" hidden></div>
 <aside id="updateNotice" hidden aria-label="Обновление приложения">
@@ -519,21 +528,47 @@
   <div><button id="installRelease">Обновить</button><button id="deferRelease">Позже</button></div>
   <small id="updateError" role="status"></small>
 </aside>
+<dialog id="finder" aria-labelledby="finderTitle">
+  <div class="findHead"><h2 id="finderTitle">Все функции</h2>
+    <button id="closeFinder" class="square" aria-label="Закрыть поиск"><svg class="glyph" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="findField"><svg class="glyph" aria-hidden="true"><use href="#i-search"/></svg><input id="findQuery" type="search" autocomplete="off" aria-label="Найти функцию" placeholder="Например, ошибки или Python" enterkeyhint="go"></div>
+  <span role="status" class="visuallyHidden" id="findStatus"></span>
+  <div id="findResults"></div>
+</dialog>
 <main class="screen" id="screenHome">
   <h1>Моя подготовка</h1>
   <button class="hero" onclick="openSettings(true)" aria-label="Изменить цель" aria-describedby="goalScore remaining">
+    <svg class="summit" viewBox="0 0 200 158" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky35" x2="0.65" y2="1"><stop stop-color="var(--bright)" stop-opacity="0"/><stop offset="1" stop-color="var(--bright)" stop-opacity=".86"/></linearGradient>
+        <linearGradient id="ridge35" x2=".45" y2=".9"><stop stop-color="#fff2be"/><stop offset=".85" stop-color="var(--bright)"/></linearGradient>
+      </defs>
+      <path fill="url(#sky35)" d="M0 0h200v158H0z"/>
+      <circle fill="#ffeac4" opacity=".14" cx="155" cy="66" r="57"/>
+      <circle fill="#ffeac4" opacity=".18" cx="155" cy="66" r="45"/>
+      <circle fill="#fff1cd" cx="155" cy="66" r="35"/>
+      <path fill="#fff" opacity=".6" d="M42 55h40l-10-3-8 1-9-3zM162 32h36l-13-2-5-3z"/>
+      <path fill="var(--bright)" d="m0 122 60-47 25 19 21-23 37 23 44-35 13 12v87H0"/>
+      <path fill="url(#ridge35)" d="m4 154 26-31 48-33 12-3 37-45 15 29 22 22 36 26v39H0"/>
+      <path fill="var(--deep)" d="m127 42 15 29 22 22 36 26v39H85l16-43 22-27-7-8 12-16-5-5z"/>
+      <path fill="#151228" opacity=".51" d="m127 42 9 32 20 24-22-12-18 21-39 36h123v-27l-38-24-20-22z"/>
+      <path fill="#fff6dc" d="m127 42-37 45 18-14 3 5 7-16 6 4 5-8 10 13z"/>
+      <path fill="var(--deep)" d="m0 129 26-14 27-4 36 12 36-9 75-34v78H0"/>
+      <path fill="#161125" opacity=".68" d="m0 130 40-11 69 11 91-36v64H0"/>
+      <path fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" d="M127 43V20"/>
+      <path d="M128 20c8-4 12 4 21 0l-2 6 2 5c-8 4-14-4-21 0z" fill="#fff"/>
+    </svg>
     <span class="hero-content">
-      <span class="hero-label">Калькулятор · цель <svg aria-hidden="true" class="glyph"><use href="#i-next"/></svg></span>
+      <span class="hero-label">Цель на ЕГЭ <svg class="glyph" aria-hidden="true"><use href="#i-pen"/></svg></span>
       <span id="goalScore"></span><span id="remaining"></span>
     </span>
-    <span class="score-dial">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <circle cx="50" cy="50" r="43" fill="none" stroke="#ffffff38" stroke-width="8"/>
-        <circle id="goalArc" cx="50" cy="50" r="43" fill="none" stroke="white" stroke-linecap="round" stroke-width="8" pathLength="100" transform="rotate(-90 50 50)"/>
-      </svg>
-      <strong id="percent"></strong>
-    </span>
+    <span class="goalRail"><span><i id="goalArc"></i></span><strong id="percent"></strong></span>
   </button>
+  <div class="fastActions">
+    <button data-go="record"><svg class="glyph" aria-hidden="true"><use href="#i-plus"/></svg>Добавить пробник</button>
+    <button data-go="pass"><svg class="glyph" aria-hidden="true"><use href="#i-uni"/></svg>Куда прохожу</button>
+  </div>
   <div id="overview" aria-label="Мои предметы"></div>
   <section class="card" id="homePrep" aria-label="Моя подготовка"></section>
   <button class="card upcoming" id="upcoming" onclick="switchScreen('Mocks'); byId('timerGrid').scrollIntoView({block:'center'})"></button>
@@ -561,12 +596,12 @@
       <p>Перетащи блок за точки слева или нажми на них, чтобы выбрать место.</p>
       <div class="card">
         <label><svg class="glyph" aria-hidden="true"><use href="#i-calc"/></svg><span>Баллы по предметам</span><input role="switch" type="checkbox" checked data-block="overview"></label>
-        <label><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg><span>Подготовка</span><input role="switch" type="checkbox" checked data-block="homePrep"></label>
-        <label><svg class="glyph" aria-hidden="true"><use href="#i-date"/></svg><span>Ближайший экзамен</span><input role="switch" type="checkbox" checked data-block="upcoming"></label>
         <label><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg><span>План на сегодня</span><input role="switch" type="checkbox" checked data-block="studyPanel"></label>
+        <label><svg class="glyph" aria-hidden="true"><use href="#i-date"/></svg><span>Ближайший экзамен</span><input role="switch" type="checkbox" checked data-block="upcoming"></label>
+        <label><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg><span>Подготовка</span><input role="switch" type="checkbox" checked data-block="homePrep"></label>
         <label><svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg><span>Динамика пробников</span><input role="switch" type="checkbox" checked data-block="homeTrend"></label>
-        <label><svg class="glyph" aria-hidden="true"><use href="#i-medal"/></svg><span>Достижения</span><input role="switch" type="checkbox" checked data-block="homeAwards"></label>
         <label><svg class="glyph" aria-hidden="true"><use href="#i-uni"/></svg><span>Мои вузы</span><input role="switch" type="checkbox" checked data-block="homeUnis"></label>
+        <label><svg class="glyph" aria-hidden="true"><use href="#i-medal"/></svg><span>Достижения</span><input role="switch" type="checkbox" checked data-block="homeAwards"></label>
       </div>
       <button class="btn-sec" id="showBlocks">Показать все блоки</button>
     </section>
@@ -631,6 +666,7 @@
   <div class="card" data-section="about" hidden>
     <button id="checkRelease" class="btn-sec">Проверить обновления</button>
     <p id="releaseStatus" role="status"></p>
+    <h3>3.5 · Новая навигация</h3><p>Открой «Учёбу», чтобы записать занятие, составить план или найти шаблон Python. Кнопка «Найти» вверху экрана покажет все функции и объяснит, для чего они нужны.</p>
     <h3>3.4.1 · Списки</h3><p>Выбор предмета, даты экзамена и фильтров теперь открывается в цветах приложения. Текущий вариант отмечен галочкой.</p>
     <h3>3.4 · Admission Pro</h3><p>В разделе «Вузы» появился 291 вариант поступления в 78 населённых пунктах. Открой карточку филиала, чтобы увидеть дату проверки и источники.</p>
     <h3>3.3.1 · Информатика</h3><p>В дневнике теперь 56 шаблонов Python. Ищи их по теме, коду или номеру задания. В Telegram отправь /python 14, чтобы открыть задание № 14.</p>
@@ -707,11 +743,11 @@
     <p class="muted">Для ручного переноса экспортируй данные и выбери «Объединить прогресс» на другом устройстве. Пробники, занятия и избранное добавятся без повторов.</p>
     <input type="file" hidden id="restore" accept=".json,application/json"><p id="message" role="status"></p>
   </div>
-  <center class="muted">Ege.calc 3.4.1 · Admission Pro</center>
+  <center class="muted">Ege.calc 3.5 · Подготовка и поступление</center>
 </dialog>
 
   <!-- ЭКРАН 1: КАЛЬКУЛЯТОР -->
-  <div class="screen active" id="screenCalc"><div class="heading"><h1>Баллы</h1><button class="square" aria-label="Поделиться" onclick="openShareModal()"><svg class="glyph" aria-hidden="true"><use href="#i-share"/></svg></button></div>
+  <div class="screen active" id="screenCalc"><div class="heading"><h1>Калькулятор</h1><button class="square" aria-label="Поделиться" onclick="openShareModal()"><svg class="glyph" aria-hidden="true"><use href="#i-share"/></svg></button></div>
     <div class="card">
       <div class="sum-top">
         <div>
@@ -723,7 +759,7 @@
           </div>
         </div>
         <div class="top-actions">
-          <button class="pick-btn" onclick="togglePicker()" id="pickBtnText">Предметы (3) ⌄</button>
+          <button class="pick-btn" onclick="togglePicker()" id="pickBtnText" aria-expanded="false" aria-controls="pickerWrap">Предметы (3) ⌄</button>
         </div>
       </div>
       <div class="picker-wrap hidden" id="pickerWrap">
@@ -756,8 +792,10 @@
         <button class="step-btn" aria-label="Увеличить первичный балл" onclick="stepPrimary(1)">+</button>
       </div>
     </div>
+    <button class="matchLink" data-go="pass"><svg class="glyph" aria-hidden="true"><use href="#i-uni"/></svg>Куда прохожу с этими баллами<svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></button>
+    <h2 class="toolHeading">Расчёты</h2>
     <details class="card task-card" id="subjectGoal">
-      <summary><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg>Калькулятор цели</summary>
+      <summary><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg><span>Калькулятор цели<small class="explain">Сколько первичных баллов нужно набрать</small></span></summary>
       <div class="goal-body">
         <div class="slider-head"><label for="goalRange" id="goalName"></label><b id="goalValue"></b></div>
         <div class="slider-row">
@@ -778,8 +816,8 @@
       </div>
     </details>
     <div class="card task-card">
-      <button class="tasks-toggle-btn" onclick="toggleTasksWrap()" id="tasksToggleBtn">
-        <span><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg>Баллы за задания</span>
+      <button class="tasks-toggle-btn" onclick="toggleTasksWrap()" id="tasksToggleBtn" aria-expanded="false" aria-controls="tasksWrap">
+        <span><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg><span>Баллы за задания<small class="explain">Отметь решённые номера</small></span></span>
         <span class="muted" id="tasksToggleMeta">⌄</span>
       </button>
       <div class="tasks-wrap hidden" id="tasksWrap">
@@ -798,7 +836,7 @@
 
     <div class="card collapsed">
       <button class="section-head" aria-expanded="false" onclick="toggleCard(this)">
-        <span class="section-title"><svg class="glyph" aria-hidden="true"><use href="#i-medal"/></svg>Достижения <span class="muted" id="idHeadVal">+0</span></span>
+        <span class="section-title"><svg class="glyph" aria-hidden="true"><use href="#i-medal"/></svg>Дополнительные баллы <span class="muted" id="idHeadVal">+0</span></span>
         <span class="chev" aria-hidden="true">▼</span>
       </button>
       <div class="section-body">
@@ -840,8 +878,12 @@
   </div>
 
   <!-- ЭКРАН 2: ВУЗЫ -->
-  <div class="screen" id="screenUnis"><div class="heading"><h1>Вузы</h1><button class="square" aria-label="Фильтры и сортировка" aria-controls="advanced" aria-expanded="false" onclick="byId('advanced').open=!byId('advanced').open"><svg class="glyph" aria-hidden="true"><use href="#i-filter"/></svg></button></div>
+  <div class="screen" id="screenUnis"><div class="heading"><h1>Вузы</h1><button class="weekLink" data-go="saved"><svg class="glyph" aria-hidden="true"><use href="#i-list"/></svg>Мой список</button><button class="square" aria-label="Фильтры и сортировка" aria-controls="advanced" aria-expanded="false" onclick="appTools.filters()"><svg class="glyph" aria-hidden="true"><use href="#i-filter"/></svg></button></div>
     <div class="card" style="overflow: visible;">
+      <div class="uni-actions">
+        <button class="chip-btn" id="btnSortPass" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg>Куда прохожу</button>
+        <button class="chip-btn" id="btnOnlyFav" aria-pressed="false"><svg class="glyph" aria-hidden="true"><use href="#i-star"/></svg>Избранное</button>
+      </div>
       <div class="search-box"><input type="text" id="uniSearch" aria-label="Поиск вуза или направления" placeholder="Вуз, код или направление" /></div>
       <div class="search-box" id="citySearchBox">
         <label for="cityInput" class="field-lbl" id="cityLabel">Города</label>
@@ -855,13 +897,23 @@
       <div class="subject-modes" id="funding" role="group" aria-label="Основа обучения">
           <button data-fund="" aria-pressed="true">Все</button><button data-fund="b" aria-pressed="false">Бюджет</button><button data-fund="c" aria-pressed="false">Платное</button>
         </div>
-        <button type="button" id="openSim" aria-haspopup="dialog">
-          <svg class="glyph" aria-hidden="true"><use href="#i-target"/></svg>
-          Симулятор поступления
-          <svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg>
-        </button>
         <div id="paidNotice" class="muted"></div>
         <button id="showCompare" class="btn-sec" hidden></button>
+      <details id="examOptions">
+        <summary>Предметы <span id="examShort"></span><svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg></summary>
+        <div class="subject-modes" role="group" aria-label="Предметы · ЕГЭ и ДВИ">
+        <button id="fromCalc" aria-pressed="true">Из калькулятора</button>
+        <button id="manualMode" aria-pressed="false">Вручную</button>
+      </div>
+      <div id="subjectTags"></div>
+      <p class="muted" id="calcHint"></p>
+      <div class="search-box" id="manualBox" hidden>
+        <input aria-label="Название или количество предметов" id="subjectQuery" type="text" role="combobox" aria-controls="subjectOptions"
+          aria-expanded="false" aria-autocomplete="list" autocomplete="off" enterkeyhint="done"
+          placeholder="Например, математика или 3">
+        <div class="search-dropdown" id="subjectOptions" role="listbox" hidden></div>
+      </div>
+      </details>
       <div class="uni-options">
         <details class="study" id="strategyBox" ontoggle="renderUnis(true)"><summary>Стратегия · <span id="basis">Бюджет</span></summary>
           <select id="tier" aria-label="Группа направлений" onchange="renderUnis(true)">
@@ -914,22 +966,9 @@
           <button class="btn-sec" type="button" id="clearOffers">Сбросить фильтры</button>
         </details>
       </div>
-      <div class="subject-modes" role="group" aria-label="Предметы · ЕГЭ и ДВИ">
-        <button id="fromCalc" aria-pressed="true">Из калькулятора</button>
-        <button id="manualMode" aria-pressed="false">Вручную</button>
-      </div>
-      <div id="subjectTags"></div>
-      <p class="muted" id="calcHint"></p>
-      <div class="search-box" id="manualBox" hidden>
-        <input aria-label="Название или количество предметов" id="subjectQuery" type="text" role="combobox" aria-controls="subjectOptions"
-          aria-expanded="false" aria-autocomplete="list" autocomplete="off" enterkeyhint="done"
-          placeholder="Например, математика или 3">
-        <div class="search-dropdown" id="subjectOptions" role="listbox" hidden></div>
-      </div>
-      <div class="uni-actions">
-        <button class="chip-btn" id="btnSortPass" aria-pressed="false">↓ Куда прохожу</button>
-        <button class="chip-btn" id="btnOnlyFav" aria-pressed="false">☆ Избранное</button>
-        <button class="btn" id="btnToggleAdd" aria-expanded="false" aria-controls="addUniForm">+ Свой вуз</button>
+      <div class="moreUni">
+        <button type="button" id="openSim" aria-haspopup="dialog"><svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg>Симулятор поступления</button>
+        <button class="chip-btn" id="btnToggleAdd" aria-expanded="false" aria-controls="addUniForm">+ Свой вуз</button>
       </div>
       <form id="addUniForm" hidden>
         <label for="customUniName">Вуз</label>
@@ -995,10 +1034,10 @@
       <svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg>
     </button>
   </dialog>
-  <div class="screen" id="screenMocks"><div class="heading"><h1>Пробники</h1><button class="square" aria-label="Поделиться результатами" onclick="openShareModal()"><svg class="glyph" aria-hidden="true"><use href="#i-share"/></svg></button><button class="square" aria-label="Добавить пробник" onclick="openMock()"><svg class="glyph" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+  <div class="screen" id="screenMocks"><div class="heading"><h1>Пробники</h1><button class="square" aria-label="Поделиться результатами" onclick="openShareModal()"><svg class="glyph" aria-hidden="true"><use href="#i-share"/></svg></button><button class="square" aria-label="Добавить пробник" onclick="openMock()"><svg class="glyph" aria-hidden="true"><use href="#i-plus"/></svg><span id="mockAddText">Записать</span></button></div>
     <div id="mockTracker" class="card" style="overflow: visible;">
       <div class="seg-tabs" id="mockTabs">
-        <button class="seg-tab active" id="tabMockSingle" onclick="setMockMode('single')">Предмет</button>
+        <button class="seg-tab active" id="tabMockSingle" onclick="setMockMode('single')">По предмету</button>
         <button class="seg-tab" id="tabMockFull" onclick="setMockMode('full')">Сумма</button>
         <button class="seg-tab" id="tabCalendar" onclick="setMockMode('calendar')">Календарь</button>
       </div>
@@ -1015,8 +1054,12 @@
         <select id="mockSet" aria-label="Набор предметов в пробниках" hidden></select>
 <div class="card result"><div id="mockChartLatest"></div>
         <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="mockChart" viewBox="0 0 320 140"></svg>
-        <div id="mockChartGoal"></div><div id="teamInsights"></div></div><h2>История</h2><div class="card">
-        <div id="mockList" style="margin-top:8px;"></div></div><details id="entryFull" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="mock-inputs-grid" id="mockInputsGrid"></div>
+        <div id="mockChartGoal"></div><div id="teamInsights"></div></div>
+        <section id="mockListSection">
+          <h2>История</h2>
+          <div class="card" id="mockList"></div>
+        </section>
+<details id="entryFull" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="mock-inputs-grid" id="mockInputsGrid"></div>
         <div id="mockScoreError" role="alert" class="muted"></div>
         <button class="btn" style="width:100%;" onclick="addFullMock()">Сохранить пробник (<span id="mockPreviewSum">0</span> б.)</button>
 </div></details>
@@ -1026,6 +1069,12 @@
 <div class="card result"><div id="singleMockChartLatest"></div>
         <svg class="chart" role="img" aria-label="Динамика баллов и цель" id="singleMockChart" viewBox="0 0 320 140"></svg>
         <div id="singleMockChartGoal"></div><div id="personalInsights"></div></div>
+<details class="card study" id="analysisPanel"><summary>Все задания и ошибки</summary><div id="analysisBody"></div></details>
+        <section id="singleMockListSection">
+          <h2>История</h2>
+          <div class="card" id="singleMockList"></div>
+        </section>
+        <h2 class="toolHeading">Разбор по предмету</h2>
         <div class="prepLinks"><button onclick="prep.open(singleMockSubjKey,'map')">Карта заданий</button><button onclick="prep.open(singleMockSubjKey,'plan')">Стратегии</button></div>
         <button class="bookLink" id="openMockDiary" aria-haspopup="dialog" onclick="diary.open('log',singleMockSubjKey)">
           <svg class="glyph" aria-hidden="true"><use href="#i-date"/></svg><span>Дневник занятий</span>
@@ -1036,12 +1085,7 @@
           <span>Журнал ошибок<small id="bookHint"></small></span>
           <svg class="glyph" aria-hidden="true"><use href="#i-next"/></svg>
         </button>
-        <details class="card study" id="analysisPanel"><summary>Все задания и ошибки</summary><div id="analysisBody"></div></details><h2>История</h2><div class="card">
-        <div id="singleMockList" style="margin-top:8px;"></div></div><details id="entrySingle" class="entry"><summary>＋ Добавить пробник</summary><div class="card">        <div class="row-flex">
-          <input type="number" id="singleMockScore" required aria-label="Тестовые баллы" min="0" max="100" placeholder="Балл (0–100)" inputmode="numeric" />
-          <button class="btn" style="flex:0 0 auto; min-width:auto; padding:9px 16px;" onclick="addSingleMock()">Сохранить</button>
-        </div>
-</div></details>
+
       </div>
     </div>
     <div class="card">
@@ -1072,20 +1116,32 @@
   </dialog>
 
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" aria-label="Разделы">
     <div class="bottom-nav-inner"><button class="nav-btn" id="navHome" onclick="switchScreen('Home')"><svg class="glyph" aria-hidden="true"><use href="#i-home"/></svg>Главная</button>
       <button class="nav-btn active" id="navCalc" onclick="switchScreen('Calc')">
         <span class="ico"><svg class="glyph" aria-hidden="true"><use href="#i-calc"/></svg></span><span>Баллы</span>
       </button>
-      <button class="nav-btn" id="navUnis" onclick="switchScreen('Unis')">
-        <span class="ico"><svg class="glyph" aria-hidden="true"><use href="#i-uni"/></svg></span><span>Вузы</span>
+      <button class="nav-btn" id="navLearn" onclick="switchScreen('Learn')">
+        <svg class="glyph" aria-hidden="true"><use href="#i-book"/></svg><span>Учёба</span>
       </button>
       <button class="nav-btn" id="navMocks" onclick="switchScreen('Mocks')">
         <span class="ico"><svg class="glyph" aria-hidden="true"><use href="#i-chart"/></svg></span><span>Пробники</span>
       </button>
+      <button class="nav-btn" id="navUnis" onclick="switchScreen('Unis')">
+        <span class="ico"><svg class="glyph" aria-hidden="true"><use href="#i-uni"/></svg></span><span>Вузы</span>
+      </button>
     </div>
   </nav>
 
+  <section class="screen" id="screenLearn" aria-labelledby="learnTitle">
+    <div class="heading"><h1 id="learnTitle">Учёба</h1><button class="weekLink" data-go="week"><svg class="glyph" aria-hidden="true"><use href="#i-date"/></svg>План недели</button></div>
+    <section class="weekSummary">
+      <h2>На этой неделе</h2>
+      <div id="learnNumbers"></div>
+      <button class="btn" data-go="lesson"><svg class="glyph" aria-hidden="true"><use href="#i-plus"/></svg>Записать занятие</button>
+    </section>
+    <div id="learnTools"></div>
+  </section>
   <dialog id="mistakeBook" class="sheet23 review29" aria-labelledby="bookTitle">
     <div class="heading">
       <h2 id="bookTitle">Журнал ошибок</h2>
@@ -1204,9 +1260,9 @@
       <h2 id="pythonTitle">Шаблоны Python</h2></div>
     <div id="pythonBody"></div>
   </dialog>
-  <script src="./python-templates.js?v=331"></script>
+  <script src="./python-templates.js?v=35"></script>
   <script src="./diary.js?v=3301"></script>
-  <script src="./prep.js?v=33"></script>
+  <script src="./prep.js?v=35"></script>
   <script src="./journal.js?v=31"></script>
   <script>
     const SUBJECTS = {
@@ -1310,8 +1366,9 @@
         [-1,15,60,1440].includes(p.lead) && Number.isSafeInteger(p.updated) &&
         (p.deleted===undefined || typeof p.deleted==='boolean');
     }
+    const sections = ['Home','Calc','Learn','Mocks','Unis'];
     function loadSavedState() {
-      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 43, math: 17, inf: 29 }, tasks: {}, ids: [], idPts: 0, cities: ['kazan'], screen: 'Home', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
+      const def = { selected: ['rus', 'math', 'inf'], primary: { rus: 0, math: 0, inf: 0 }, tasks: {}, ids: [], idPts: 0, cities: ['kazan'], screen: 'Home', favs: [], favPriorities: {}, customUnis: [], fullMocks: [], singleMocks: [] };
       try {
         const raw = !miniLaunch && localStorage.getItem('egeStateV2');
         if (!raw) return def;
@@ -1322,7 +1379,7 @@
           ? [...new Set(st.selected)].filter(k => Object.hasOwn(SUBJECTS, k)).slice(0, MAX_SUBJECTS)
           : [];
         if (!st.selected.length) st.selected = ['rus', 'math', 'inf'];
-        if (!st.primary || typeof st.primary !== 'object') st.primary = { rus: 43, math: 17, inf: 29 };
+        if (!st.primary || typeof st.primary !== 'object') st.primary = { rus: 0, math: 0, inf: 0 };
         if (!st.tasks || typeof st.tasks !== 'object') st.tasks = {};
         if(!diary.valid(st))throw Error("diary");
         if(!prep.valid(st.preparation))throw Error("preparation");
@@ -1337,7 +1394,7 @@
         if(st.uniBonuses!==undefined && (!st.uniBonuses || typeof st.uniBonuses!=='object' ||
           Array.isArray(st.uniBonuses) || Object.values(st.uniBonuses).some(n=>!Number.isInteger(n)||n<0||n>10)))throw Error('uniBonuses');
         if (typeof st.idPts !== 'number') st.idPts = 0;
-        if (!['Home', 'Calc', 'Unis', 'Mocks'].includes(st.screen)) st.screen = 'Calc';
+        if (!sections.includes(st.screen)) st.screen = 'Calc';
         return st;
       } catch (e) {
         storageBlocked=true;
@@ -1361,15 +1418,15 @@
     const cityCache = {};
 
     function switchScreen(name, skipScroll = false) {
-      if (!['Home', 'Calc', 'Unis', 'Mocks'].includes(name)) name = 'Calc';
+      if (!sections.includes(name)) name = 'Calc';
       revealNav();
       state.screen = name;
-      document.querySelector('.bottom-nav-inner').style.setProperty('--pos',['Home','Calc','Unis','Mocks'].indexOf(name));
+      if (name === 'Learn') appTools.refresh();
       if (name === 'Home') { renderHome(); renderStudy(); }
       if (name === 'Calc') renderRingCard();
       if (name === 'Mocks') { renderTimers(); renderFullMocks(); renderSingleMocks(); renderCalendar(); }
       saveState();
-      ['Home', 'Calc', 'Unis', 'Mocks'].forEach(n => {
+      sections.forEach(n => {
         document.getElementById('screen' + n).classList.toggle('active', n === name);
         const button=byId('nav'+n);
         button.classList.toggle('active', n === name);
@@ -1413,6 +1470,7 @@
       const w = document.getElementById('pickerWrap');
       w.classList.toggle('hidden');
       const cnt = state.selected.length;
+      byId('pickBtnText').setAttribute('aria-expanded', !byId('pickerWrap').classList.contains('hidden'));
       document.getElementById('pickBtnText').textContent = `Предметы (${cnt}) ${w.classList.contains('hidden') ? '⌄' : '⌃'}`;
     }
 
@@ -1753,6 +1811,7 @@
       const taskSum=scores.reduce((a,b)=>a+b,0);
       byId('recordTasks').textContent='Сохранить пробник · '+s.scale[taskSum]+' из 100';
       const hidden = document.getElementById('tasksWrap').classList.contains('hidden');
+      byId('tasksToggleBtn').setAttribute('aria-expanded', !hidden);
       document.getElementById('tasksToggleMeta').textContent = `${solved} / ${s.tasks.length} ${hidden ? '⌄' : '⌃'}`;
       if (hidden) return;
 
@@ -1796,12 +1855,13 @@
       const cnt = state.selected.length;
       const idPts = getIdPts();
       const hidden = document.getElementById('pickerWrap').classList.contains('hidden');
-      byId('sumLabel').textContent = 'ЕГЭ и достижения';
+      byId('sumLabel').textContent = 'Сумма с достижениями';
       document.getElementById('totalScore').textContent = getTotalUserScore();
       document.getElementById('totalMax').textContent = `/ ${cnt * 100 + 10}`;
       const idTag = document.getElementById('idTag');
       idTag.style.display = idPts > 0 ? 'inline-block' : 'none';
       idTag.textContent = `из них ИД · ${idPts}`;
+      byId('pickBtnText').setAttribute('aria-expanded', !byId('pickerWrap').classList.contains('hidden'));
       document.getElementById('pickBtnText').textContent = `Предметы (${cnt}) ${hidden ? '⌄' : '⌃'}`;
       document.getElementById('pickerCount').textContent = `${cnt} из ${MAX_SUBJECTS}`;
       const atLimit = cnt >= MAX_SUBJECTS;
@@ -1828,7 +1888,7 @@
       } else {
         if (state.selected.length >= MAX_SUBJECTS) return;
         state.selected.push(k);
-        if (state.primary[k] == null) state.primary[k] = Math.round(SUBJECTS[k].max * 0.7);
+        if (state.primary[k] == null) state.primary[k] = 0;
         activeSubj = k;
       }
       saveState();
@@ -2504,7 +2564,14 @@
       }
 
       document.getElementById('uniCountInfo').textContent = `Найдено: ${filtered.length}. Приём 2026 · Разница с проходным, без гарантии зачисления.`;
-      if(sortByPass)byId('uniCountInfo').textContent += funding
+      if(sortByPass && ![...scores.values()].some(Boolean)){
+        const enter = document.createElement('button');
+        enter.type='button';
+        enter.dataset.go='calc';
+        enter.textContent='Ввести баллы';
+        byId('uniCountInfo').textContent='Сначала укажи свои баллы ЕГЭ, чтобы сравнить их с проходными. Пока показан каталог.';
+        byId('uniCountInfo').append(enter);
+      }else if(sortByPass)byId('uniCountInfo').textContent += funding
         ? ' Сначала достигнутые проходные баллы по убыванию.'
         : ' Сначала самый высокий проходной, который ты набираешь на бюджет или платное.';
       const unavailable = activeIds.filter(id=>!cityCache[id]).length;
@@ -2649,6 +2716,7 @@
         byId(panel).hidden=mode!==key;
         byId(panel).style.display=mode===key?'block':'none';
       }
+      byId('mockAddText').textContent=mode==='calendar'?'В план':'Записать';
       byId('timeWindow').hidden=mode==='calendar';
       byId('screenMocks').querySelector('.heading button:last-child').setAttribute('aria-label',mode==='calendar'?'Запланировать пробник':'Добавить пробник');
       if(mode==='calendar')renderCalendar();
@@ -2682,7 +2750,9 @@
       svgEl.toggleAttribute('hidden', !stats);
       if (!stats) {
         summary.textContent = target === null ? 'Пробники' : 'Цель на экзамене — ' + target;
-        goal.innerHTML = '<p class="muted">За этот период нет пробников. Выбери другой период или добавь результат.</p>';
+        goal.innerHTML = periodDays
+          ? '<p class="muted">За этот период нет пробников. Выбери «Всё время» или добавь результат.</p>'
+          : '<p class="muted">Нажми «Записать», чтобы добавить первый результат. Здесь появится график баллов.</p>';
         svgEl.innerHTML = '';
         return;
       }
@@ -2782,6 +2852,7 @@
         const matches = !list.length || signature(list[0]) === state.selected.slice().sort().join(',');
         drawChart(byId('mockChart'),list.map(m=>({val:m.sum,d:m.d})),subjectCount*100,matches?targetScore():null);
       }
+      byId('mockListSection').hidden=!list.length;
       document.getElementById('mockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const diff = i > 0 && sameSubjects(m,list[i-1]) ? m.sum - list[i - 1].sum : 0;
@@ -2789,7 +2860,7 @@
         const parts = Object.entries(m.scores || {}).map(([k, v]) => `${SUBJECTS[k]?.short || k}: ${v}`).join(' • ');
         const action=canSimulateMock(m) ? `<button class="mockToSim" data-sim-mock="${m.id}" aria-haspopup="dialog">${glyph('uni')} Проверить вузы ${glyph('next')}</button>` : '';
         return `<div class="mock-item"><div><div><b>${m.sum} б.</b>${dHtml} <span class="muted">(${safe(m.d)})</span></div><div class="mock-breakdown">${safe(parts)}</div>${action}</div><button aria-label="Удалить пробник" class="del-x" onclick="delFullMock(${m.id})">✕</button></div>`;
-      }).join('') || '<div class="muted">Пока нет записей</div>';
+      }).join('');
     }
 
     function renderSubjDropdown(ddId, curKey, cbName, query = '') {
@@ -2810,15 +2881,6 @@
       renderSingleMocks();
     }
 
-    function addSingleMock() {
-      const inp = byId('singleMockScore');
-      if(!Number.isInteger(inp.valueAsNumber)||!inp.checkValidity()){
-        inp.focus();
-        return notifyUI('Введи целый балл от 0 до 100');
-      }
-      recordScore(singleMockSubjKey,inp.valueAsNumber);
-      inp.value = ''; saveState(); renderSingleMocks(); mockSaved('entrySingle');
-    }
     function delSingleMock(id) { if(!confirm('Удалить пробник, его разбор и записи из журнала ошибок?'))return; state.singleMocks = state.singleMocks.filter(m => m.id !== id); saveState(); renderSingleMocks(); renderRewards(); }
     function renderSingleMocks() {
       if (!SUBJECTS[singleMockSubjKey]) singleMockSubjKey = activeSubj || 'rus';
@@ -2830,6 +2892,7 @@
       drawChart(document.getElementById('singleMockChart'), list.map(m => ({ val: m.v, d: m.d })), 100, subjectGoal(singleMockSubjKey));
       const dates=new Map();
       for(const m of list)dates.set(m.d,(dates.get(m.d)||0)+1);
+      byId('singleMockListSection').hidden=!list.length;
       document.getElementById('singleMockList').innerHTML = list.slice().reverse().map((m, r) => {
         const i = list.length - 1 - r;
         const when=safe(m.d)+(dates.get(m.d)>1?' · '+errorBook.clock(m):'');
@@ -2840,7 +2903,7 @@
             <span><b>${m.v} б.</b>${dHtml}<small>${when}${source}</small></span>
             <span>${errorBook.label(m,singleMockSubjKey)} ${glyph('next')}</span>
           </button>${m.full?'':`<button aria-label="Удалить пробник за ${when}" class="del-x" onclick="delSingleMock(${m.id})">✕</button>`}</div>`;
-      }).join('') || '<div class="muted">Пока нет записей</div>';
+      }).join('');
       byId('singleMockList').onclick=e=>{
         const btn=e.target.closest('[data-review]');
         if(btn)errorBook.open(list[Number(btn.dataset.review)]);
@@ -2869,6 +2932,7 @@
     });
 
     function renderAll() {
+      if (state.screen === "Learn") appTools.refresh();
       renderTopCard(); renderRingCard(); renderIds(); renderTimers();
       renderUnis(true); renderMockInputs(); renderFullMocks(); renderSingleMocks(); renderScale();
     }
@@ -2983,6 +3047,7 @@
         'Ищи по предметам или количеству испытаний. Баллы берутся из калькулятора.';
       const selected = onlyMatch ? state.selected : [...chosen];
       const tags = examCount ? [String(examCount), ...selected] : selected;
+      byId('examShort').textContent = tags.map(id=>SUBJECTS[id]?.short || countLabel(Number(id))).join(' · ') || 'Любые';
       byId('subjectTags').innerHTML = tags.map(id=>{
         const label = SUBJECTS[id]?.short || countLabel(Number(id));
         return `<button type="button" style="--tone:var(--purple)" data-remove="${id}" aria-label="Убрать ${SUBJECTS[id]?.name || label}">${label} ×</button>`;
@@ -3034,13 +3099,13 @@
       byId('offerSort').value='';
       sortByPass = !sortByPass;
       e.currentTarget.setAttribute('aria-pressed', sortByPass);
-      e.target.classList.toggle('pass-on', sortByPass);
+      e.currentTarget.classList.toggle('pass-on', sortByPass);
       renderUnis(true);
     });
     document.getElementById('btnOnlyFav').addEventListener('click', e => {
       onlyFav = !onlyFav;
       e.currentTarget.setAttribute('aria-pressed', onlyFav);
-      e.target.classList.toggle('fav-on', onlyFav);
+      e.currentTarget.classList.toggle('fav-on', onlyFav);
       renderUnis(true);
     });
     document.getElementById('btnToggleAdd').addEventListener('click', () => {
@@ -3048,7 +3113,7 @@
     });
 
   </script>
-  <script src="./look.js?v=32"></script>
+  <script src="./look.js?v=35"></script>
   <script src="./data/admission-2026.js?v=281"></script>
   <script src="./data/uust-2026.js?v=1"></script>
   <script src="./data/archive-2026.js?v=34"></script>
@@ -3133,8 +3198,9 @@
     </div>
   </dialog>
   <script src="./choices.js?v=341"></script>
+  <script src="./navigation.js?v=35"></script>
   <script src="./updates.js?v=33"></script>
-  <script src="./simulator.js?v=3002"></script>
+  <script src="./simulator.js?v=35"></script>
   <script>
     async function startApp(){
     if(miniLaunch){

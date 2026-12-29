@@ -864,5 +864,5 @@ if len(yellow) >= 2:
     const params=new URLSearchParams(location.search);
     if(params.get('section')==='python')open(+params.get('task'));
   }
-  return {init,link,back};
+  return {init,link,back,open};
 })();

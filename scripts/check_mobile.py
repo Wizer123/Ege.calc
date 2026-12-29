@@ -13,9 +13,9 @@ with sync_playwright() as pw:
     page.on("dialog",lambda d:d.accept())
     page.goto(url)
     ev=page.evaluate
-    assert '3.4.1' in page.title()
-    assert page.locator('.brand small').inner_text() == '3.4.1'
-    assert '3.4.1' in page.request.get(page.url.rsplit('/', 1)[0]+'/manifest.json').json()['name']
+    assert '3.5' in page.title()
+    assert page.locator('.brand small').inner_text() == '3.5'
+    assert '3.5' in page.request.get(page.url.rsplit('/', 1)[0]+'/manifest.json').json()['name']
     assert not any('paid.json' in r for r in requests)
     ev("""()=>{state.singleMocks=[{s:'inf',id:1,v:56,d:'01.12'}];state.fullMocks=[{id:2,scores:{inf:65},sum:65,d:'02.12'}];state.idPts=5;saveState()}""")
     page.reload()
@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         page.set_viewport_size({'width':w,'height':844})
         for theme in ['dark','light']:
             for accent in range(5):
-                for screen in ['Home','Calc','Mocks','Unis']:
+                for screen in ['Home','Calc','Learn','Mocks','Unis']:
                     width=ev("""([theme,accent,screen])=>{Object.assign(state,{theme,accent});applyLook();switchScreen(screen);return document.documentElement.scrollWidth}""",[theme,accent,screen])
                     assert width<=w,(screen,w,theme,accent,width)
                     if w==320 and accent==0 and screen=="Home" and os.getenv("EGE_PREVIEW"):
@@ -108,7 +108,7 @@ with sync_playwright() as pw:
         assert tg.evaluate('!pythonPanel.open')
         tg.goto(url+'?section=progress#tgWebAppData=mock')
         tg.wait_for_function("state.screen==='Mocks' && !!mini")
-        assert '3.4.1' in tg.locator('#prefs center').inner_text()
+        assert '3.5' in tg.locator('#prefs center').inner_text()
         tg.goto(url+'?section=settings#tgWebAppData=mock')
         tg.wait_for_selector('#prefs[open] #editHome')
         tg.tap('#editHome')
@@ -188,7 +188,10 @@ with sync_playwright() as pw:
         assert tg.evaluate("!simulator.open && state.screen==='Unis' && JSON.stringify(state.primary)") == original
         assert not errors,errors
         tg.goto(url+'?section=simulator#tgWebAppData=mock')
-        tg.wait_for_function("state.screen==='Unis' && simulator.open && !simBody.hidden && !!simResults.children.length")
+        tg.wait_for_function("state.screen==='Unis' && simulator.open && !simBody.hidden")
+        assert tg.evaluate("simValue.value==='0' && simMessage.textContent.includes('ползунок')"), tg.inner_text('#simMessage')
+        tg.fill('#simTotal','240')
+        tg.wait_for_function("simValue.value==='240' && !!simResults.children.length")
         tg.evaluate("miniBack()")
         assert tg.evaluate("!simulator.open && state.screen==='Unis'")
         assert not errors,errors

@@ -61,9 +61,8 @@ function renderHome() {
   const pct = score >= target ? 100 : Math.min(99,Math.round(score*100/target));
   byId('goalScore').innerHTML = `${score} <small>/ ${target}</small>`;
   byId('percent').textContent = pct+'%';
-  byId('goalArc').setAttribute('stroke-dasharray',pct+' 100');
-  byId('goalArc').style.opacity=pct?1:0;
-  byId('remaining').textContent = score >= target ? 'Цель достигнута' : 'До цели ещё '+points(target-score);
+  byId('goalArc').style.width=pct+'%';
+  byId('remaining').textContent = !score ? 'Укажи предметы и цель' : score >= target ? 'Цель достигнута' : 'До цели ещё '+points(target-score);
   const today = new Date();
   const midnight = Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
   const next = selectedExams().find(s => Date.parse(s.date) + (s.flexible && !s.day ? 86400000 : 0) >= midnight);
@@ -75,7 +74,7 @@ function renderHome() {
 function openMock(){
   if(byId('tabCalendar').classList.contains('active'))return editPlan();
   if(byId('tabMockSingle').classList.contains('active'))return quickMock(singleMockSubjKey);
-  const box = byId(byId('tabMockFull').classList.contains('active') ? 'entryFull' : 'entrySingle');
+  const box = byId('entryFull');
   box.open = true;
   box.scrollIntoView({block:'center'});
   box.querySelector('input')?.focus({preventScroll:true});
