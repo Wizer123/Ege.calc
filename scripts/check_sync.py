@@ -78,6 +78,8 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
       state.weekGoals={['inf.'+diary.week(studyToday())]:{target:30,updated:2}};
       state.cards={[crypto.randomUUID()]:{s:'inf',n:14,title:'Деление',prompt:'Задача',url:'',answer:'',code:'print(7)',updated:3}};
       state.idPts=7;state.uniBonuses={kfu:0};
+      Object.assign(state,{theme:'forest',hex:'#50C9AD',corners:9,face:'serif',speed:'soft'});
+      localStorage.setItem('ege.calc.hiddenHomeBlocks','["homeTrend"]');
       state.singleMocks=[{id:Date.now(),s:'inf',v:34,d:'26.12',mistakes:{
         'inf.19':{reason:'code',note:'Разобрать рекурсию',done:false,updated:1}
       }}];
@@ -96,6 +98,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
     b=device(True)
     b.locator('#syncPull').click()
     synced(b)
+    assert b.evaluate("state.hex==='#50C9AD' && state.corners===9 && state.speed==='soft' && document.documentElement.matches('[data-palette=forest][data-face=serif]') && !homeTrend.hidden")
     assert b.evaluate('state.idPts===7 && state.uniBonuses.kfu===0 && state.plans[0].lead===60')
     assert b.evaluate("state.reviews['inf.14'].alert && Object.values(state.cards)[0].code==='print(7)' && Object.values(state.weekGoals)[0].target===30")
     b.wait_for_function('compared.size===1 && state.favs[0]===state.comparisonKeys[0]')

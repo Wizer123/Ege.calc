@@ -1,0 +1,201 @@
+/* Individual card sizes take precedence over the app-wide density. */
+#screenHome #emptyHome {display:none}
+#screenHome:not(:has(>[data-size]:not([hidden],#homeUnis:empty))) #emptyHome {display:block;width:100%;min-height:48px}
+#screenHome #homeGoal {margin:0 0 12px}
+#screenHome #homePins {margin:0 0 12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#homePins button {overflow-wrap:anywhere}
+#homePins button:last-child:nth-child(odd) {grid-column:1/-1}
+#screenHome #homeGoal[data-size=small] {padding:12px 15px;gap:6px}
+#screenHome #homeGoal[data-size=small] #goalScore {font-size:1.92rem}
+#screenHome #homeGoal[data-size=large] {padding:24px 18px;gap:22px}
+#screenHome #homeGoal[data-size=large] #goalScore {font-size:clamp(2.6rem,13vw,3.5rem)}
+#screenHome #homePins[data-size=small] button {min-height:44px;padding:6px 4px;font-size:.8rem}
+#screenHome #homePins[data-size=large] button {min-height:72px;padding:11px 6px;flex-direction:column;font-size:.95rem}
+#screenHome #overview[data-size=small] button[data-key] {min-height:44px;padding-block:5px}
+#screenHome #overview[data-size=small] :is(.scoreLegend,.meter) {display:none}
+#screenHome #overview[data-size=large] button[data-key] {padding-block:18px}
+#screenHome #overview[data-size=large] button[data-key] b {font-size:1.4rem}
+#screenHome #overview[data-size=large] button[data-key] .meter {height:6px}
+#screenHome #upcoming[data-size=small] {padding:2px 4px;min-height:44px}
+#screenHome #upcoming[data-size=large] {padding:16px;background:var(--card);border:1px solid var(--border);border-radius:18px}
+#screenHome :is(#studyPanel,#homeAwards,#homePrep,#homeUnis)[data-size=small],
+#screenHome #homeTrend[data-size=small] .card {padding:5px 12px}
+#screenHome :is(#studyPanel,#homeAwards,#homePrep,#homeUnis)[data-size=large],
+#screenHome #homeTrend[data-size=large] .card {padding:20px 15px}
+#screenHome :is(#homeAwards,#studyPanel)[data-size=small]>summary {min-height:44px;align-content:center}
+#homeTrend[data-size=small] .chart {max-height:100px}
+#homeTrend[data-size=large] .form-stats {padding-block:11px}
+#homeUnis[data-size=small] .savedRow {padding-block:6px}
+#homeUnis[data-size=large] .savedRow {padding-block:16px;font-size:1rem}
+#screenHome #homePrep[data-size=small] .prepRow {min-height:44px;padding-block:4px}
+#screenHome #homePrep[data-size=large] .prepRow {min-height:60px}
+#homePrep[data-size=large] .prepMeter {height:14px}
+
+/* Home editor */
+#homePrefs #homeViews {gap:3px;padding:4px}
+#homePrefs #homeViews button {font-size:.84rem;padding-inline:4px;min-height:40px}
+#homePrefs #homeViews button[aria-pressed=true] {color:var(--text);background:var(--card);box-shadow:0 1px 5px #0002}
+#homeScroll {overflow-anchor:none}
+#blockList {overflow:hidden}
+.layoutCaption {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:46px;margin-top:6px;gap:4px;font-size:.94rem}
+#undoLayout {border:0;background:transparent;color:var(--purple);font-size:.84rem;min-height:44px;font-weight:620}
+#presets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#presets button {min-width:0;border:1px solid var(--border);border-radius:15px;background:var(--card);color:var(--text);
+  font-weight:600;padding:10px 2px 9px;font-size:clamp(.7rem,3.5cqi,.83rem);overflow-wrap:anywhere;line-height:1.3}
+#presets svg {display:block;margin:0 auto 8px;width:min(93%,80px);fill:color-mix(in srgb,var(--muted) 35%,transparent)}
+#presets svg rect {rx:3px}
+#presets svg path {stroke:var(--card);stroke-width:2.4;stroke-linecap:round}
+#presets button:nth-child(1) rect:first-child {fill:var(--purple)}
+#presets button:nth-child(2) rect:nth-child(2) {fill:var(--mint)}
+#presets button:nth-child(3) rect:is(:nth-child(2),:nth-child(3)) {fill:#66aaff}
+#presets [aria-pressed=true] {border-color:var(--purple);background:var(--tint);color:var(--purple)}
+#homePrefs #layoutHint,#homePrefs #pinHint {font-size:.83rem;color:var(--muted);line-height:1.4;margin:12px 1px}
+#homePrefs .orderRow label {width:auto;flex:0 0 auto;cursor:pointer;min-height:60px}
+#homePrefs .orderRow label input {margin:0}
+#homePrefs .orderRow {gap:0}
+#homePrefs .orderRow.moving {background:var(--tint);box-shadow:inset 3px 0 var(--purple)}
+#homePrefs .grip {user-select:none;-webkit-user-select:none;cursor:grab}
+#homePrefs .grip:active {cursor:grabbing}
+.sizeField {position:relative;display:flex;align-items:center;gap:10px;min-height:54px;
+  font-size:.92rem;line-height:1.3;font-weight:610;flex:1;min-width:0;padding:7px 6px 7px 0}
+.sizeField .glyph {color:var(--purple);width:19px;height:19px}
+.sizeField small {display:flex;align-items:center;gap:4px;color:var(--muted);font-weight:460;font-size:.79rem;margin-top:2px}
+.sizeField small .glyph {width:12px;height:12px;color:inherit;transform:rotate(90deg)}
+.sizeField select {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;min-width:0}
+.sizeField:has(:focus-visible) {outline:2px solid var(--purple);outline-offset:-1px}
+.orderRow:has(input:not(:checked)) .sizeField,.orderRow:has(input:not(:checked)) .sizeField>.glyph {color:var(--muted)}
+#pinCount {font-size:.87rem;color:var(--purple);font-weight:650}
+#myPins {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#myPins:empty {display:none}
+#myPins button,#pinOptions button {min-height:46px;display:flex;align-items:center;gap:8px;min-width:0;
+  padding:9px 10px;background:none;border:none;color:var(--text);text-align:left;line-height:1.3;overflow-wrap:anywhere;font-size:.9rem;font-weight:560}
+#myPins button {font-size:.82rem;border-radius:13px;background:var(--tint);color:var(--purple)}
+#layoutPins button .glyph {width:18px;height:18px}
+#myPins button .glyph:last-child {margin-left:auto;width:15px;height:15px}
+#pinOptions h3 {font-size:.95rem;margin:18px 0 9px}
+#homePrefs #pinOptions .card {padding:0 12px}
+#pinOptions button {width:100%;padding:12px 0;gap:12px}
+#pinOptions button+button {border-top:1px solid var(--rule)}
+#pinOptions button:disabled {color:var(--muted)}
+#pinOptions button i {display:grid;place-items:center;margin-left:auto;width:24px;height:24px;font-style:normal;color:var(--muted);flex:none}
+#pinOptions button[aria-pressed=true] {color:var(--purple)}
+#pinOptions button[aria-pressed=true] i {font-size:.78rem;background:var(--deep);color:white;border-radius:50%}
+@container (width<19rem) {
+  .sizeField>.glyph {display:none}
+  #presets {gap:4px}
+  #myPins {grid-template-columns:1fr}
+}
+@container (width<16rem) {
+  #presets {grid-template-columns:1fr}
+  #presets button {display:flex;align-items:center;gap:8px;text-align:left;padding-inline:5px}
+  #presets svg {margin:0;width:25%;flex:none}
+  .sizeField {font-size:.81rem}
+  .sizeField small {font-size:.73rem}
+  .sizeField small .glyph {display:none}
+}
+@media(max-width:350px) {
+  #screenHome #homePins button {padding-inline:4px}
+  #screenHome #homePins .glyph {display:none}
+  #homePrefs #homeViews button {font-size:.77rem}
+}
+#pinOptions button i {font-size:min(1rem,20px)}
+#screenHome #homeGoal[data-size=small] .summit {width:min(47%,156px)}
+#screenHome #homeGoal[data-size=normal] .summit {width:min(54%,192px)}
+
+/* Extra palettes keep the application's existing light/dark semantics. */
+:root[data-palette=ocean] {
+  --bg:#07141f;--card:#102434;--card-2:#182f42;--track:#254154;--border:#294458;
+  --muted:#adc4d7;--text:#eff9ff;--mint:#70e4c8
+}
+:root[data-palette=forest] {
+  --bg:#081712;--card:#10261f;--card-2:#1b342b;--track:#29483b;--border:#294439;
+  --muted:#afc9be;--text:#f3fff8;--mint:#8bebba
+}
+:root[data-palette=sand] {
+  --bg:#f6efe3;--card:#fffaf2;--card-2:#f7f0e5;--track:#e6dbca;--border:#e4d7c5;
+  --muted:#70604e;--text:#30261d;--mint:#116655
+}
+:root[data-palette=lilac] {
+  --bg:#eee8fb;--card:#fdfaff;--card-2:#f2ecfc;--track:#e2daf0;--border:#dcd3eb;
+  --muted:#655976;--text:#291d3a;--mint:#006d56
+}
+:root {--sans:Arial,Helvetica,Roboto,sans-serif;--serif:Georgia,"Times New Roman",serif}
+:root[data-face=sans] body,#fontModes button[data-face=sans] {font-family:var(--sans)}
+:root[data-face=serif] body,#fontModes button[data-face=serif] {font-family:var(--serif);letter-spacing:0}
+#fontModes button[data-face=system] {font-family:system-ui,sans-serif}
+:root[data-round] :is(.hero,.card,.uni-card,.toolList,.styleSample,.weekSummary,.planCard,.savedItem,.simCard,.mock-inp-card,.entry,#overview),
+:root[data-round] #homePins button {border-radius:var(--radius)!important}
+:root[data-round] #overview,:root[data-round] #homePrep {overflow-wrap:anywhere}
+:root.still button:active {transform:none}
+:root.still *::after {animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:no-preference){
+  :root[data-speed=fast]:not(.still) :is(.screen.active,.section-body,.entry[open]>.card,#feedback,#choiceSheet[open]) {animation-duration:.11s}
+  :root[data-speed=soft]:not(.still) :is(.screen.active,.section-body,.entry[open]>.card,#feedback,#choiceSheet[open]) {animation-duration:.36s}
+  :root[data-speed=fast]:not(.still) :is(.ring-fg,#scoreArc,.chev,#goalArc) {transition-duration:.1s}
+  :root[data-speed=soft]:not(.still) :is(.ring-fg,#scoreArc,.chev,#goalArc) {transition-duration:.36s}
+}
+
+/* The preview uses the same goal, palette and typography as Home. */
+#prefs:has(#stylePanel:not([hidden])) {padding:0 14px 12px;width:min(96vw,480px);scroll-padding-top:76px}
+#prefs:has(#stylePanel:not([hidden])) .heading {position:sticky;z-index:2;top:0;background:var(--bg);padding:13px 0;margin:0}
+#prefs .heading {flex-wrap:nowrap}
+#prefs .heading .square {flex:none}
+#prefs .heading h1,#prefs #settingsMenu button,#prefs #settingsMenu button>span {min-width:0;overflow-wrap:anywhere}
+#stylePanel {overflow-wrap:anywhere;container-type:inline-size}
+.styleSample {position:relative;isolation:isolate;overflow:hidden;margin:0 0 12px;padding:16px;
+  background:linear-gradient(112deg,color-mix(in srgb,var(--deep) 59%,#161224),var(--deep));
+  border-radius:20px;color:white;font-size:.85rem;font-weight:560}
+.styleSample>svg {position:absolute;width:min(44%,112px);height:100%;inset:0 0 0 auto;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 47%)}
+.styleSample b {display:block;font-size:2rem;letter-spacing:-.045em;line-height:1.15;margin-top:3px}
+.styleSample small {font-size:.55em;opacity:.84;font-weight:540}
+#stylePanel .card {margin-bottom:12px;padding:15px}
+#stylePanel h3,#stylePanel label[for=roundness] {font-size:.96rem;font-weight:660;line-height:1.32;letter-spacing:-.015em;margin:0}
+#stylePanel h3:not(:first-child) {margin-top:17px}
+#stylePanel .themes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0;gap:13px 10px}
+#stylePanel .themes button {font-size:.77rem;line-height:1.3}
+#stylePanel .themes span {border-radius:11px;padding:8px 6px;height:49px;margin-bottom:6px}
+#stylePanel .themes span:before {height:8px;background:var(--stripe,var(--deep));box-shadow:0 12px #9691aa54,0 24px #9691aa54}
+#stylePanel .themes [aria-pressed=true] span:after {top:2px;right:2px;background:var(--deep);font-size:13px}
+#stylePanel [data-theme=ocean] span {--stripe:#55acff;background:#112738}
+#stylePanel [data-theme=forest] span {--stripe:#45dfb2;background:#102c20}
+#stylePanel [data-theme=sand] span {--stripe:#bf5d18;background:#f6e7d2}
+#stylePanel [data-theme=lilac] span {--stripe:#9160d7;background:#ebe0ff}
+#prefs #colors {margin:6px 0 9px;padding:0;gap:0;justify-content:space-between}
+#prefs #colors button {width:44px;height:44px;border:5px solid var(--card);outline-offset:-2px;color:white;font-size:1.1rem}
+#prefs #colors button[aria-pressed=true]::after {content:"✓";text-shadow:0 1px 3px #12121a77}
+#colorForm {display:flex;gap:9px;align-items:stretch;flex-wrap:wrap}
+.colorField {display:flex;align-items:center;border-radius:12px;min-width:0;flex:1 1 8rem;padding:0 11px;gap:9px;
+  background:var(--card-2);border:1px solid var(--border)}
+#colorDot {width:18px;height:18px;border:1px solid var(--border);border-radius:6px;flex:none}
+#prefs #customHex {background:none!important;width:100%;min-width:0;border:0;margin:0;padding:0;font:16px monospace;outline:none;min-height:44px;color:var(--text)}
+.colorField:focus-within {outline:2px solid var(--purple)}
+#colorForm button,#resetStyle {background:var(--tint);color:var(--purple);font-weight:640;font-size:.88rem;padding:9px 13px;border-radius:12px;border:0;min-height:44px;flex:auto}
+#stylePanel :is(#colorHint,#motionHint) {display:block;color:var(--muted);font-size:.8rem;margin-top:8px;line-height:1.35}
+#stylePanel #colorForm:has([aria-invalid=true])+#colorHint {color:var(--bad)}
+.styleModes {display:flex;gap:4px;padding:4px;background:var(--card-2);border:1px solid var(--border);border-radius:14px;margin:10px 0}
+.styleModes button {flex:1;min-width:0;min-height:41px;padding:5px 1px;background:none;color:var(--text);border:0;font-size:.85rem;border-radius:10px;font-weight:600}
+.styleModes [aria-pressed=true] {background:var(--deep);color:white}
+#stylePanel label[for=roundness] {justify-content:space-between;min-height:34px;flex-wrap:wrap}
+#roundValue {font-size:.9rem;color:var(--purple);font-variant-numeric:tabular-nums}
+#prefs #roundness {width:100%;display:block;accent-color:var(--purple)}
+#roundPreview {padding:12px 16px;background:var(--tint);border:1px solid var(--purple-soft);border-radius:var(--radius);display:flex;
+  align-items:center;flex-wrap:wrap;gap:5px;justify-content:space-between;font-size:1.22rem}
+#roundPreview b {color:var(--purple)}
+#roundPreview small {font-size:.8rem}
+#resetStyle {width:100%;margin:0 0 12px}
+#stylePanel label>input {flex:none}
+#stylePanel #autoMenu {width:46px;height:26px;appearance:none;background:var(--track);padding:3px;border-radius:20px;cursor:pointer}
+#stylePanel #autoMenu:checked {background:var(--deep)}
+#stylePanel #autoMenu::before {content:'';display:block;width:20px;height:20px;border-radius:50%;background:white}
+#stylePanel #autoMenu:checked::before {transform:translateX(20px)}
+@container (width<19rem){
+  #stylePanel .card {padding:12px}
+  #stylePanel .themes {gap:11px 6px}
+  #stylePanel .themes button {font-size:.69rem}
+  .styleModes button {font-size:.76rem}
+}
+@container (width<16rem){
+  #stylePanel .themes {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #stylePanel :is(.styleModes,#density,#scoreMode) {flex-direction:column}
+  #prefs #colors {flex-wrap:wrap}
+}

@@ -64,7 +64,7 @@ function setupMatrix(list,picker,rows,values){
     next.disabled=list.scrollLeft>=end-1;
   }
   const step=dir=>list.scrollBy({left:dir*list.querySelector('[data-jump]').parentNode.offsetWidth,
-    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    behavior:motionEnabled()?'smooth':'instant'});
   prev.onclick=()=>step(-1);
   next.onclick=()=>step(1);
   list.onscroll=update;

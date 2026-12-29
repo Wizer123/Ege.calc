@@ -15,7 +15,8 @@ with sync_playwright() as pw:
     tap('.fastActions [data-go=pass]')
     page.wait_for_selector('#uniCountInfo [data-go=calc]')
     assert ev("sortByPass && onlyMatch && !onlyFav && !examOptions.open")
-    assert page.inner_text('#cityShort')=='Казань'
+    # The empty score hint can render before the city catalog arrives.
+    page.wait_for_function("cityShort.textContent==='Казань'")
     tap('#cityOptions summary')
     assert page.is_visible('#cityInput')
     tap('#examOptions summary')

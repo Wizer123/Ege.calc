@@ -111,8 +111,8 @@ const appTools=(()=>{
       if(comparisonKeys().length)compareView();
       else notifyUI('Нажми «Сравнить» в карточках направлений');
     }],
-    style:['filter','Оформление','Тема, цвет и вид калькулятора','настройки тёмная светлая компактный кольцо',()=>settings('style')],
-    layout:['home','Главный экран','Выбери блоки и их порядок','настройки скрыть план на сегодня',action('editHome')],
+    style:['filter','Оформление','Тема, цвет, шрифт и вид калькулятора','настройки тёмная светлая компактный кольцо hex скругление анимации',()=>settings('style')],
+    layout:['home','Главный экран','Выбери блоки и их порядок','настройки скрыть план на сегодня закрепить кнопки размер виджеты раскладка',action('editHome')],
     cloud:['restore','Облако','Синхронизация с Telegram','настройки телеграм бот подключить',()=>settings('cloud')],
     data:['share','Резервная копия','Экспорт и перенос данных','импорт скачать восстановить настройки',()=>settings('data')],
     about:['gear','О приложении','Версия и обновления','настройки обновить',()=>settings('about')]
@@ -210,5 +210,7 @@ const appTools=(()=>{
     if(finder.open)finder.close();
     tools[button.dataset.go][4]();
   });
-  return {refresh};
+  // The home editor uses the exact same labels and destinations as search.
+  const shortcuts=groups.map(([title,ids])=>[title,ids.map(id=>({id,icon:tools[id][0],name:tools[id][1]}))]);
+  return {refresh,shortcuts};
 })();

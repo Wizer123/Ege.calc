@@ -1,7 +1,7 @@
 name: Interface and regression checks
 on:
   push:
-    branches: [fix/themed-pickers-341, design/navigation-35, feature/personal-plan-36]
+    branches: [fix/themed-pickers-341, design/navigation-35, feature/personal-plan-36, feature/personal-edition-37]
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,7 @@ jobs:
           python3 scripts/check_choices.py
           python3 scripts/check_navigation.py
           python3 scripts/check_personal_plan.py
+          python3 scripts/check_customization.py
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 12

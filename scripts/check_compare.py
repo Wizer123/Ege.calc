@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     tap('#gear')
     tap('#editHome')
     tap('[data-id=homeUnis] .grip')
-    tap('#positions button:first-child')
+    tap('#positions button[data-at=upcoming]')
     shot('06-settings')
     tap('#homePrefs .square')
     ev("()=>{prefs.close();scrollTo(0,0)}")

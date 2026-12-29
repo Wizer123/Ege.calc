@@ -79,22 +79,127 @@ function openMock(){
   box.scrollIntoView({block:'center'});
   box.querySelector('input')?.focus({preventScroll:true});
 }
-function applyLook() {
-  const root = document.documentElement;
-  const light = state.theme==='light' || (state.theme==='system' && systemTheme.matches);
+const themes=['light','dark','amoled','system','ocean','forest','sand','lilac'];
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const motionEnabled=()=>state.motion&&!reducedMotion.matches;
+const motionDuration=ms=>Math.round(ms*(state.speed==='fast'?.55:state.speed==='soft'?1.65:1));
+const isHex=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x);
+function parseColor(raw){
+  const hex=raw.trim().replace(/^#/,'').toUpperCase();
+  if(/^[0-9A-F]{3}$/.test(hex))return '#'+[...hex].map(x=>x+x).join('');
+  if(isHex('#'+hex))return '#'+hex;
+}
+// Keep the selected color when possible. White button labels require a dark
+// background, whereas accent text on the dark themes needs a lighter shade.
+function accentPair(hex){
+  const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16));
+  function luminance(channels){
+    const [r,g,b]=channels.map(x=>x<=10?x/3294.6:((x/255+.055)/1.055)**2.4);
+    return .2126*r+.7152*g+.0722*b;
+  }
+  function shade(target,ok){
+    for(let i=0;i<=100;i++){
+      const c=rgb.map(v=>Math.round(v+(target-v)*i/100));
+      if(ok(luminance(c)))return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
+    }
+  }
+  return [shade(255,l=>l>=.38),shade(0,l=>l<=.145)];
+}
+function drawCorners(value){
+  const radius=value??18;
+  const root=document.documentElement;
+  root.toggleAttribute('data-round',value!=null);
+  if(value==null)root.style.removeProperty('--radius');
+  else root.style.setProperty('--radius',radius+'px');
+  byId('roundValue').textContent=radius+' px';
+  byId('roundness').value=radius;
+}
+function previewScore(){
+  byId('sampleScore').innerHTML=getTotalUserScore()+' <small>/ '+targetScore()+'</small>';
+}
+function applyLook(){
+  const root=document.documentElement;
+  if(!themes.includes(state.theme))state.theme='dark';
+  if(!Number.isInteger(state.accent)||!accents[state.accent])state.accent=0;
+  if(!isHex(state.hex))delete state.hex;
+  if(!['system','sans','serif'].includes(state.face))delete state.face;
+  if(!['fast','normal','soft'].includes(state.speed))delete state.speed;
+  if(!Number.isInteger(state.corners)||state.corners<0||state.corners>28)delete state.corners;
+  if(typeof state.motion!=='boolean')state.motion=!reducedMotion.matches;
+  const light=['light','sand','lilac'].includes(state.theme)||(state.theme==='system'&&systemTheme.matches);
   applyUI();
   root.classList.toggle('light',light);
-  root.classList.toggle('still',!state.motion);
-  const [,bright,deep] = accents[state.accent];
+  root.classList.toggle('still',!motionEnabled());
+  root.dataset.palette=state.theme;
+  root.dataset.face=state.face||'system';
+  root.dataset.speed=state.speed||'normal';
+  drawCorners(state.corners);
+  const [bright,deep]=state.hex?accentPair(state.hex):accents[state.accent].slice(1);
   root.style.setProperty('--purple',light?deep:bright);
   root.style.setProperty('--deep',deep);
   root.style.setProperty('--bright',bright);
-  document.querySelector('meta[name=theme-color]').content = light ? '#f5f3ff' : state.theme==='amoled'?'#000000':'#0c0b14';
-  document.querySelectorAll('[data-theme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.theme===state.theme));
-  byId('colors').innerHTML = accents.map(([name,bright,deep],i)=>
-    `<button aria-label="${name}" aria-pressed="${i===state.accent}" style="background:linear-gradient(135deg,${bright},${deep})" data-accent="${i}"></button>`).join('');
-  byId('motion').checked = state.motion;
+  document.querySelector('meta[name=theme-color]').content=getComputedStyle(root).getPropertyValue('--bg').trim();
+  for(const key of ['theme','face','speed']){
+    for(const b of byId('stylePanel').querySelectorAll('button[data-'+key+']')){
+      b.setAttribute('aria-pressed',b.dataset[key]===(key==='theme'?state.theme:root.dataset[key]));
+    }
+  }
+  for(const b of byId('colors').children)b.setAttribute('aria-pressed',!state.hex&&+b.dataset.accent===state.accent);
+  const color=state.hex||(light?deep:bright);
+  byId('colorDot').style.background=color;
+  byId('customHex').value=color.toUpperCase();
+  byId('customHex').removeAttribute('aria-invalid');
+  byId('colorHint').textContent=state.hex?'Цвет применён. Для контраста оттенок текста и кнопок может отличаться.':'Свой цвет в формате HEX, например #35C9AE.';
+  byId('motion').checked=state.motion;
+  byId('motionModes').hidden=!motionEnabled();
+  byId('motionHint').hidden=!reducedMotion.matches;
+  previewScore();
   saveState();
+}
+function initStyle(){
+  byId('colors').innerHTML=accents.map(([name,bright,deep],i)=>
+    `<button aria-label="${name}" style="background:linear-gradient(135deg,${bright},${deep})" data-accent="${i}"></button>`).join('');
+  byId('stylePanel').onclick=e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    const {theme,accent,face,speed}=b.dataset;
+    if(theme){
+      state.theme=theme;
+      const preset={ocean:1,forest:2,sand:3,lilac:0}[theme];
+      if(preset!==undefined&&!state.hex)state.accent=preset;
+    }else if(accent!==undefined){state.accent=Number(accent);delete state.hex}
+    else if(face)state.face=face;
+    else if(speed)state.speed=speed;
+    else if(b.id==='resetStyle'){
+      if(!confirm('Сбросить тему, цвет, шрифт, скругление и анимации? Раскладка и баллы сохранятся.'))return;
+      for(const key of ['theme','accent','hex','face','corners','motion','speed'])delete state[key];
+    }else return;
+    applyLook();
+    if(speed&&motionEnabled())byId('roundPreview').animate([{opacity:.45},{opacity:1}],{duration:motionDuration(250)});
+  };
+  const field=byId('customHex');
+  field.onfocus=()=>field.select();
+  field.oninput=()=>{
+    const hex=parseColor(field.value);
+    field.removeAttribute('aria-invalid');
+    byId('colorDot').style.background=hex||'transparent';
+    byId('colorHint').textContent='Введи 3 или 6 символов HEX и нажми «Применить».';
+  };
+  byId('colorForm').onsubmit=e=>{
+    e.preventDefault();
+    const hex=parseColor(field.value);
+    if(!hex){
+      field.setAttribute('aria-invalid','true');
+      byId('colorHint').textContent='Нужны 3 или 6 цифр и букв A–F, например #35C9AE.';
+      field.focus();return;
+    }
+    state.hex=hex;
+    field.blur();applyLook();
+  };
+  byId('roundness').oninput=e=>drawCorners(e.target.valueAsNumber);
+  byId('roundness').onchange=e=>{state.corners=e.target.valueAsNumber;saveState()};
+  byId('motion').onchange=e=>{state.motion=e.target.checked;applyLook()};
+  reducedMotion.addEventListener('change',applyLook);
 }
 function openSettings(focusGoal=false){
   byId('goal').value = targetScore();
@@ -123,6 +228,10 @@ function validBackup(data){
   const mock = m=>dict(m)&&Number.isSafeInteger(m.id)&&string(m.d)&&/^[0-9./-]+$/.test(m.d);
   const city = v=>string(v)&&/^[a-z0-9-]+$/.test(v);
   return data?.app==='ege.calc' && data.version===1 && dict(st)
+    && (st.hex===undefined || isHex(st.hex))
+    && (st.face===undefined || ['system','sans','serif'].includes(st.face))
+    && (st.corners===undefined || int(st.corners,28))
+    && (st.speed===undefined || ['fast','normal','soft'].includes(st.speed))
     && (st.autoMenu===undefined || typeof st.autoMenu==='boolean')
     && prep.valid(st.preparation) && diary.valid(st)
     && (st.plans===undefined || list(st.plans,validPlan))
@@ -164,23 +273,12 @@ async function restoreData(event){
 function initLook(){
   byId('examMinimums').innerHTML = Object.entries(minimums).map(([key,n])=>
     `<div>${SUBJECTS[key].name} <b>${n}</b></div>`).join('');
-  if(!['light','dark','system','amoled'].includes(state.theme)) state.theme='dark';
-  if(!Number.isInteger(state.accent)||!accents[state.accent]) state.accent=0;
-  state.motion ??= !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  initStyle();
   byId('gear').onclick=()=>openSettings();
   byId('overview').onclick=e=>{
     const button=e.target.closest('[data-key]');
     if(button){ setActiveSubj(button.dataset.key); switchScreen('Calc'); }
   };
-  byId('prefs').onclick=e=>{
-    const b=e.target.closest('button');
-    if(!b) return;
-    if(b.dataset.theme) state.theme=b.dataset.theme;
-    else if(b.dataset.accent!==undefined) state.accent=Number(b.dataset.accent);
-    else return;
-    applyLook();
-  };
-  byId('motion').onchange=e=>{state.motion=e.target.checked;applyLook()};
   byId('goal').onchange=e=>{
     const n=e.target.valueAsNumber;
     if(Number.isInteger(n)&&n>=1&&n<=510) state.target=n;
@@ -207,74 +305,3 @@ function applyPrepRows(){
     if(row)row.hidden=!input.checked;
   }
 }
-
-function initHomeBlocks(){
-  const key='ege.calc.hiddenHomeBlocks',partsKey='ege.calc.prepRows';
-  const panel=byId('homePrefs');
-  const switches=[...panel.querySelectorAll('[data-block]')];
-  const parent=panel.querySelector('[data-block=homePrep]');
-  const views=[...panel.querySelectorAll('[data-layout]')];
-  const status=byId('blockStatus');
-  function read(name){
-    try{return JSON.parse(localStorage.getItem(name))}catch{return null}
-  }
-  function save(name,value){
-    try{localStorage.setItem(name,JSON.stringify(value))}
-    catch{status.textContent='Не удалось сохранить выбор на устройстве. Он действует до перезагрузки.'}
-  }
-  const hidden=read(key),prefs=read(partsKey);
-  if(Array.isArray(hidden))switches.forEach(el=>el.checked=!hidden.includes(el.dataset.block));
-  for(const el of prepRows){
-    const value=prefs?.[el.dataset.prepRow];
-    if(typeof value==='boolean')el.checked=value;
-  }
-
-  function updateBlocks(persist){
-    switches.forEach(el=>byId(el.dataset.block).hidden=!el.checked);
-    const off=switches.filter(el=>!el.checked).map(el=>el.dataset.block);
-    byId('showBlocks').disabled=!off.length;
-    byId('prepOff').hidden=parent.checked;
-    byId('prepExplanation').hidden=!parent.checked;
-    if(persist){
-      save(key,off);
-      renderHomeUnis();
-    }
-  }
-  function updateRows(persist){
-    applyPrepRows();
-    byId('showPrepRows').disabled=prepRows.every(el=>el.checked);
-    if(persist)save(partsKey,Object.fromEntries(prepRows.map(el=>[el.dataset.prepRow,el.checked])));
-  }
-  function selectView(view){
-    for(const btn of views){
-      const active=btn.dataset.layout===view;
-      btn.setAttribute('aria-pressed',active);
-      byId(btn.getAttribute('aria-controls')).hidden=!active;
-    }
-    byId('homeScroll').scrollTop=0;
-  }
-  for(const btn of views)btn.onclick=()=>selectView(btn.dataset.layout);
-  panel.addEventListener('close',()=>{if(!panel.open)selectView('blocks')});
-  panel.onchange=e=>{
-    if(e.target.hasAttribute('data-prep-row'))updateRows(true);
-    else if(e.target.hasAttribute('data-block'))updateBlocks(true);
-  };
-  byId('showBlocks').onclick=()=>{
-    switches.forEach(el=>el.checked=true);
-    updateBlocks(true);
-    views[0].focus();
-  };
-  byId('showPrepRows').onclick=()=>{
-    prepRows.forEach(el=>el.checked=true);
-    updateRows(true);
-    views[1].focus();
-  };
-  byId('enablePrep').onclick=()=>{
-    parent.checked=true;
-    updateBlocks(true);
-    prepRows[0].focus();
-  };
-  updateBlocks(false);
-  updateRows(false);
-}
-initHomeBlocks();

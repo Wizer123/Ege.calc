@@ -15,6 +15,7 @@ function applyUI(){
   byId('buzz').checked=state.vibrate===true;
 }
 function settingsPage(page){
+  if(page==='style')previewScore();
   const menu=byId('settingsMenu');
   const current=[...menu.children].find(button=>button.dataset.page===page);
   menu.hidden=!!current;
@@ -82,100 +83,6 @@ function scoreFeedback(previous){
   if(reached)notifyUI('Цель на ЕГЭ достигнута!');
   if(reached || (!miniLaunch || document.activeElement===byId('activeRange')) && previous!==getTotalUserScore())pulse(reached);
 }
-
-function initOrder(){
-  const key='ege.calc.homeOrder';
-  const list=byId('layoutBlocks').querySelector('.card');
-  const rows=new Map();
-  let dragged;
-  function arrange(save){
-    const order=[...list.children].map(row=>row.dataset.id);
-    for(const id of order)byId('screenHome').append(byId(id));
-    if(!save)return;
-    try{localStorage.setItem(key,JSON.stringify(order))}
-    catch{byId('blockStatus').textContent='Порядок сохранится только до перезагрузки'}
-  }
-  for(const label of [...list.querySelectorAll('label')]){
-    const id=label.querySelector('input').dataset.block;
-    const row=document.createElement('div');
-    rows.set(id,row);
-    row.dataset.id=id;
-    row.className='orderRow';
-    const handle=document.createElement('button');
-    handle.type='button';
-    handle.className='grip';
-    handle.setAttribute('aria-label','Переместить блок «'+label.textContent+'»');
-    handle.innerHTML='<svg width="16" height="22" aria-hidden="true" viewBox="0 0 16 22">'+[5,11,17].map(y=>'<circle cx="5" cy="'+y+'" r="1.6"/><circle cx="11" cy="'+y+'" r="1.6"/>').join('')+'</svg>';
-    label.replaceWith(row);
-    row.append(handle,label);
-    handle.onpointerdown=e=>{
-      if(!e.isPrimary || e.button!==0)return;
-      handle.setPointerCapture(e.pointerId);
-      dragged={row,y:e.clientY,moved:false};
-    };
-    handle.onpointermove=e=>{
-      if(dragged?.row!==row || !handle.hasPointerCapture(e.pointerId))return;
-      if(!dragged.moved && Math.abs(e.clientY-dragged.y)<6)return;
-      dragged.moved=true;
-      row.classList.add('moving');
-      const other=[...list.children].find(el=>{
-        const box=el.getBoundingClientRect();
-        return el!==row && e.clientY>=box.top && e.clientY<=box.bottom;
-      });
-      if(!other)return;
-      // Move siblings so the handle keeps pointer capture.
-      if(other.offsetTop<row.offsetTop){
-        while(row.previousElementSibling!==other)row.after(row.previousElementSibling);
-        row.after(other);
-      }else{
-        while(row.nextElementSibling!==other)row.before(row.nextElementSibling);
-        row.before(other);
-      }
-    };
-    handle.onlostpointercapture=()=>{
-      row.classList.remove('moving');
-      if(dragged?.moved)arrange(true);
-    };
-    const move=up=>{
-      const neighbor=up?row.previousElementSibling:row.nextElementSibling;
-      if(!neighbor)return;
-      if(up)neighbor.before(row);else neighbor.after(row);
-      arrange(true);
-      handle.focus();
-    };
-    handle.onkeydown=e=>{
-      if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(e.key==='ArrowUp')}
-    };
-    handle.onclick=e=>{
-      if(e.detail && dragged?.moved)return;
-      const dialog=byId('moveBlock');
-      byId('moveTitle').textContent=label.textContent;
-      const choices=byId('positions');
-      choices.replaceChildren();
-      [...list.children].forEach((item,index)=>{
-        const b=document.createElement('button');
-        b.textContent=(index+1)+' · '+item.querySelector('label').textContent;
-        b.disabled=row===item;
-        b.onclick=()=>{
-          if(item.offsetTop<row.offsetTop)item.before(row);else item.after(row);
-          arrange(true);dialog.close();handle.focus();
-        };
-        choices.append(b);
-      });
-      dialog.showModal();
-    };
-  }
-  try{
-    const saved=JSON.parse(localStorage.getItem(key));
-    if(Array.isArray(saved) && saved.every(id=>rows.has(id))){
-      // Preserve the relative order of every existing block on upgrade.
-      if(!saved.includes('homePrep') && saved.includes('overview'))saved.splice(saved.indexOf('overview')+1,0,'homePrep');
-      for(const id of new Set([...saved,...rows.keys()]))list.append(rows.get(id));
-    }
-  }catch{}
-  arrange(false);
-}
-initOrder();
 
 // Surface conflicts even when the cloud panel is closed.
 new MutationObserver(()=>{
