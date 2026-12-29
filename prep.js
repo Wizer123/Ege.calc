@@ -112,6 +112,7 @@ const prep=(()=>{
       <div class="prepDetail">
         <div class="prepLine"><strong>${taskName(num)}</strong><span>До ${max} перв.</span></div>
         <div class="prepLevels">${labels.map((name,i)=>`<button data-status="${i}" data-level="${i}" aria-pressed="${i===l}"><i></i>${name}</button>`).join('')}</div>
+        ${key==='inf' && trainer.supports(num) ? `<button class="prepRow trainerTask" id="taskTrainer">${glyph('play')}Решать № ${num} в тренажёре${glyph('next')}</button>` : ''}
         ${diary.taskSummary(key,num)}
         ${info?`<div class="prepLine"><span>Набрано за всё время</span><strong>${info.percent}%</strong></div>
           <small>${max*report.count-info.lost} из ${max*report.count} первичных · работ с разбивкой ${report.count}</small>`:
@@ -190,6 +191,7 @@ const prep=(()=>{
     byId('prepContent').onclick=e=>{
       const b=e.target.closest('button');
       if(!b)return;
+      if(b.id==='taskTrainer')return trainer.open(num);
       if(b.id==='taskDiary')return diary.open('task',key,num);
       const {task,status,pick}=b.dataset;
       if(task){

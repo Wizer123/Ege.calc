@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     p.get_by_role('button',name='Крупный',exact=True).tap()
     assert ev("overview.dataset.size==='large'")
     tap('[data-layout=pins]')
-    assert ev('pinOptions.querySelectorAll("button").length===38')
+    assert ev('pinOptions.querySelectorAll("button").length===39')
     tap('#myPins [data-pin=record]')
     for key in ('python','week','personal'):
         tap('#pinOptions [data-pin='+key+']')

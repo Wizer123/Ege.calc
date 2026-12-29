@@ -54,9 +54,9 @@ with sync_playwright() as pw:
     fill('#findQuery','ююю')
     tap('#allTools')
     actions=ev("[...findResults.querySelectorAll('button[data-go]')].map(b=>b.dataset.go)")
-    assert len(actions)==len(set(actions))==38
+    assert len(actions)==len(set(actions))==39
     for term,action in [('перевести баллы','calc'),('цель','target'),('ошибки','errors'),('куда прохожу','pass'),
-                        ('план на сегодня','today'),('расписание','exams'),('питон','python')]:
+                        ('план на сегодня','today'),('расписание','exams'),('кегэ','trainer'),('питон','python')]:
         fill('#findQuery',term)
         assert page.locator('#findResults button').first.get_attribute('data-go')==action,term
     page.keyboard.press('Enter')
@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     # Each search result must take us to a functional destination, also from a different section.
     targets={
         'subjects':'#pickerWrap','record':'#quickDialog','pass':'#btnSortPass[aria-pressed=true]',
-        'lesson':'#diaryEdit','python':'#pythonPanel','errors':'#mistakeBook','calc':'#screenCalc',
+        'lesson':'#diaryEdit','trainer':'#trainer','python':'#pythonPanel','errors':'#mistakeBook','calc':'#screenCalc',
         'target':'#prefs #goal','tasks':'#tasksWrap','goal':'#goalRange','bonus':'#idRange','scale':'#scaleGrid',
         'today':'#studyPanel[open]','personal':'#personalSettings','week':'#diaryHub','diary':'#diaryHub','month':'#diaryHub','weekly':'#practice',
         'map':'#prep','strategy':'#prep','reviews':'#practice','stats':'#practice','library':'#practice',
@@ -102,4 +102,4 @@ with sync_playwright() as pw:
                 })""",[w,name]),(w,name)
         assert ev('()=>navLearn.getBoundingClientRect().top>navHome.getBoundingClientRect().top')==(w>=940)
     assert not errors,errors
-    print('Navigation, weekly summary, 38 shortcuts, saved data and mobile/desktop layouts OK')
+    print('Navigation, weekly summary, 39 shortcuts, saved data and mobile/desktop layouts OK')

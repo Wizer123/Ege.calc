@@ -1,0 +1,347 @@
+/* Exam progress stays on the device. Only a deliberate save creates a mock in the profile. */
+function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, mark, active, warn}) {
+  const count=infoBank.topics.length;
+  const limit=235*60000;
+  const ids=Array.from({length:count},(_,i)=>i+1);
+  const total=a=>a.reduce((s,x)=>s+x,0);
+  const points=SUBJECTS.inf.tasks;
+  const clock=ms=>{
+    const s=Math.max(0,Math.ceil(ms/1000));
+    return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':');
+  };
+  let key, current, stateName='setup', selected=1, timed=true, item, timer;
+  let saved={running:null,history:{}};
+  const validId=v=>Number.isInteger(v) && v>0 && v<=infoBank.length;
+  const expired=()=>current?.timed && !current.end && Date.now()>=current.start+limit;
+  function valid(s, done) {
+    return s && validId(s.v) && ids.includes(s.pos) && Number.isSafeInteger(s.start) &&
+      typeof s.timed==='boolean' && Array.isArray(s.flags) && s.flags.every(n=>ids.includes(n)) &&
+      Array.isArray(s.a) && s.a.length===count && s.a.every(row=>Array.isArray(row) &&
+        row.length<=10 && row.every(x=>typeof x==='string' && x.length<=180)) &&
+      (done ? Number.isSafeInteger(s.end) && Array.isArray(s.score) && s.score.length===count &&
+        s.score.every((v,i)=>Number.isInteger(v) && v>=0 && v<=points[i]) : !s.end);
+  }
+
+  function attach(storageKey) {
+    if(!storageKey)return;
+    key=storageKey+'.papers';
+    try {
+      const raw=localStorage.getItem(key);
+      if(!raw)return;
+      const data=JSON.parse(raw);
+      if (!data || (data.running!==null && !valid(data.running,false)) ||
+        !data.history || typeof data.history!=='object' || Array.isArray(data.history) ||
+        !Object.entries(data.history).every(([v,s])=>valid(s,true) && String(s.v)===v)) throw Error();
+      saved=data;
+    } catch {
+      key=null;
+      warn('Не удалось прочитать историю вариантов. Новые ответы сохранятся только до перезагрузки.');
+    }
+  }
+
+  function persist() {
+    if (!key)return;
+    try {
+      localStorage.setItem(key,JSON.stringify(saved));
+    } catch {
+      key=null;
+      warn('Не удалось сохранить вариант на устройстве. Не перезагружай страницу до завершения.');
+    }
+  }
+
+  function setPage(name) {
+    stateName=name;
+    draw();
+  }
+  function open() {
+    current=saved.running;
+    if(current){
+      stateName='question';
+      if(expired())finish(true);
+    }else{
+      selected=Array.from({length:infoBank.length},(_,k)=>k+1).find(v=>!saved.history[v]) || 1;
+      stateName='setup';
+    }
+  }
+  function start() {
+    if(saved.running)return;
+    current={v:selected,start:Date.now(),timed,pos:1,flags:[],a:ids.map(()=>[])};
+    saved.running=current;
+    persist();
+    setPage('question');
+  }
+  const read=n=>infoBank.get(n+'.'+current.v);
+  const filled=n=>{
+    const a=current.a[n-1];
+    if(!a.some(x=>x.trim()))return 'blank';
+    const length=n===25?10:[17,18,20,26,27].includes(n)?2:1;
+    return a.length===length && a.every(x=>x.trim())?'done':'part';
+  };
+  const doneCount=()=>ids.filter(n=>filled(n)==='done').length;
+  function setup() {
+    toolbar('Полный вариант');
+    const recent=Object.values(saved.history).sort((a,b)=>b.end-a.end);
+    return `<section class="paperHero"><small>ИНФОРМАТИКА · ЕГЭ 2027</small>
+      <h3>27 заданий</h3><p>До 29 первичных баллов · 9 файлов</p>
+      <div class="paperChoice"><label for="paperNumber">Вариант</label>
+        <select id="paperNumber" aria-label="Выбери вариант">${Array.from({length:infoBank.length},(_,i)=>
+          `<option value="${i+1}" ${selected===i+1?'selected':''}>№ ${i+1}${saved.history[i+1]?' · пройден':''}</option>`).join('')}</select></div>
+      <div class="paperModes" role="group" aria-label="Время">
+        <button data-ex="timed" aria-pressed="${timed}">3 ч 55 мин</button>
+        <button data-ex="free" aria-pressed="${!timed}">Без лимита</button>
+      </div>
+      <button class="trainPrimary" data-ex="start">${glyph('play')}Начать вариант № ${selected}</button>
+      <button class="trainText" data-ex="zip">${glyph('book')}Все файлы варианта · ZIP</button>
+      <span id="paperDownload" role="status"></span>
+    </section>
+    <section class="paperRules"><h3>Как решать</h3>
+      <p>Переходи между номерами в любом порядке. Отметь флажком то, к чему хочешь вернуться. Проверка и разборы откроются после сдачи.</p>
+      <p>${timed?'Таймер идёт и при закрытой странице. Когда время истечёт, работа завершится автоматически.':'Время решения не ограничено.'} ${key?'Черновик сохраняется на этом устройстве.':'Черновик доступен до перезагрузки страницы.'}</p>
+      <p>Для таблиц и документов подойдёт LibreOffice. В № 26 и 27 можно получить по одному баллу за частичный ответ.</p>
+      ${saved.history[selected]?'<p>Новая сдача заменит предыдущий результат этого варианта в тренажёре.</p>':''}
+    </section>
+    ${recent.length?`<h3 class="trainByNumber">Результаты · ${recent.length} из ${infoBank.length}</h3>
+      <div class="trainList">${recent.map(s=>`<button data-ex="review" data-v="${s.v}">
+      <span><b>Вариант № ${s.v}</b><small>${new Date(s.end).toLocaleDateString('ru-RU')} · ${total(s.score)} из 29 первичных</small></span>
+      ${glyph('next')}</button>`).join('')}</div>`:''}`;
+  }
+
+  function zip() {
+    const v=saved.running?.v || selected;
+    const status=byId('paperDownload');
+    try{
+      const inputs=infoBank.fileNumbers.map(n=>infoFiles.build(infoBank.get(n+'.'+v).source));
+      infoFiles.download({name:`Ege-calc-${v}.zip`,type:'application/zip',data:infoFiles.zip(inputs)});
+      status.textContent='Архив готов. Внутри 9 файлов варианта № '+v+'.';
+    }catch{
+      status.textContent='Скачай файлы по отдельности в соответствующих заданиях.';
+    }
+  }
+
+  function bar() {
+    return `<div class="paperBar"><button data-ex="${stateName==='question'?'map':'resume'}" aria-label="${stateName==='question'?'К списку номеров':'Вернуться к заданию'}">${glyph('list')}<span id="paperCount">${doneCount()} из ${count}</span></button>
+      <span class="paperTime" id="paperClock" aria-label="${current.timed?'Времени осталось':'Прошло времени'}"></span></div>`;
+  }
+  const flagIcon='<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 21V3h14l-3 5 3 5H5"/></svg>';
+  function question() {
+    const n=current.pos;
+    item=read(n);
+    toolbar(`Вариант № ${current.v}`);
+    const flag=current.flags.includes(n);
+    return bar()+`<div class="paperProgress"><i style="width:${100*doneCount()/count}%"></i></div>
+      <div class="paperNumber"><h3>Задание № ${n}</h3>
+        <button data-ex="flag" aria-pressed="${flag}">${flagIcon}${flag?'Отмечено':'Отметить'}</button></div>
+      ${problem(item)}
+      <form id="paperForm" novalidate>
+        <div class="trainLabel"><span id="trainAnswerLabel">${answerLabel(item)}</span>
+          <button type="button" data-ex="clear">Очистить</button></div>
+        ${fields(item,current.a[n-1])}
+        <div id="trainerReply" class="retry" role="status"></div>
+        <div class="paperActions">
+          <button type="button" data-ex="${n===1?'map':'prev'}">${glyph('back')}${n===1?'К номерам':'Назад'}</button>
+          <button type="submit" class="trainPrimary">${n===count?'К сдаче':'Дальше'}${glyph('next')}</button>
+        </div>
+      </form>
+      <button class="trainText" data-ex="submit">Завершить вариант</button>`;
+  }
+
+  function map() {
+    toolbar(stateName==='confirm'?'Сдать вариант?':'Задания');
+    const blank=ids.filter(n=>filled(n)==='blank').length;
+    const partial=count-blank-doneCount();
+    return bar()+`<section class="paperIndex">
+      <div class="paperLegend"><span>Без ответа · ${blank}</span><span>Частично · ${partial}</span>
+      <span>${flagIcon} ${current.flags.length}</span></div>
+      <div class="paperGrid">${ids.map(n=>`<button data-ex="jump" data-n="${n}" class="${filled(n)}"
+        aria-current="${n===current.pos}" aria-label="Задание ${n}, ${{done:'заполнено',part:'неполное',blank:'без ответа'}[filled(n)]}${current.flags.includes(n)?', отмечено':''}">
+        ${n}${current.flags.includes(n)?flagIcon:''}</button>`).join('')}</div>
+      </section>
+      ${stateName==='confirm'?`<p class="paperNotice">После сдачи изменить ответы нельзя. ${blank?'Пустых заданий — '+blank+'. За них будет 0 баллов.':''} Нажми на номер, чтобы вернуться к заданию.</p>
+        <button class="trainPrimary" data-ex="finish">Сдать и проверить</button>`:
+       `<button class="trainPrimary" data-ex="submit">Завершить вариант</button>
+        <button class="trainText" data-ex="zip">${glyph('book')}Скачать 9 файлов · ZIP</button><span id="paperDownload" role="status"></span>`}
+      <button class="trainText" data-ex="resume">Вернуться к № ${current.pos}</button>`;
+  }
+
+  function finish(timeout=false) {
+    if(!current || current.end)return;
+    current.end=timeout?current.start+limit:Math.max(Date.now(),current.start);
+    current.timeout=timeout;
+    const results={};
+    current.score=ids.map(n=>{
+      const task=read(n);
+      const earned=infoBank.grade(task,current.a[n-1]);
+      if(filled(n)!=='blank')results[task.id]={result:earned===points[n-1]?'right':'wrong'};
+      return earned;
+    });
+    saved.running=null;
+    saved.history[current.v]=current;
+    persist();
+    mark(results);
+    stateName='result';
+  }
+
+  function resultPage() {
+    toolbar(`Итог № ${current.v}`);
+    const sum=total(current.score);
+    const secondary=SUBJECTS.inf.scale[sum];
+    const right=ids.filter(n=>current.score[n-1]===points[n-1]).length;
+    const blanks=ids.filter(n=>filled(n)==='blank').length;
+    const recorded=state.singleMocks.some(m=>m.s==='inf' && m.id===current.end);
+    return `<section class="trainScore">
+        <strong>${sum} из 29</strong>
+        <p>Первичные баллы · ≈ ${secondary} из 100</p><small>По шкале Ege.calc</small>
+        <p>${current.timeout?'Время вышло':'Затрачено'} · ${clock(current.end-current.start)}</p>
+      </section>
+      <div class="paperFacts"><span>Верно <b>${right}</b></span><span>С ошибками <b>${count-right-blanks}</b></span><span>Пропуски <b>${blanks}</b></span></div>
+      ${recorded?'<p class="trainLogged">Результат добавлен в «Пробники»</p>':
+        '<button class="trainPrimary" data-ex="log">Добавить в «Пробники»</button><span id="mockInfo" class="retry" role="status"></span>'}
+      <button class="trainText" data-ex="setup">Выбрать другой вариант</button>
+      <h3 class="trainByNumber">Ответы и разборы</h3>
+      <div class="trainList paperResults">${infoBank.paper(current.v).map((e,k)=>{
+        const correct=current.score[k]===points[k];
+        const given=current.a[k].map(x=>x.trim()||'—').join(' ');
+        return `<button data-ex="solution" data-n="${e.number}">
+          <span><b>№ ${e.number} · ${e.title}</b>
+            <small>${filled(e.number)==='blank'?'Нет ответа':'Твой ответ · '+safe(given)}</small></span>
+          <b class="${correct?'good':'retry'}">${current.score[k]}/${points[k]}</b>${glyph('next')}</button>`;
+      }).join('')}</div>`;
+  }
+
+  function saveMock() {
+    const error=byId('mockInfo');
+    if(state.singleMocks.some(m=>m.id===current.end))return;
+    if(storageBlocked || (miniLaunch && !mini?.available)){
+      error.textContent='Хранилище профиля недоступно.';
+      return;
+    }
+    const entry={id:current.end,s:'inf',v:SUBJECTS.inf.scale[total(current.score)],points:current.score.slice(),
+      d:new Date(current.end).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})};
+    const next=state.singleMocks.concat(entry);
+    if((syncCloud.connected()||miniLaunch) && JSON.stringify({...state,singleMocks:next}).length>94500){
+      error.textContent='Недостаточно места в облаке.';
+      return;
+    }
+    const before=state.singleMocks;
+    state.singleMocks=next;
+    saveState();
+    if(!miniLaunch && !byId('storageNotice').hidden){
+      state.singleMocks=before;
+      error.textContent='Пробник не сохранён. Проверь свободное место.';
+      return;
+    }
+    renderDashboard();
+    renderSingleMocks();
+    renderRewards();
+    appTools.refresh();
+    draw(true);
+  }
+
+  function updateTimer() {
+    const el=byId('paperClock');
+    if(!el || !active() || !current || current.end)return;
+    if(expired()){
+      finish(true);
+      draw();
+      return;
+    }
+    const elapsed=Date.now()-current.start;
+    el.textContent=clock(current.timed?limit-elapsed:Math.max(0,elapsed));
+    el.classList.toggle('retry',current.timed && limit-elapsed<300000);
+  }
+  function stop(){ clearInterval(timer) }
+  function syncTimer() {
+    stop();
+    if(!active() || !byId('paperClock'))return;
+    timer=setInterval(updateTimer,1000);
+    updateTimer();
+  }
+
+  function screen() {
+    if(stateName==='setup')return setup();
+    if(stateName==='result')return resultPage();
+    if(stateName==='question')return question();
+    return map();
+  }
+  function back() {
+    if(stateName==='map' || stateName==='confirm'){
+      setPage('question');
+      return true;
+    }
+    if(stateName==='result'){
+      selected=current.v;
+      setPage('setup');
+      return true;
+    }
+    return false;
+  }
+  function input(e) {
+    if(e.target.id==='paperNumber'){
+      selected=Number(e.target.value);
+      draw(true);
+      return;
+    }
+    if(e.target.name!=='answer' || stateName!=='question')return;
+    if(expired())return updateTimer();
+    current.a[current.pos-1]=[...byId('paperForm').querySelectorAll('input')].map(f=>f.value);
+    byId('trainerReply').textContent='';
+    byId('paperCount').textContent=doneCount()+' из '+count;
+    byId('trainerBody').querySelector('.paperProgress i').style.width=100*doneCount()/count+'%';
+    persist();
+  }
+  function move(n) {
+    if(!ids.includes(n))return;
+    current.pos=n;
+    persist();
+    setPage('question');
+  }
+  function next() {
+    if(expired())return updateTimer();
+    const bad=infoBank.issue(item,current.a[current.pos-1],true);
+    if(bad){
+      byId('trainerReply').textContent=bad.message;
+      byId('paperForm').querySelectorAll('input')[bad.i].focus();
+      return;
+    }
+    if(current.pos===count)setPage('confirm');
+    else move(current.pos+1);
+  }
+  function click(button) {
+    const {ex, n, v}=button.dataset;
+    if(stateName!=='setup' && expired())return updateTimer();
+    switch(ex) {
+      case 'timed': case 'free':
+        timed=ex==='timed';
+        draw(true);
+        break;
+      case 'zip':zip();break;
+      case 'start':start();break;
+      case 'map':setPage('map');break;
+      case 'jump':move(+n);break;
+      case 'prev':move(current.pos-1);break;
+      case 'resume':setPage('question');break;
+      case 'submit':setPage('confirm');break;
+      case 'finish':finish();draw();break;
+      case 'setup':open();draw();break;
+      case 'review':current=saved.history[v];setPage('result');break;
+      case 'solution':review(read(+n),current.a[n-1]);break;
+      case 'log':saveMock();break;
+      case 'clear':
+        current.a[current.pos-1]=[];
+        persist();
+        draw(true);
+        byId('paperForm').querySelector('input').focus();
+        break;
+      case 'flag':
+        if(current.flags.includes(current.pos))current.flags=current.flags.filter(x=>x!==current.pos);
+        else current.flags.push(current.pos);
+        persist();
+        draw(true);
+        break;
+    }
+  }
+  const description=()=>saved.running ? `Продолжить № ${saved.running.v} · ${saved.running.timed?'таймер идёт':'без лимита'}`:
+    `${infoBank.length} вариантов · 27 заданий`;
+  const action=()=>saved.running?'К варианту № '+saved.running.v:'Полный вариант';
+  return {attach,open,screen,click,input,back,next,syncTimer,stop,description,action,currentItem:()=>item};
+}

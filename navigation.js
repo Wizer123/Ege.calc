@@ -79,6 +79,7 @@ const appTools=(()=>{
     reviews:['restore','Повторения','Вернись к отложенным заданиям','напоминания повторить',()=>practice.open('reviews')],
     stats:['chart','Точность по номерам','Посмотри долю верных решений','статистика аналитика',()=>practice.open('stats')],
     library:['book','Библиотека заданий','Сохраняй задачи и свои решения','база условия ссылки',()=>practice.open('library')],
+    trainer:['play','Тренажёр по информатике','60 вариантов и задания № 1–27','кегэ база заданий информатика решения тренировка игры полный вариант экзамен',()=>trainer.open()],
     python:['code','Шаблоны Python','Примеры кода по номерам ЕГЭ','информатика программы питон пайтон шпаргалка алгоритмы',()=>pythonTemplates.open()],
     record:['plus','Добавить пробник','Запиши балл по одному предмету','ввести результат записать',record],
     history:['chart','Динамика пробников','Результаты по одному предмету','история сравнение график аналитика стабильность средний балл',()=>mocks()],
@@ -119,7 +120,7 @@ const appTools=(()=>{
   };
   const groups=[
     ['Баллы',['calc','subjects','target','tasks','goal','bonus','scale']],
-    ['Учёба',['lesson','today','personal','week','diary','month','weekly','map','strategy','reviews','stats','library','python']],
+    ['Учёба',['lesson','trainer','today','personal','week','diary','month','weekly','map','strategy','reviews','stats','library','python']],
     ['Пробники',['record','history','full','errors','calendar','exams']],
     ['Вузы',['pass','city','location','saved','sim','filters','compare']],
     ['Настройки',['style','layout','cloud','data','about']]

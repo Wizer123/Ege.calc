@@ -1,0 +1,584 @@
+const trainer = (() => {
+  const panel = byId('trainer');
+  const body = byId('trainerBody');
+  const heading = byId('trainerTitle');
+  const star = byId('trainerStar');
+  const warning = byId('trainerWarning');
+  const {entries, topics} = infoBank;
+  const groups = new Map(topics.map(topic => [
+    topic.number, entries.filter(e => e.number === topic.number)
+  ]));
+  const catalog = new Map(entries.map(e => [e.id, e]));
+  let view, history = [], round = null;
+  let storageKey, records = {};
+  const solved = item => records[item.id]?.result === 'right';
+  const missed = item => records[item.id]?.result === 'wrong';
+  const saved = item => !!records[item.id]?.starred;
+  const pad = number => String(number).padStart(2, '0');
+  const listTitles = {starred: 'Избранное', wrong: 'Ошибки'};
+  const filtered = name => entries.filter(name === 'wrong' ? missed : saved);
+
+  // This small, device-local index stays out of synced exam profiles and backups.
+  function unavailable() {
+    storageKey = null;
+    warning.textContent = 'Прогресс тренажёра доступен только до перезагрузки страницы.';
+  }
+
+  function load() {
+    if (!storageKey) return;
+    try {
+      const raw = localStorage.getItem(storageKey);
+      const data = raw === null ? {} : JSON.parse(raw);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return unavailable();
+      records = data;
+    } catch {
+      unavailable();
+    }
+  }
+
+  function mark(id, changes) { markAll({[id]:changes}); }
+  function markAll(updates) {
+    load();
+    for (const [id, changes] of Object.entries(updates)) records[id] = {...records[id], ...changes};
+    if (!storageKey) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(records));
+    } catch {
+      unavailable();
+    }
+  }
+
+  function toolbar(title, item) {
+    const home = view.page === 'home';
+    byId('trainerBack').hidden = home;
+    byId('trainerLogo').hidden = !home;
+    byId('trainerClose').hidden = !home;
+    heading.textContent = title;
+    star.hidden = !item;
+    if (item) {
+      star.setAttribute('aria-pressed', saved(item));
+      star.setAttribute('aria-label', saved(item) ? 'Убрать из избранного' : 'Добавить в избранное');
+    }
+  }
+
+  const exam=createInfoExam({
+    toolbar, problem, fields, answerLabel, draw, mark:markAll,
+    review:(item,given)=>push({page:'solution', item, given, summary:true}),
+    active:()=>panel.open && view?.page==='exam',
+    warn:message=>{warning.textContent=message}
+  });
+
+  function home() {
+    toolbar('Тренажёр');
+    const total = entries.filter(solved).length;
+    const action = round ? `Продолжить · ${round.index + 1} из ${round.queue.length}` : '5 случайных задач';
+    return `<section class="trainBanner">
+      <div class="trainArt" aria-hidden="true">${byId('trainerArt').innerHTML}</div>
+      <h3>Информатика</h3>
+      <p>${exam.description()}</p>
+      <button class="trainStart" data-action="papers">${glyph('play')}${exam.action()}</button>
+    </section>
+    <button class="trainQuick" data-action="mix">${glyph('play')}${action}${glyph('next')}</button>
+    <div class="trainCollections">
+      <button data-list="starred">${glyph('star')}Избранное <b>${filtered('starred').length}</b></button>
+      <button data-list="wrong">${glyph('restore')}Ошибки <b>${filtered('wrong').length}</b></button>
+    </div>
+    <div class="trainByNumber trainIndexTitle"><h3>По номерам</h3><span>Решено ${total} из ${entries.length}</span></div>
+    <div class="trainGrid">${topics.map(topic => {
+      const rows = groups.get(topic.number);
+      const count = rows.filter(solved).length;
+      return `<button data-topic="${topic.number}" aria-label="№ ${topic.number}, ${topic.title}. Решено ${count} из ${rows.length}">
+        <span class="trainTop"><b>№ ${topic.number}</b>${glyph('next')}</span>
+        <strong>${topic.title}</strong>
+        <span class="trainTrack"><i><i style="width:${100 * count / rows.length}%"></i></i>${count}/${rows.length}</span>
+      </button>`;
+    }).join('')}</div>
+    <p class="trainFootnote">Авторские задачи в формате ЕГЭ.${storageKey ? ' Прогресс и избранное сохраняются на этом устройстве.' : ''}</p>`;
+  }
+
+  function collection() {
+    toolbar(listTitles[view.filter]);
+    const list = filtered(view.filter);
+    if (!list.length) {
+      const message = view.filter === 'wrong' ?
+        'Ошибок пока нет. Если ответишь неверно, задание появится здесь до верного решения.' :
+        'Нажми звезду в задании, чтобы вернуться к нему позже.';
+      return `<p class="trainNote">${message}</p><button class="trainPrimary" data-action="back">К номерам</button>`;
+    }
+    return `<div class="trainList">${list.map(row => `<button data-pick="${row.id}">
+      <span><b>№ ${row.number} · ${row.title}</b><small>Вариант ${row.variant}${solved(row) ? ' · Решено' : ''}</small></span>
+      ${glyph('next')}</button>`).join('')}</div>`;
+  }
+
+  function variants() {
+    const topic = topics.find(t => t.number === view.item.number);
+    toolbar(`Варианты № ${topic.number}`);
+    const rows = groups.get(topic.number);
+    return `<div class="trainLegend"><span>${glyph('check')} Решено</span><span>${glyph('close')} Ошибка</span></div>` +
+      topic.types.map(type => `<section class="trainFamily"><h3>${type}</h3><div>${rows.filter(row => row.title === type).map(row => {
+        const result = solved(row) ? 'right' : missed(row) ? 'wrong' : '';
+        const status = {right: 'решено', wrong: 'ошибка', '': 'без ответа'}[result];
+        return `<button data-variant="${row.id}" data-result="${result}" aria-current="${row.id === view.item.id}"
+             aria-label="Вариант ${row.variant}, ${status}">${pad(row.variant)}${result ? glyph(result === 'right' ? 'check' : 'close') : ''}</button>`;
+      }).join('')}</div></section>`).join('');
+  }
+
+  function promptText(text) {
+    return safe(text).replace(/(\d+)\^(\d+)/g, '$1<sup>$2</sup>')
+      .replace(/\b\d\?\d\*\d\b/g,'<span style="white-space:nowrap">$&</span>');
+  }
+
+  function renderTable(rows, head=true) {
+    return `<div class="trainTable" tabindex="0"><table>${rows.map((row,i)=>{
+      const tag=head && i===0?'th':'td';
+      return '<tr>'+row.map(val=>`<${tag}>${safe(val)}</${tag}>`).join('')+'</tr>';
+    }).join('')}</table></div>`;
+  }
+
+  function networkPicture(edges) {
+    const coords=Array.from('ABCDEFG', (_,k)=>{
+      const angle=2*Math.PI*k/7-Math.PI/2;
+      return [142+105*Math.cos(angle),124+103*Math.sin(angle)];
+    });
+    const line=([a,b])=>`<path d="M${coords[a].join(' ')} L${coords[b].join(' ')}"/>`;
+    const label=([x,y],i)=>`<circle cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y+5}">${'ABCDEFG'[i]}</text>`;
+    const desc=edges.map(([i,j])=>'ABCDEFG'[i]+'ABCDEFG'[j]).join(', ');
+    return `<svg class="trainDiagram" role="img" aria-label="Дороги ${desc}" viewBox="0 0 284 242">
+      ${edges.map(line).join('')}${coords.map(label).join('')}</svg>`;
+  }
+
+  function filePanel(source) {
+    const preview=source.sheets ? source.sheets.map(([name,rows])=>
+      `<b>${safe(name)} · ${rows.length} стр.</b>${renderTable(rows.slice(0,6),['3.ods','22.ods'].includes(source.name))}`).join('') :
+      `<pre>${safe(source.text.split('\n',8).join('\n').slice(0,360))}…</pre>`;
+    return `<aside class="trainFile"><button data-action="file">${glyph('book')}Скачать ${source.name}${glyph('next')}</button>
+      <details><summary>Посмотреть начало файла</summary>${preview}</details>
+      <span role="status"></span></aside>`;
+  }
+
+  function problem(item) {
+    return `<article class="trainProblem" data-task-id="${item.id}">
+      <h3>${item.title}</h3>
+      ${item.prompt.map(p=>`<p>${promptText(p)}</p>`).join('')}
+      ${item.graph?networkPicture(item.graph):''}
+      ${item.table?renderTable(item.table):''}
+      ${item.source?filePanel(item.source):''}
+      <p class="trainAsk">${promptText(item.question)}</p>
+    </article>`;
+  }
+
+  function answerLabel(item) {
+    if(item.number===20)return 'Два числа по возрастанию';
+    if(item.number===25)return 'Пять пар чисел';
+    if(item.answer.length===2)return 'Два числа по порядку';
+    if(item.format==='letters')return 'Порядок букв';
+    if(item.format==='bits')return 'Двоичный код';
+    return 'Твой ответ';
+  }
+
+  function fields(item,values) {
+    const letters=item.format==='letters', bits=item.format==='bits';
+    const count=item.answer.length;
+    const titles=item.columns || (count===2?['Первое','Второе']:null);
+    const grid=count>2;
+    const label=i=>titles?titles[i%2]:letters?'xyzw':bits?'Нули и единицы':'Введи число';
+    return `${grid?`<div class="trainColHead"><b>${titles[0]}</b><b>${titles[1]}</b></div>`:''}
+      <div class="trainFields${grid?' trainMatrix':''}" role="group" aria-labelledby="trainAnswerLabel">
+        ${item.answer.map((_,i)=>`<input type="text" inputmode="${letters||item.signed?'text':'numeric'}" autocomplete="off"
+          autocapitalize="off" spellcheck="false" maxlength="${grid?180:count>1?48:20}" name="answer"
+          aria-label="${grid?'Строка '+(1+Math.floor(i/2))+', ':''}${titles?label(i):answerLabel(item)}"
+          aria-describedby="trainerReply" enterkeyhint="${i<count-1?'next':'done'}"
+          placeholder="${grid?'—':label(i)}" value="${safe(values[i])}">`).join('')}
+      </div>`;
+  }
+
+  function formatValues(item, values) {
+    const v=item.answer.map((_,i)=>safe(values[i]?.toString().trim()||'—'));
+    if(v.length<=2)return v.join('  ');
+    return v.map((x,i)=>i%2?'':x+'   '+v[i+1]).filter(Boolean).join('\n');
+  }
+
+  function question() {
+    const {item, mix, queue, index} = view;
+    toolbar(`Задание № ${item.number}`, item);
+    const ordinal = mix ? `Задача ${index + 1} из ${queue.length}` : `Вариант ${item.variant} из ${groups.get(item.number).length}`;
+    const selector = mix || view.filter ? `<span>${ordinal}</span>` :
+      `<button class="trainSelector" data-action="variants">${ordinal}${glyph('next')}</button>`;
+    const game = !mix && !view.filter && item.number >= 19 && item.number <= 21;
+    return `<div class="trainMeta">
+        ${selector}
+        ${mix ? `<span class="trainDots" aria-hidden="true">${queue.map((_, k) =>
+          `<i class="${k === index ? 'current' : k < index ? 'past' : ''}"></i>`).join('')}</span>` :
+          '<span id="trainStatus"></span>'}
+      </div>
+      ${problem(item)}
+      <form id="trainerForm" novalidate>
+        <div class="trainLabel">
+          <span id="trainAnswerLabel">${answerLabel(item)}</span>
+          <button type="button" data-action="hint" aria-expanded="${view.hint}" aria-controls="trainHint">${glyph('hint')}Подсказка</button>
+        </div>
+        <p id="trainHint" ${view.hint ? '' : 'hidden'}>${safe(item.hint)}</p>
+        ${fields(item, view.values)}
+        <div id="trainerReply" role="status"></div>
+        <button type="submit" class="trainPrimary" id="trainerCheck">Проверить</button>
+        <button type="button" class="trainPrimary" data-action="next" id="trainerNext" hidden>${nextLabel()}${glyph('next')}</button>
+      </form>
+      <div class="trainLinks">
+        <button data-action="solution">${glyph('book')}Разбор и Python</button>
+        ${mix ? '' : `<button data-action="next" id="trainerSkip">Дальше${glyph('next')}</button>`}
+      </div>
+      ${game ? `<div class="trainRelated"><span>Та же игра</span>${[19, 20, 21].map(n =>
+        `<button data-game="${n}" aria-current="${n === item.number}">№ ${n}</button>`).join('')}</div>` : ''}`;
+  }
+
+  function nextLabel() {
+    if (view.mix && view.index + 1 === view.queue.length) return 'Показать итог';
+    if (view.filter && view.index + 1 === view.queue.length) return 'К списку';
+    return 'Следующая задача';
+  }
+
+  function solution() {
+    const {item} = view;
+    toolbar(`Разбор № ${item.number}`, item);
+    return `<div class="trainMeta"><span>${item.title}</span><span>Вариант ${item.variant}</span></div>
+      ${view.summary?`<details class="trainRecap"><summary>Показать условие</summary>${problem(item)}</details>`:''}
+      <section class="trainSolution">
+        ${view.given?`<p class="trainGiven">Твой ответ <span>${formatValues(item,view.given)}</span></p>`:''}
+        <h3>Ответ <span>${formatValues(item,item.answer)}</span></h3>
+        <ol>${item.steps.map(s => `<li>${promptText(s)}</li>`).join('')}</ol>
+      </section>
+      <div class="trainCode">
+        <div><h3>${glyph('code')}Python</h3>
+          <button data-action="copy" aria-live="polite">Копировать</button></div>
+        <pre tabindex="0"><code id="trainerCode">${safe(item.code)}</code></pre>
+      </div>
+      <button class="trainPrimary" data-action="back">${view.summary ? 'К итогам' : 'К заданию'}</button>`;
+  }
+
+  async function copy(button) {
+    const code = byId('trainerCode');
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      button.textContent = 'Скопировано';
+    } catch {
+      if (!code.isConnected) return;
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      button.textContent = 'Код выделен';
+    }
+  }
+
+  function result() {
+    toolbar('Итог тренировки');
+    const {answers} = view;
+    const total = answers.filter(a => a.correct).length;
+    const rows = answers.map(({item, correct, reason}) => `<button data-review-id="${item.id}">
+        <span class="trainGrade ${correct ? 'good' : 'retry'}">${glyph(correct ? 'check' : 'restore')}</span>
+        <span><b>№ ${item.number} · ${item.title}</b><small>${reason}</small></span>${glyph('next')}
+      </button>`).join('');
+    return `<section class="trainScore"><strong>${total} из ${answers.length}</strong>
+        <p>Верно с первой попытки без разбора</p></section>
+      <div class="trainList">${rows}</div>
+      ${view.logged ? '<p class="trainLogged" role="status">Занятие добавлено в дневник</p>' :
+        `<form id="trainLog">
+          <label>Минуты <input type="number" min="1" max="1440" step="1" required inputmode="numeric" value="${safe(view.minutes)}"></label>
+          <button type="submit">В дневник</button>
+          <p id="trainLogStatus" role="alert"></p>
+        </form>`}
+      <button class="trainPrimary" data-action="again">${glyph('play')}Ещё 5 задач</button>
+      <button class="trainText" data-action="back">К номерам</button>`;
+  }
+
+  function logSession() {
+    if (view.logged) return;
+    const message = byId('trainLogStatus');
+    const minutes = byId('trainLog').querySelector('input').valueAsNumber;
+    const lesson = {
+      s: 'inf', day: studyToday(), minutes,
+      rows: view.answers.map(({item, correct}) => [item.number, 1, Number(correct)]),
+      note: 'Тренажёр · первая попытка без разбора. Варианты ' +
+        view.answers.map(a => `№ ${a.item.number} (${a.item.variant})`).join(', ')
+    };
+    if (!crypto.randomUUID) {
+      message.textContent = 'Для записи в дневник открой приложение по защищённому соединению в современном браузере.';
+      return;
+    }
+    view.lessonId ??= crypto.randomUUID();
+    const error = diary.persist('lessons', view.lessonId, lesson);
+    if (error) {
+      message.textContent = error;
+      return;
+    }
+    view.logged = true;
+    appTools.refresh();
+    diary.draw();
+    draw(true);
+  }
+
+  function showFeedback() {
+    const box = byId('trainerReply');
+    const {error, correct, mix, revealed} = view;
+    const status=byId('trainStatus');
+    if(status)status.innerHTML=solved(view.item)?glyph('check')+' Решено':missed(view.item)?'Повторение':'';
+    const ready = correct || (mix && (view.first || revealed));
+    const inputs = body.querySelectorAll('#trainerForm input');
+    box.className = correct ? 'good' : 'retry';
+    box.textContent = correct ? view.item.answer.length>2 ? 'Верно! Все пять пар совпали.' : 'Верно! ' + view.item.answer.join(' ') : error;
+    for (const input of inputs) {
+      input.readOnly = correct;
+      input.setAttribute('aria-invalid', String(!!error));
+    }
+    byId('trainerCheck').hidden = correct;
+    byId('trainerNext').hidden = !ready;
+    if (!mix) byId('trainerSkip').hidden = correct;
+  }
+
+  function check() {
+    if (view.correct) return;
+    const fields = [...body.querySelectorAll('#trainerForm input')];
+    const values = fields.map(input => input.value.trim());
+    const bad = infoBank.issue(view.item,values);
+    if (bad) {
+      view.error = bad.message;
+      showFeedback();
+      fields[bad.i].focus();
+      return;
+    }
+    const earned = infoBank.grade(view.item, values);
+    const correct = earned === SUBJECTS.inf.tasks[view.item.number-1];
+    view.correct = correct;
+    view.error = correct ? '' : earned ? '1 из 2 баллов. Проверь значения и их порядок.' : 'Пока неверно. Попробуй ещё раз или открой подсказку.';
+    if (!view.first) {
+      view.first = {item: view.item, correct: correct && !view.revealed,
+        reason: view.revealed ? 'С разбором' : correct ? 'С первой попытки' : 'Ошибка в первой попытке'};
+    }
+    mark(view.item.id, {result: correct ? 'right' : 'wrong'});
+    showFeedback();
+    if (correct) {
+      pulse(true);
+      byId('trainerNext').focus({preventScroll: true});
+    } else {
+      fields[0].focus({preventScroll: true});
+      fields[0].select();
+    }
+    byId('trainerForm').scrollIntoView({block: 'nearest', behavior: 'instant'});
+  }
+
+  const pages = {home, question, variants, collection, solution, result, exam:exam.screen};
+  function draw(restore = false) {
+    const top = restore ? view.top ?? body.scrollTop : 0;
+    body.innerHTML = pages[view.page]();
+    if (view.page === 'question') showFeedback();
+    body.scrollTop = top;
+    const focus = restore && view.focus ? body.querySelector(view.focus) : null;
+    (focus || heading).focus({preventScroll: true});
+    exam.syncTimer();
+  }
+
+  function push(next) {
+    view.top = body.scrollTop;
+    const button = document.activeElement?.closest('#trainerBody button');
+    const attr = button?.getAttributeNames().find(key => key.startsWith('data-'));
+    view.focus = attr ? `[${attr}="${button.getAttribute(attr)}"]` : '';
+    history.push(view);
+    view = next;
+    draw();
+  }
+
+  function back() {
+    if(view.page==='exam' && exam.back())return;
+    if (!history.length) {
+      panel.close();
+      return;
+    }
+    view = history.pop();
+    draw(true);
+  }
+
+  function makeQuestion(queue, index, options = {}) {
+    return {
+      page: 'question', item: infoBank.get(queue[index].id), index, queue, values: [],
+      hint: false, correct: false, revealed: false, error: '', ...options
+    };
+  }
+
+  function startTopic(number, variant) {
+    const queue = groups.get(number);
+    if (!queue) return;
+    const index = variant ? queue.findIndex(row => row.variant === variant) :
+      queue.findIndex(row => !solved(row));
+    push(makeQuestion(queue, Math.max(index, 0)));
+  }
+
+  function startRound() {
+    if (!round) {
+      const available = [...groups.values()];
+      const queue = [];
+      while (queue.length < 5) {
+        const [topic] = available.splice(Math.floor(Math.random() * available.length), 1);
+        const unseen = topic.filter(row => !solved(row));
+        const pool = unseen.length ? unseen : topic;
+        queue.push(pool[Math.floor(Math.random() * pool.length)]);
+      }
+      round = makeQuestion(queue, 0, {mix: true, answers: [], started: Date.now()});
+    }
+    push(round);
+  }
+
+  function nextQuestion() {
+    const {queue, index, mix, filter} = view;
+    if (mix) {
+      const answers = [...view.answers, view.first || {item: view.item, correct: false, reason: 'С разбором'}];
+      if (index + 1 === queue.length) {
+        const minutes = Math.min(1440, Math.max(1, Math.round((Date.now() - view.started) / 60000)));
+        view = {page: 'result', answers, minutes};
+        round = null;
+      } else {
+        round = makeQuestion(queue, index + 1, {mix, answers, started: view.started});
+        view = round;
+      }
+    } else {
+      if (filter && index + 1 === queue.length) return back();
+      view = makeQuestion(queue, (index + 1) % queue.length, {filter});
+    }
+    draw();
+  }
+
+  function click(event) {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const {action, topic, list, pick, variant, game, reviewId} = button.dataset;
+    if (action === 'papers') {
+      exam.open();
+      return push({page:'exam'});
+    }
+    if (action === 'file') {
+      const source=(view.page==='exam'?exam.currentItem():view.item).source;
+      try {
+        infoFiles.download(infoFiles.build(source));
+      } catch {
+        button.parentElement.querySelector('[role=status]').textContent='Не удалось скачать. Открой тренажёр в браузере.';
+      }
+      return;
+    }
+    if (view.page==='exam') return exam.click(button);
+    if (topic) return startTopic(+topic);
+    if (list) return push({page: 'collection', filter: list});
+    if (pick) {
+      const queue = filtered(view.filter);
+      const index = queue.findIndex(item => item.id === pick);
+      if (index < 0) return draw();
+      return push(makeQuestion(queue, index, {filter: view.filter}));
+    }
+    if (game && +game !== view.item.number) {
+      view = makeQuestion(groups.get(+game), view.item.variant - 1);
+      return draw();
+    }
+    if (variant) {
+      const prev = history.pop();
+      view = variant === prev.item.id ? prev :
+        makeQuestion(groups.get(prev.item.number), catalog.get(variant).variant - 1);
+      return draw();
+    }
+    if (reviewId) return push({page: 'solution', item: infoBank.get(reviewId), summary: true});
+    if (action === 'variants') return push({page: 'variants', item: view.item});
+    if (action === 'hint') {
+      view.hint = !view.hint;
+      byId('trainHint').hidden = !view.hint;
+      button.setAttribute('aria-expanded', view.hint);
+      if (view.hint) byId('trainHint').scrollIntoView({block: 'nearest'});
+    }
+    if (action === 'solution') {
+      view.revealed = true;
+      push({page: 'solution', item: view.item});
+    }
+    if (action === 'copy') copy(button);
+    if (action === 'next') nextQuestion();
+    if (action === 'back') back();
+    if (action === 'mix') startRound();
+    if (action === 'again') {
+      back();
+      startRound();
+    }
+  }
+
+  function open(number, variant) {
+    load();
+    history = [];
+    view = {page: 'home'};
+    if (!panel.open) panel.showModal();
+    draw();
+    if (groups.has(number)) startTopic(number, variant);
+  }
+
+  function init() {
+    const user = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+    if (!miniLaunch) storageKey = 'ege.calc.trainer.v1';
+    else if (Number.isSafeInteger(user)) storageKey = `ege.calc.trainer.v1.tg.${user}`;
+    else unavailable();
+
+    exam.attach(storageKey);
+    panel.addEventListener('close',()=>{if(!panel.open)exam.stop()});
+    panel.oncancel = e => {e.preventDefault(); back()};
+    byId('trainerBack').onclick = back;
+    byId('trainerClose').onclick = () => panel.close();
+    star.onclick = () => {
+      mark(view.item.id, {starred: !saved(view.item)});
+      toolbar(heading.textContent, view.item);
+    };
+    body.onclick = click;
+    body.onsubmit = e => {
+      e.preventDefault();
+      if (e.target.id === 'trainerForm') check();
+      if (e.target.id === 'paperForm') exam.next();
+      if (e.target.id === 'trainLog') logSession();
+    };
+    body.oninput = e => {
+      if(view.page==='exam')return exam.input(e);
+      if (e.target.name === 'answer') {
+        view.values = [...body.querySelectorAll('#trainerForm input')].map(field => field.value);
+        if (view.error) {
+          view.error = '';
+          showFeedback();
+        }
+      }
+      if (e.target.closest('#trainLog')) view.minutes = e.target.value;
+    };
+    body.onkeydown = e => {
+      if (e.key === 'Enter' && e.target.getAttribute('enterkeyhint') === 'next') {
+        e.preventDefault();
+        const inputs=[...body.querySelectorAll('input[name=answer]')];
+        inputs[inputs.indexOf(e.target)+1]?.focus();
+      }
+    };
+    body.onpaste = e => {
+      if (e.target.name !== 'answer' || view.correct) return;
+      const inputs = [...body.querySelectorAll('input[name=answer]')];
+      if(inputs.length<2)return;
+      const pasted = e.clipboardData?.getData('text').trim().split(/[\s,;]+/);
+      if(!pasted || !pasted.every(v=>/^-?\d{1,18}$/.test(v)))return;
+      const start=pasted.length===inputs.length?0:inputs.indexOf(e.target);
+      if(pasted.length<2 || pasted.length+start>inputs.length)return;
+      e.preventDefault();
+      pasted.forEach((v,k)=>inputs[start+k].value=v);
+      const last=inputs[start+pasted.length-1];
+      last.dispatchEvent(new Event('input',{bubbles:true}));
+      last.focus();
+    };
+    window.addEventListener('storage', e => {
+      if (!storageKey || (e.key && e.key !== storageKey)) return;
+      load();
+      if (!panel.open) return;
+      if (view.item && !star.hidden) toolbar(heading.textContent, view.item);
+      else if (['home', 'collection', 'variants'].includes(view.page)) draw(true);
+    });
+    const params = new URLSearchParams(location.search);
+    if (params.get('section') === 'trainer') {
+      switchScreen('Learn');
+      open(Number(params.get('task')), Number(params.get('variant')));
+    }
+  }
+  return {init, open, back, supports: number => groups.has(number)};
+})();

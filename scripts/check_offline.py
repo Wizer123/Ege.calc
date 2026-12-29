@@ -157,5 +157,12 @@ with sync_playwright() as pw:
     page.tap('#openBook')
     assert page.evaluate("bookRatio.textContent==='0 из 3' && bookSubject.value==='inf'")
     assert page.evaluate("diary.lessons()[0].minutes===35 && diary.lessons()[0].rows[0][2]===6")
+    page.goto(url+'?section=trainer&task=27&variant=60')
+    page.wait_for_selector('#trainer [data-action=file]')
+    assert page.evaluate("document.querySelector('.trainProblem').dataset.taskId==='27.60'")
+    page.tap('#trainerBack')
+    page.tap('#trainer [data-action=papers]')
+    page.tap('#trainer [data-ex=start]')
+    assert page.is_visible('#paperForm')
     assert not errors,errors
     print('Offline reload with origin stopped, bundled city, other-city favorite and score changes OK')

@@ -1,0 +1,407 @@
+/* Informatics practice uses the same palette and type preferences as the rest of Ege.calc. */
+body:has(#trainer[open]) {overflow: hidden}
+#trainer {
+  --gutter: clamp(14px, 4.5vw, 22px);
+  --error: #ff9eab;
+  --star: #ffd176;
+  width: min(100%, 560px);
+  max-width: 100%;
+  height: min(930px, 94dvh);
+  max-height: 100dvh;
+  margin: auto;
+  border-radius: calc(var(--radius) + 5px);
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--bg);
+  padding: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.light #trainer {--error: #ad2442; --star: #946008}
+#trainer[open] {display: flex; flex-direction: column}
+#trainer::backdrop {background: #060310b5; backdrop-filter: blur(4px)}
+#trainer [hidden] {display: none !important}
+#trainer button {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: min(14px, var(--radius));
+  font: inherit;
+  font-size: .91rem;
+  font-weight: 640;
+  line-height: 1.3;
+  text-align: center;
+  transition: transform .15s;
+  touch-action: manipulation;
+}
+#trainer :is(button, input, pre) {min-width: 0; scroll-margin-block: 10px}
+#trainer .glyph {width: 20px; height: 20px}
+#trainer .trainHead {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 12px var(--gutter) 10px;
+}
+#trainerLogo {width: 28px; height: 28px; color: var(--purple)}
+#trainerTitle {flex: 1; font-size: clamp(1.2rem, 5.5vw, 1.42rem); letter-spacing: -.035em; margin: 0; outline: none}
+#trainer .trainHead button {
+  width: 44px;
+  flex: none;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+#trainerStar[aria-pressed=true] .glyph {color: var(--star); fill: currentColor}
+#trainerBody {
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  padding: 4px var(--gutter) 22px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+  container-type: inline-size;
+}
+#trainerWarning:not(:empty) {font-size: .81rem; color: var(--error); padding: 0 var(--gutter) 10px}
+#trainer .trainBanner {
+  position: relative;
+  isolation: isolate;
+  padding: 20px;
+  border-radius: calc(var(--radius) + 4px);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--deep) 62%, #161125), var(--deep));
+  color: white;
+  overflow: hidden;
+}
+.trainBanner h3 {font-size: clamp(1.35rem, 6.7cqi, 1.8rem); letter-spacing: -.035em}
+.trainBanner p {margin: 4px 0 17px; color: #ffffffdf; font-size: .9rem}
+.trainBanner b {color: white; font-weight: 720}
+.trainArt {
+  position: absolute;
+  z-index: -1;
+  right: -4%;
+  width: min(48%, 202px);
+  height: 100%;
+  top: 0;
+}
+.trainArt svg {width: 100%; height: 100%}
+#trainer .trainStart {
+  width: fit-content;
+  color: var(--deep);
+  background: white;
+  padding: 10px 15px;
+  font-size: .88rem;
+  font-weight: 720;
+  gap: 6px;
+}
+#trainer .trainStart .glyph {width: 17px; height: 17px; fill: currentColor}
+.trainCollections, .trainGrid {display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px}
+.trainCollections {margin-top: 12px}
+#trainer .trainCollections button {
+  min-height: 48px;
+  padding: 8px 12px;
+  font-size: .86rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.trainCollections b {margin-left: auto; color: var(--muted); font-weight: 560}
+#trainer .trainCollections .glyph {width: 18px; height: 18px; color: var(--purple)}
+#trainer [data-list=starred] .glyph {color: var(--star)}
+#trainer .trainByNumber {margin: 21px 0 11px; font-size: 1.16rem; letter-spacing: -.025em}
+#trainer .trainGrid button {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  padding: 12px 14px 11px;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  border-radius: var(--radius);
+  text-align: left;
+}
+.trainTop, .trainTrack {display: flex; align-items: center; justify-content: space-between; gap: 10px}
+.trainTop b {font-size: 1.08rem; color: var(--purple); letter-spacing: -.025em}
+#trainer .trainTop .glyph {width: 16px; height: 16px; color: var(--muted)}
+.trainGrid strong {font-size: .93rem; font-weight: 620; line-height: 1.25; letter-spacing: -.012em}
+.trainTrack {color: var(--muted); font-size: .765rem; font-weight: 510; margin-top: 2px}
+.trainTrack i {border-radius: 5px; display: block; height: 4px; flex: 1; background: var(--track)}
+.trainTrack i i {background: var(--mint)}
+.trainFootnote {margin: 17px 0 0; font-size: .82rem; color: var(--muted); line-height: 1.55}
+.trainList {background: var(--card); border-radius: var(--radius); padding: 0 14px; border: 1px solid var(--border)}
+#trainer .trainList button {width: 100%; font-size: .95rem; text-align: left; padding: 14px 0; gap: 12px; border-radius: 0}
+.trainList button + button {border-top: 1px solid var(--rule) !important}
+.trainList button > .glyph {margin-left: auto; color: var(--muted)}
+.trainList small {display: block; margin-top: 5px; color: var(--muted); font-size: .82rem; font-weight: 460}
+.trainNote {font-size: 1rem; color: var(--muted); margin: 16px 0 22px}
+.trainLegend, .trainLegend span {display: flex; align-items: center; gap: 6px}
+.trainLegend {gap: 20px; margin: 9px 0 18px; font-size: .86rem; color: var(--muted)}
+.trainLegend span:first-child .glyph, #trainer [data-result=right], #trainer .good {color: var(--mint)}
+.trainLegend span:last-child .glyph, #trainer [data-result=wrong], #trainer .retry {color: var(--error)}
+.trainFamily + .trainFamily {margin-top: 24px}
+.trainFamily h3 {font-size: 1.03rem; margin-bottom: 12px; letter-spacing: -.02em}
+.trainFamily > div {display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 8px}
+#trainer .trainFamily button {position: relative; font-size: .93rem; background: var(--card); border: 1px solid var(--border)}
+#trainer .trainFamily button[aria-current=true] {background: var(--tint); border-color: var(--purple)}
+#trainer .trainFamily .glyph {position: absolute; top: 2px; right: 2px; width: 12px; height: 12px}
+
+.trainMeta, .trainLabel, .trainLinks, .trainRelated, .trainCode > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.trainMeta {color: var(--muted); font-size: .86rem; min-height: 44px; margin-bottom: 7px}
+#trainer .trainMeta button {font-size: .87rem; color: var(--purple); gap: 4px}
+#trainer .trainSelector .glyph {width: 15px; height: 15px; transform: rotate(90deg)}
+#trainer .trainMeta span .glyph {color: var(--mint); width: 17px; height: 17px}
+.trainDots {display: flex; gap: 5px}
+.trainDots i {display: block; width: 19px; height: 5px; background: var(--track); border-radius: 6px}
+.trainDots .current {background: var(--purple)}
+.trainDots .past {background: var(--mint)}
+.trainProblem, .trainSolution {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.trainProblem h3, .trainSolution h3 {font-size: 1.27rem; letter-spacing: -.03em; margin-bottom: 13px}
+.trainProblem p, .trainSolution li {font-size: 1rem; line-height: 1.53; white-space: pre-line}
+.trainProblem p + p {margin-top: 10px}
+.trainProblem .trainAsk {padding-top: 14px; margin-top: 15px; border-top: 1px solid var(--border); font-weight: 650}
+.trainLabel {margin: 11px 0 4px; font-size: .91rem; font-weight: 600; gap: 4px}
+#trainer .trainLabel button, #trainer .trainCode button {color: var(--purple); font-size: .84rem; gap: 5px}
+#trainer .trainLabel .glyph {width: 17px; height: 17px}
+#trainHint {padding: 12px 14px; background: var(--tint); border-radius: 12px; margin: 0 0 10px; font-size: .93rem}
+.trainFields {display: flex; gap: 10px}
+#trainer input {
+  flex: 1;
+  height: 52px;
+  width: 100%;
+  border-radius: min(14px, var(--radius));
+  font: inherit;
+  font-size: max(16px, 1rem);
+  padding: 0 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+#trainer input:focus {border-color: var(--purple); outline: 2px solid var(--purple-soft)}
+#trainer input[aria-invalid=true] {border-color: var(--error)}
+#trainer input[readonly] {border-color: var(--mint); color: var(--mint)}
+#trainerReply:not(:empty), #trainLogStatus:not(:empty) {margin-top: 9px; font-size: .9rem; font-weight: 560}
+#trainer .trainPrimary, #trainer .trainText {
+  font-size: 1rem;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 12px;
+  font-weight: 680;
+}
+#trainer .trainPrimary {background: var(--deep); color: white; margin-top: 13px}
+#trainer #trainerCheck:not([hidden]) + #trainerNext:not([hidden]) {background: var(--tint); color: var(--purple)}
+.trainLinks {margin-top: 6px}
+#trainer .trainLinks button {font-size: .88rem; gap: 6px; color: var(--purple)}
+#trainer #trainerSkip {color: var(--muted)}
+#trainer .trainLinks .glyph {width: 17px; height: 17px}
+.trainRelated {border-top: 1px solid var(--border); justify-content: flex-start; padding-top: 12px; margin-top: 14px}
+.trainRelated span {color: var(--muted); font-size: .85rem; margin-right: auto}
+#trainer .trainRelated button {padding: 0 11px; font-size: .86rem; background: var(--card)}
+#trainer .trainRelated button[aria-current=true] {background: var(--tint); color: var(--purple)}
+.trainSolution h3 span {color: var(--mint); white-space: pre-wrap}
+.trainSolution ol {list-style: none; counter-reset: step}
+.trainSolution li {counter-increment: step; padding-left: 33px; position: relative; font-size: .96rem}
+.trainSolution li + li {margin-top: 15px}
+.trainSolution li:before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  font-size: .8rem;
+  font-weight: 650;
+  display: grid;
+  place-items: center;
+  background: var(--purple-soft);
+  color: var(--purple);
+  border-radius: 8px;
+}
+.trainCode {background: var(--card); border-radius: var(--radius); margin-top: 14px; border: 1px solid var(--border)}
+.trainCode > div {padding: 3px 15px; border-bottom: 1px solid var(--border)}
+.trainCode h3 {display: flex; align-items: center; gap: 7px; margin: 0; font-size: 1rem; letter-spacing: -.02em}
+.trainCode .glyph {color: var(--purple)}
+.trainCode pre {
+  padding: 14px;
+  color: var(--text);
+  font: .84rem/1.58 ui-monospace, 'DejaVu Sans Mono', monospace;
+  white-space: pre-wrap;
+  tab-size: 4;
+  overflow-wrap: anywhere;
+}
+#trainerCode {font: inherit; user-select: text}
+.trainScore {background: var(--tint); padding: 17px; border-radius: var(--radius); margin-bottom: 12px}
+.trainScore strong {color: var(--purple); font-size: 1.85rem; line-height: 1.2; letter-spacing: -.04em}
+.trainScore p {font-size: .92rem; margin-top: 4px}
+.trainGrade {display: grid; place-items: center; padding: 7px; background: var(--card-2); border-radius: 11px}
+#trainLog, #trainLog label {display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: .91rem}
+#trainLog {margin-top: 16px; justify-content: space-between}
+#trainLog input {width: 82px; height: 44px}
+#trainLog button {padding: 0 13px; color: var(--purple); background: var(--tint)}
+#trainLogStatus:empty {display: none}
+#trainLogStatus {color: var(--error)}
+.trainLogged {margin-top: 15px; font-size: .94rem; color: var(--mint)}
+#screenLearn .trainerOpen {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: inherit;
+  text-align: left;
+  width: 100%;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 15px;
+  margin-top: 12px;
+}
+#screenLearn .trainerOpen small {display: block; color: var(--muted); font-size: .83rem; margin-top: 3px}
+#screenLearn .trainerOpen > .glyph {margin-left: auto; width: 17px; color: var(--muted)}
+#prep .trainerTask {color: var(--purple); font-weight: 610; justify-content: flex-start}
+@media (max-width: 560px) {
+  #trainer {width: 100%; height: 100dvh; margin: 0; border: none; border-radius: 0;
+    padding: var(--insetTop,env(safe-area-inset-top)) 0 var(--insetBottom,env(safe-area-inset-bottom))}
+}
+@container (max-width: 330px) {
+  #trainer .trainBanner {padding: 16px}
+  #trainer .trainStart {font-size: .81rem; padding: 10px 11px}
+  #trainer .trainCollections button {gap: 5px; padding-inline: 8px; font-size: .8rem}
+  #trainer .trainGrid button {padding: 11px; gap: 6px}
+  .trainGrid strong {font-size: .87rem}
+  .trainProblem, .trainSolution {padding: 14px}
+  #trainer .trainRelated button {padding: 0 8px}
+  #trainer .trainCode pre {font-size: .79rem; padding: 12px}
+}
+@container (max-width: 17.75rem) {
+  .trainCollections {grid-template-columns: 1fr; gap: 7px}
+  #trainer .trainCollections button {padding-inline: 13px}
+  .trainArt {display: none}
+}
+@container (max-width: 262px) {
+  .trainGrid {grid-template-columns: 1fr}
+  .trainFamily > div {grid-template-columns: repeat(4, minmax(0,1fr))}
+}
+@media (hover: hover) {
+  #trainer :is(.trainGrid, .trainCollections, .trainList, .trainFamily) button:hover {background: var(--tint)}
+  #trainer .trainPrimary:hover {background: color-mix(in srgb, var(--deep) 85%, #111)}
+}
+
+/* Full papers and non-numeric task types */
+#trainer .trainQuick {
+  width:100%; padding:12px 14px; gap:10px; margin-top:12px; color:var(--purple);
+  background:var(--tint); min-height:50px; text-align:left;
+}
+#trainer .trainQuick .glyph:first-child {width:17px;fill:currentColor}
+#trainer .trainQuick .glyph:last-child {margin-left:auto}
+.trainBanner p {max-width:66%}
+.trainIndexTitle, .paperChoice, .paperNumber, .paperBar, .paperLegend, .paperFacts {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+}
+.trainIndexTitle h3, .paperNumber h3 {font-size:1.14rem; letter-spacing:-.025em}
+.trainIndexTitle span {font-size:.8rem; font-weight:500; color:var(--muted); letter-spacing:0}
+.trainTable {max-width:100%; margin-top:14px; overflow-x:auto; border-radius:10px; border:1px solid var(--border)}
+.trainTable table {width:100%; border-collapse:collapse; font-size:.89rem; line-height:1.4; text-align:center}
+.trainTable tr + tr {border-top:1px solid var(--border)}
+.trainTable :is(td,th) {padding:6px 4px; text-align:center; min-width:23px; white-space:nowrap}
+.trainTable :is(td,th) + :is(td,th) {border-left:1px solid var(--border)}
+.trainTable th {color:var(--purple); background:var(--tint)}
+.trainTable td:first-child {font-weight:640}
+.trainDiagram {display:block; margin:14px auto 0; width:100%; max-width:280px}
+.trainDiagram path, .trainDiagram circle {stroke:var(--purple); stroke-width:1.9; fill:none}
+.trainDiagram circle {fill:var(--card)}
+.trainDiagram text {fill:var(--text);font-size:15px;text-anchor:middle;font-weight:650}
+.trainFile {background:var(--bg);border-radius:14px;margin-top:15px;padding:3px 14px}
+#trainer .trainFile button {width:100%;color:var(--purple);font-size:.97rem}
+.trainFile button .glyph:last-child {margin-left:auto;transform:rotate(90deg)}
+#trainer details summary::-webkit-details-marker {display:none}
+#trainer details summary::before {content:"";display:inline-block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);margin:0 9px 1px 1px}
+#trainer details[open] > summary::before {transform:rotate(45deg);margin-bottom:3px}
+#trainer details summary {list-style:none;cursor:pointer; min-height:44px; line-height:1.4; padding:12px 0; font-size:.9rem; font-weight:570; color:var(--muted)}
+.trainFile summary {border-top:1px solid var(--border)}
+.trainFile b {display:block;margin:7px 0;font-size:.82rem}
+.trainFile .trainTable {margin:5px 0 14px}
+.trainFile pre {max-height:215px;overflow:auto;font-size:.85rem;white-space:pre-wrap;overflow-wrap:anywhere;padding-bottom:10px}
+.trainFile [role=status], #mockInfo, #paperDownload {display:block;font-size:.88rem}
+.trainMatrix,.trainColHead {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.trainColHead {margin-bottom:6px;color:var(--muted);font-size:.85rem}
+.trainColHead b {padding-left:10px}
+.trainFields input {font-variant-numeric:tabular-nums}
+#trainer .trainMatrix input {padding-inline:10px;height:47px}
+#trainer .trainSolution h3 span, .trainGiven span {display:inline-block;vertical-align:top;white-space:pre-wrap;max-width:100%;line-height:1.5}
+.trainGiven {color:var(--muted);font-size:.95rem;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+.trainRecap {margin-bottom:12px}
+.trainRecap .trainProblem {margin-top:4px}
+#trainer .trainRecap > summary {padding-inline:12px;background:var(--tint);border-radius:12px;color:var(--purple)}
+.paperHero {padding:20px 17px 9px; border-radius:var(--radius); border:1px solid var(--border); background:var(--card)}
+.paperHero small {font-size:.76rem;font-weight:700;color:var(--purple);letter-spacing:.07em}
+.paperHero h3 {font-size:1.79rem;letter-spacing:-.04em;line-height:1.2;margin:5px 0}
+.paperHero p, .paperRules p, .paperNotice {color:var(--muted);font-size:.93rem;line-height:1.54}
+.paperChoice {margin:20px 0 12px;padding-top:15px;border-top:1px solid var(--border)}
+.paperChoice label {font-size:.98rem;font-weight:620}
+#trainer .paperChoice select {width:auto;max-width:100%; padding:8px 28px 8px 13px; font-size:1rem; font-weight:650; line-height:1.4; background-color:var(--bg);color:var(--text);border:1px solid var(--border); border-radius:12px; min-height:46px}
+.paperModes, .paperActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.paperModes {background:var(--bg);padding:4px;border-radius:15px}
+#trainer .paperModes button {color:var(--muted);font-size:.88rem}
+#trainer .paperModes [aria-pressed=true] {background:var(--tint);color:var(--purple);box-shadow:inset 0 0 0 1px var(--purple)}
+#trainer [data-ex=zip], #trainer [data-ex=setup] {font-size:.93rem;color:var(--purple)}
+.paperRules {padding:0 3px;margin:22px 0}
+.paperRules h3 {font-size:1.11rem;margin-bottom:8px}
+.paperRules p+p {margin-top:10px}
+.paperBar {min-height:44px}
+#trainer .paperBar button {color:var(--purple);background:var(--tint);padding:0 12px;font-size:.92rem}
+.paperTime {font-size:1.12rem;letter-spacing:.015em;font-weight:670}
+.paperProgress {height:5px;background:var(--track);margin-top:13px;border-radius:4px}
+.paperProgress i {height:100%;display:block;background:var(--mint);border-radius:4px}
+.paperNumber {margin:7px 0}
+#trainer .paperNumber button {color:var(--muted);font-size:.86rem;gap:5px}
+#trainer .paperNumber [aria-pressed=true], .paperLegend .glyph, .paperGrid .glyph {color:var(--star)}
+.paperNumber [aria-pressed=true] .glyph, .paperLegend .glyph, .paperGrid .glyph {fill:currentColor}
+.paperActions {margin-top:16px}
+#trainer .paperActions button {margin:0;min-height:49px;font-size:.97rem}
+#trainer .paperActions button:first-child {background:var(--card);border:1px solid var(--border)}
+#trainer #paperForm + button, #trainer [data-ex=resume] {color:var(--muted);font-size:.92rem}
+.paperLegend {margin:20px 0 12px;font-size:.83rem;color:var(--muted)}
+.paperLegend span {display:flex;align-items:center;gap:4px}
+.paperLegend span:nth-child(2) {color:var(--star)}
+#trainer .paperLegend .glyph {width:16px;height:16px}
+.paperGrid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:19px}
+#trainer .paperGrid button {position:relative;background:var(--card);border:1px solid var(--border);border-radius:12px;min-height:49px;font-size:1rem}
+#trainer .paperGrid button[aria-current=true] {outline:2px solid var(--purple);outline-offset:1px}
+#trainer .paperGrid .done {background:color-mix(in srgb,var(--mint) 10%,var(--card));color:var(--mint)}
+#trainer .paperGrid .part {color:var(--star)}
+#trainer .paperGrid .glyph {position:absolute;top:3px;right:2px;width:12px;height:12px}
+.paperNotice {padding:14px 16px;background:var(--card);border-radius:var(--radius)}
+.paperFacts {color:var(--muted);font-size:.85rem;margin:15px 0}
+.paperFacts b {color:var(--text)}
+#trainer .paperResults button>span {flex:1;min-width:0}
+#trainer .paperResults button>.glyph {flex:none}
+#trainer .paperResults small {overflow-wrap:anywhere}
+@container (max-width: 320px) {
+  .paperGrid {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .trainTable :is(td,th) {font-size:.81rem; padding:6px 3px}
+  .paperHero {padding-inline:13px}
+  .trainBanner p {max-width:68%;font-size:.84rem}
+}
+@container (max-width: 17.75rem) {
+  .trainBanner p {max-width:none}
+  .trainMatrix, .paperActions {gap:6px}
+  .paperModes {grid-template-columns:1fr}
+}
