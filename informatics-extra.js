@@ -1,4 +1,4 @@
-/* Additional self-contained tasks. Each family is indexed 0..19. */
+/* Additional self-contained tasks. The first 20 examples of each original family retain their IDs. */
 const infoExtra = (() => {
   const range = n => Array.from({length:n}, (_, i) => i);
   const variants = fn => [0, 1, 2].map(t => i => fn(t, i));
@@ -17,7 +17,7 @@ const infoExtra = (() => {
     const chords = [[[0,2],[0,3],[0,4]], [[0,2],[0,3],[3,5]], [[0,2],[2,4],[2,6]]][t];
     const graph = [...range(7).map(k => [k,(k + 1) % 7]), ...chords];
     const p = order(7, (392 + 199 * i + t * 791) % 5040);
-    const weights = graph.map((_, k) => 4 + (17 * i + 7 * k + 3 * t) % 39);
+    const weights = graph.map((_, k) => i<20 ? 4 + (17 * i + 7 * k + 3 * t) % 39 : 4 + (19*i + (i+3)*k + 5*t + k*k) % 83);
     const matrix = range(7).map(() => range(7).fill(0));
     graph.forEach(([a,b], k) => matrix[p[a]][p[b]] = matrix[p[b]][p[a]] = weights[k]);
     const a = i % 7, b = (a + 1) % 7, c = (a + 2) % 7;
@@ -62,7 +62,12 @@ for p in permutations(range(7)):
       ['((x → y) ≡ (z ∨ w)) ∧ (z → x)', '((x <= y) == (z or w)) and (z <= x)', 0, ['0010','_011','0100','_111']]
     ][t];
     const p = order(4, (5*i + 7 + t) % 24);
-    const data = order(4, i).map(j=>p.map(k=>rows[j][k]).join(''));
+    const fragment=i<20?rows:[
+      ['__01','1000','1010','1100'],
+      ['___0','0011','0110','1011'],
+      ['0010','_111','1__1','1_11']
+    ][t];
+    const data = order(4, i%24).map(j=>p.map(k=>fragment[j][k]).join(''));
     const word = p.map(k=>'xyzw'[k]).join('');
     return {
       table:[['1','2','3','4','F'], ...data.map(r=>[...r.replaceAll('_','?'),val])],
@@ -98,28 +103,32 @@ for p in permutations(range(4)):
   function codes(t, i) {
     const root = (i%2 ? '1' : '0');
     const other = root==='1'?'0':'1';
-    const suffix = (i % 4).toString(2).padStart(2, '0');
+    const suffix = ((i<20?i:Math.floor(i/2)) % 4).toString(2).padStart(2, '0');
     const flip = s => s==='1'?'0':'1';
-    const key = root + suffix;
+    const key = (i<20?'':'0') + root + suffix;
     const known = [other, root+flip(suffix[0]), root+suffix[0]+flip(suffix[1])+'0', root+suffix[0]+flip(suffix[1])+'1'];
     const assignments = order(4, (i*7+3)%24).map(j=>known[j]);
-    const letters='АБВГ';
+    const letters=i<20?'АБВГ':'АБВГЖ';
+    if(i>=20){
+      assignments.push('1');
+      for(let j=0;j<4;j++)assignments[j]='0'+assignments[j];
+    }
     const symbols = Object.fromEntries(assignments.map((c,j)=>[letters[j],c]));
-    const msg = ['Д','А','Б','Д','В','Г','Д','А', ...(t===2?'ЕЕ':'')].join('') + range(3+i%6).map(k=>letters[(k+i)%4]).join('');
-    const total = [...msg].reduce((s,ch)=>s+(symbols[ch]?.length ?? (t===2?4:3)),0);
+    const msg = (i<20?'':'Ж') + ['Д','А','Б','Д','В','Г','Д','А', ...(t===2?'ЕЕ':'')].join('') + range(3+i%6).map(k=>letters[(k+i)%4]).join('');
+    const total = [...msg].reduce((s,ch)=>s+(symbols[ch]?.length ?? (key.length+Number(t===2))),0);
     return {
       table:[[...letters],[...assignments]],
-      prompt:[`Для букв ${t===2?'А, Б, В, Г, Д, Е':'А, Б, В, Г, Д'} используют разные двоичные коды. Ни одно кодовое слово не может быть началом другого. Коды первых четырёх букв приведены в таблице.`,
+      prompt:[`Для букв ${i<20?'':'Ж, '}${t===2?'А, Б, В, Г, Д, Е':'А, Б, В, Г, Д'} используют разные двоичные коды. Ни одно кодовое слово не может быть началом другого. Коды ${i<20?'первых четырёх букв':'букв А, Б, В, Г и Ж'} приведены в таблице.`,
         t===2?'Нужно добавить коды для Д и Е, сохранив условие Фано.':'Осталось выбрать код для Д.'],
       question: t===0?'Какое самое короткое кодовое слово можно дать букве Д? Сохрани начальные нули.':
         `Сколько бит потребуется как минимум для сообщения ${msg}?`,
       format:t===0?'bits':'integer',answer:[t===0?key:total],
       hint:'На дереве двоичных слов зачеркни выданные коды, их предков и все продолжения этих кодов.',
       steps:[
-        `Ветвь ${other} занята целиком. В ветви ${root} свободным остаётся поддерево с началом ${key}.`,
+        i>=20?`Ветвь 1 занята буквой Ж. В ветви 0 остаётся свободным только поддерево с началом ${key}.`:`Ветвь ${other} занята целиком. В ветви ${root} свободным остаётся поддерево с началом ${key}.`,
         t===2?`Для двух новых букв разделяем эту ветвь. Подойдут ${key}0 и ${key}1, короче сделать ни один код нельзя.`:
-          `Достаточно выдать код ${key}. Все слова длины 1 или 2 конфликтуют с уже выданными.`,
-        t===0?`Ответ записываем как последовательность из трёх битов — ${key}.`:
+          `Достаточно выдать код ${key}. ${i<20?'Все слова длины 1 или 2':'Все более короткие слова'} конфликтуют с уже выданными.`,
+        t===0?`Ответ записываем как последовательность из ${key.length===3?'трёх':'четырёх'} битов — ${key}.`:
           `Складываем длины кодов всех вхождений букв сообщения. Получаем ${total} бит. Само дерево в размер сообщения не входит.`
       ],
       code:`from itertools import product
@@ -170,7 +179,7 @@ print(count)`
   function words(t,i) {
     const vowels = 'АЕИОУ';
     if (t===0) {
-      const alphabet='АБВГДЕ'.slice(0,4+i%3), n=5+i%2, k=1+Math.floor(i/6);
+      const alphabet=(i<20?'АБВГДЕ':'КЛМНОП').slice(0,4+i%3), n=5+i%2, k=1+Math.floor((i%20)/6);
       const special=alphabet[(i+2)%alphabet.length];
       const other=alphabet[(i+1)%alphabet.length];
       const choose=(a,b)=>b===0?1:choose(a-1,b-1)*a/b;
@@ -195,7 +204,7 @@ print(ans)`
       const letters='АБВГДЕИКЛМНОПРСТУФХЦЧШ';
       const alphabet=letters.slice(i%11,i%11+5+i%2);
       const radix=alphabet.length;
-      const rank=372+137*i;
+      const rank=i<20?372+137*i:181+119*(i-20);
       const digits=rank.toString(radix).padStart(5,'0');
       const word=[...digits].map(x=>alphabet[+x]).join('');
       return {
@@ -243,7 +252,7 @@ print(count)`
     const cap=Math.floor(per*8/length);
     return {
       prompt:[
-        `В каталоге ${count} изделий. Для каждого хранят код и ещё ${extra} байт служебных сведений. Все символы кода занимают одинаковое минимальное целое число бит. Для целого кода выделяют минимальное целое число байт.`,
+        `В каталоге ${count} изделий. Для каждого хранят код и ещё ${extra} байт служебных сведений. Все символы кода занимают одинаковое минимальное целое число бит. Каждый код отдельно округляют вверх до целого числа байт.`,
         [`Длина кода — ${length} символов, алфавит содержит ${alphabet} знаков.`,
          `Длина кода — ${length} символов. Весь каталог занимает не более ${budget} Кбайт.`,
          `В алфавите ${alphabet} знаков. На каталог выделили ${budget} Кбайт. У всех кодов одна длина.`][t]+' В 1 Кбайте 1024 байта.'
@@ -283,8 +292,8 @@ print(size * 8 // bits)`}`
     const init=[`'0'*${a} + '1'*${n-a}`,`'1'*${n-b} + '0'*${b}`,`('1'*${a} + '0'*${b})*${blocks} + '1'*${a}`][t];
     return {
       table:[['MT','0','1','□'],...rules],
-      prompt:[`На ленте машины Тьюринга подряд записаны ${n} цифр — ${tape}. Остальные ячейки пусты (□). Машина стартует в состоянии q0 на первой цифре слева.`,
-        'В ячейке таблицы указаны новый символ, движение и следующее состояние. R — вправо, L — влево, S — остаться на месте, ! — остановка.'],
+      prompt:[`На ленте машины Тьюринга подряд записаны ${n} цифр — ${tape}. Остальные ячейки пусты (□). Головка стоит на первой цифре слева. Начальное состояние — q0.`,
+        'Строка таблицы задаёт текущее состояние, столбец — прочитанный символ. Команду выполняют слева направо. Сначала записывают новый символ, затем перемещают головку и переходят в указанное состояние. R — вправо, L — влево, S — остаться на месте, ! — остановка.'],
       question:'Сколько единиц будет на ленте после остановки?',answer:[result],
       hint:['Определи, какие позиции машина изменяет, если начинать нумерацию с 1.','Проследи за лентой до первого шага влево. Как далеко вернётся головка?','Состояние хранит информацию о предыдущем прочитанном бите. Когда машина пишет единицу?'][t],
       steps:[
@@ -350,9 +359,9 @@ print(a*b // gcd(a,b))`
       steps:[`Записываем маски в двоичной системе. Получаем ${a.toString(2)} и ${b.toString(2)}.`,
         'Каждый разряд, в котором первая маска содержит 1, а вторая 0, должен быть в A. Иначе число с единственной единицей в нём опровергнет формулу.',
         `Этих разрядов достаточно. Берём ${ans.toString(2)} в двоичной системе, это ${ans} в десятичной.`],
-      code:`for a in range(256):
+      code:`for a in range(${a<256?256:512}):
     if all(not (x & ${a} and not x & ${b})
-           or x & a for x in range(256)):
+           or x & a for x in range(${a<256?256:512})):
         print(a)
         break`
     };
@@ -458,16 +467,96 @@ ${t===1?`    if len(d) >= 2:
     };
   }
 
+  function repeats(i) {
+    const first='АЕИОУ'[i%5],second='АЕИОУ'[(i+1)%5];
+    const cons='БВГДЖЗКЛМНПРСТФХЦЧШЩ';
+    const consonants=range(3+i%2+Number(i%3===2)).map(k=>cons[(i+k*3)%20]).join('');
+    const word=first+first+second+consonants;
+    const fact=n=>n?n*fact(n-1):1;
+    const c=consonants.length, gaps=c+1;
+    const allowed=range(gaps).filter(j=>i%3===0?j!==0:i%3===1?j!==c:j!==0 && j!==c).length;
+    const answer=fact(c)*allowed*(allowed-1)*(allowed-2)/2;
+    return {prompt:[`Переставляют все буквы набора ${word}. Одинаковые буквы неразличимы. Гласные — ${first} и ${second}. Две гласные не могут стоять рядом.`,
+      ['Первая буква должна быть согласной.','Последняя буква должна быть согласной.','Первая и последняя буквы должны быть согласными.'][i%3]],
+      question:'Сколько различных слов можно получить?',answer:[answer],
+      hint:'Расставь согласные. Исключи запрещённые крайние промежутки. Две одинаковые гласные можно поменять местами без изменения слова.',
+      steps:[`Согласные различны. Расставляем их ${c}! = ${fact(c)} способами.`,
+        `Всего промежутков ${gaps}, с учётом ограничения остаётся ${allowed}. Выбираем один для ${second}, затем два из оставшихся для одинаковых букв ${first}.`,
+        `Получаем ${fact(c)} × ${allowed} × ${allowed-1} × ${allowed-2} / 2 = ${answer}.`],
+      code:`from itertools import permutations
+vowels = '${first+second}'
+words = set(permutations('${word}'))
+ans = 0
+for w in words:
+    if ${['w[0] in vowels','w[-1] in vowels','w[0] in vowels or w[-1] in vowels'][i%3]}:
+        continue
+    if all(a not in vowels or b not in vowels
+           for a,b in zip(w,w[1:])):
+        ans += 1
+print(ans)`};
+  }
+
+  function intervals(i) {
+    const a=5+i,b=a+13+i%4,c=b+6+i%7,d=c+17+i%5;
+    const lo=a+(i%2?2+i%6:-3),hi=d+(i%3? -1-i%5:4);
+    const left=Math.max(a,lo), right=Math.min(d,hi);
+    return {prompt:[`Даны отрезки P = [${a}, ${b}], Q = [${c}, ${d}], R = [${lo}, ${hi}]. A — замкнутый отрезок на числовой прямой.`,
+        'Для любого действительного x истинна формула ((x ∈ P ∨ x ∈ Q) ∧ x ∈ R) → x ∈ A. Знаки ∨, ∧ и → означают ИЛИ, И и импликацию.'],
+      question:'Какова наименьшая возможная длина отрезка A?',answer:[right-left],
+      hint:'Определи, где посылка истинна. Отрезок A должен покрывать и крайние точки, и промежуток между ними.',
+      steps:[`Пересечение P с R равно [${left}, ${b}]. Пересечение Q с R равно [${c}, ${right}].`,
+        `Обе части должны входить в A. Крайние точки ${left} и ${right} входят в посылку, поэтому их исключать нельзя.`,
+        `Кратчайший подходящий отрезок — [${left}, ${right}]. Его длина ${right} − ${left} = ${right-left}.`],
+      code:`# Все исходные отрезки замкнуты, их границы целые.
+# Достаточно проверить концы, где достигаются крайние значения.
+ends = [${[a,b,c,d,lo,hi].join(', ')}]
+required = [x for x in ends if
+            (${a} <= x <= ${b} or ${c} <= x <= ${d})
+            and ${lo} <= x <= ${hi}]
+print(max(required) - min(required))`};
+  }
+
+  function consecutive(i) {
+    const start=2+i%3, end=32+i, k=2+i%4;
+    const ways=range(end+1).map(()=>[0,0]);
+    ways[start][0]=1;
+    for(let x=start;x<end;x++){
+      const [sum,mul]=ways[x];
+      for(const y of [x+1,x+k])if(y<=end)ways[y][0]+=sum+mul;
+      if(2*x<=end)ways[2*x][1]+=sum;
+    }
+    const [a,b]=ways[end];
+    return {prompt:[`Исполнитель может прибавить 1, прибавить ${k} или умножить число на 2. Две команды умножения подряд запрещены.`,
+        'Разные последовательности команд считаются разными программами, даже если они проходят через одни и те же числа.'],
+      question:`Сколько программ переводят ${start} в ${end}?`,answer:[a+b],
+      hint:'Для каждого числа храни два счётчика. Второй учитывает только программы, заканчивающиеся умножением.',
+      steps:[`У числа ${start} есть одна пустая программа. Она разрешает первый шаг любого вида.`,
+        `Прибавить 1 или ${k} можно после любой команды. Удваивать можно только после прибавления или в самом начале.`,
+        `В ${end} приходят ${a} программ с прибавлением на конце и ${b} с умножением. Их сумма равна ${a+b}.`],
+      code:`from functools import cache
+
+@cache
+def count(x, doubled):
+    if x >= ${end}:
+        return int(x == ${end})
+    s = count(x+1, False) + count(x+${k}, False)
+    if not doubled:
+        s += count(2*x, True)
+    return s
+
+print(count(${start}, False))`};
+  }
+
   return [
     {number:1,title:'Графы и дороги',types:['Длина дороги','Путь по схеме','Разность расстояний'],build:variants(roads)},
     {number:2,title:'Таблицы истинности',types:['Цепочка импликаций','Логические связки','Эквивалентность'],build:variants(logic)},
     {number:4,title:'Условие Фано',types:['Код буквы','Длина сообщения','Два новых кода'],build:variants(codes)},
     {number:6,title:'Черепаха',types:['Объединение фигур','Пересечение фигур','Внутренние точки'],build:variants(turtle)},
-    {number:8,title:'Комбинаторика',types:['Слова с повторами','Номер в списке','Перестановки букв'],build:variants(words)},
+    {number:8,title:'Комбинаторика',types:['Слова с повторами','Номер в списке','Перестановки букв'],build:variants(words),extension:[2,'Перестановки с повтором',repeats]},
     {number:11,title:'Объём памяти',types:['Размер каталога','Мощность алфавита','Длина кода'],build:variants(storage)},
     {number:12,title:'Машина Тьюринга',types:['Смена состояния','Обратный проход','Границы серий'],build:variants(machine)},
-    {number:15,title:'Логика и параметр',types:['Неравенства','Делимость','Поразрядное И'],build:variants(parameter)},
-    {number:23,title:'Исполнитель',types:['Рост числа','Убывание числа','Маршруты с умножением'],build:variants(programs)},
+    {number:15,title:'Логика и параметр',types:['Неравенства','Делимость','Поразрядное И'],build:variants(parameter),extension:[1,'Отрезки на прямой',intervals]},
+    {number:23,title:'Исполнитель',types:['Рост числа','Убывание числа','Маршруты с умножением'],build:variants(programs),extension:[2,'Запрет двух удвоений',consecutive]},
     {number:25,title:'Маски и делители',types:['Маска числа','Крайние делители','Четыре делителя'],build:variants(divisors)}
   ];
 })();

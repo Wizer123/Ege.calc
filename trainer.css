@@ -304,6 +304,27 @@ body:has(#trainer[open]) {overflow: hidden}
   #trainer .trainPrimary:hover {background: color-mix(in srgb, var(--deep) 85%, #111)}
 }
 
+/* Relative difficulty within each task number. */
+.trainLevels {
+  display:grid;grid-template-columns:.66fr 1fr 1fr 1.15fr;gap:3px;
+  padding:4px;border:1px solid var(--border);background:var(--card);
+  border-radius:16px;margin-bottom:14px;
+}
+#trainer .trainLevels button {padding:3px 1px;font-size:.87rem;color:var(--muted);border-radius:12px}
+#trainer .trainLevels [aria-pressed=true] {background:var(--deep);color:white}
+.trainDifficulty, .trainFamily h3 small {
+  color:var(--purple);font-weight:650;font-size:.81rem;letter-spacing:0;
+}
+.trainDifficulty {margin-bottom:4px}
+.trainFamily h3 {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.paperHero .paperDifficulty {margin:0 0 12px;font-size:.87rem;color:var(--purple);font-weight:590}
+@container (max-width: 23rem) {
+  #trainer .trainLevels button {font-size:.8rem}
+}
+@container (max-width: 19rem) {
+  .trainLevels {grid-template-columns:1fr 1fr}
+}
+
 /* Full papers and non-numeric task types */
 #trainer .trainQuick {
   width:100%; padding:12px 14px; gap:10px; margin-top:12px; color:var(--purple);
@@ -346,7 +367,7 @@ body:has(#trainer[open]) {overflow: hidden}
 .trainFields input {font-variant-numeric:tabular-nums}
 #trainer .trainMatrix input {padding-inline:10px;height:47px}
 #trainer .trainSolution h3 span, .trainGiven span {display:inline-block;vertical-align:top;white-space:pre-wrap;max-width:100%;line-height:1.5}
-.trainGiven {color:var(--muted);font-size:.95rem;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border)}
+.trainGiven {overflow-wrap:anywhere;color:var(--muted);font-size:.95rem;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border)}
 .trainRecap {margin-bottom:12px}
 .trainRecap .trainProblem {margin-top:4px}
 #trainer .trainRecap > summary {padding-inline:12px;background:var(--tint);border-radius:12px;color:var(--purple)}

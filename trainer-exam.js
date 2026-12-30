@@ -1,5 +1,5 @@
 /* Exam progress stays on the device. Only a deliberate save creates a mock in the profile. */
-function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, mark, active, warn}) {
+function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, mark, active, warn, levelPicker, level}) {
   const count=infoBank.topics.length;
   const limit=235*60000;
   const ids=Array.from({length:count},(_,i)=>i+1);
@@ -59,7 +59,8 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
       stateName='question';
       if(expired())finish(true);
     }else{
-      selected=Array.from({length:infoBank.length},(_,k)=>k+1).find(v=>!saved.history[v]) || 1;
+      const choices=infoBank.papersFor(level());
+      selected=choices.find(v=>!saved.history[v]) || choices[0];
       stateName='setup';
     }
   }
@@ -81,11 +82,14 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
   function setup() {
     toolbar('Полный вариант');
     const recent=Object.values(saved.history).sort((a,b)=>b.end-a.end);
-    return `<section class="paperHero"><small>ИНФОРМАТИКА · ЕГЭ 2027</small>
+    const choices=infoBank.papersFor(level());
+    const label=infoBank.levels[infoBank.paperLevel(selected)];
+    return `${levelPicker()}<section class="paperHero"><small>ИНФОРМАТИКА · ЕГЭ 2027</small>
       <h3>27 заданий</h3><p>До 29 первичных баллов · 9 файлов</p>
       <div class="paperChoice"><label for="paperNumber">Вариант</label>
-        <select id="paperNumber" aria-label="Выбери вариант">${Array.from({length:infoBank.length},(_,i)=>
-          `<option value="${i+1}" ${selected===i+1?'selected':''}>№ ${i+1}${saved.history[i+1]?' · пройден':''}</option>`).join('')}</select></div>
+        <select id="paperNumber" aria-label="Выбери вариант">${choices.map(v=>
+          `<option value="${v}" ${selected===v?'selected':''}>№ ${v}${saved.history[v]?' · пройден':''}</option>`).join('')}</select></div>
+      <p class="paperDifficulty">${infoBank.paperLevel(selected)?label+' уровень':'Смешанный вариант'} · ${choices.length} на выбор</p>
       <div class="paperModes" role="group" aria-label="Время">
         <button data-ex="timed" aria-pressed="${timed}">3 ч 55 мин</button>
         <button data-ex="free" aria-pressed="${!timed}">Без лимита</button>
@@ -95,6 +99,7 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
       <span id="paperDownload" role="status"></span>
     </section>
     <section class="paperRules"><h3>Как решать</h3>
+      <p>№ 1–60 сочетают задачи разной сложности. № 61–80 — базовые, № 81–100 — средние, № 101–120 — сложные. Уровни определены внутри каждого номера.</p>
       <p>Переходи между номерами в любом порядке. Отметь флажком то, к чему хочешь вернуться. Проверка и разборы откроются после сдачи.</p>
       <p>${timed?'Таймер идёт и при закрытой странице. Когда время истечёт, работа завершится автоматически.':'Время решения не ограничено.'} ${key?'Черновик сохраняется на этом устройстве.':'Черновик доступен до перезагрузки страницы.'}</p>
       <p>Для таблиц и документов подойдёт LibreOffice. В № 26 и 27 можно получить по одному баллу за частичный ответ.</p>
@@ -149,6 +154,9 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
     toolbar(stateName==='confirm'?'Сдать вариант?':'Задания');
     const blank=ids.filter(n=>filled(n)==='blank').length;
     const partial=count-blank-doneCount();
+    // The map lets users leave a question without pressing Next. Check format only.
+    const invalid=stateName==='confirm' ? ids.filter(n=>filled(n)!=='blank' &&
+      infoBank.issue(read(n),current.a[n-1],true)) : [];
     return bar()+`<section class="paperIndex">
       <div class="paperLegend"><span>Без ответа · ${blank}</span><span>Частично · ${partial}</span>
       <span>${flagIcon} ${current.flags.length}</span></div>
@@ -156,7 +164,8 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
         aria-current="${n===current.pos}" aria-label="Задание ${n}, ${{done:'заполнено',part:'неполное',blank:'без ответа'}[filled(n)]}${current.flags.includes(n)?', отмечено':''}">
         ${n}${current.flags.includes(n)?flagIcon:''}</button>`).join('')}</div>
       </section>
-      ${stateName==='confirm'?`<p class="paperNotice">После сдачи изменить ответы нельзя. ${blank?'Пустых заданий — '+blank+'. За них будет 0 баллов.':''} Нажми на номер, чтобы вернуться к заданию.</p>
+      ${invalid.length?`<p class="paperNotice retry" role="alert">Проверь формат ответа в заданиях № ${invalid.join(', ')}. Открой задание и попробуй перейти к следующему, чтобы увидеть причину.</p>`:''}
+      ${stateName==='confirm'?`<p class="paperNotice">После сдачи изменить ответы нельзя. ${partial?'Неполных ответов — '+partial+'. ':''}${blank?'Пустых заданий — '+blank+'. За них будет 0 баллов.':''} Нажми на номер, чтобы вернуться к заданию.</p>
         <button class="trainPrimary" data-ex="finish">Сдать и проверить</button>`:
        `<button class="trainPrimary" data-ex="submit">Завершить вариант</button>
         <button class="trainText" data-ex="zip">${glyph('book')}Скачать 9 файлов · ZIP</button><span id="paperDownload" role="status"></span>`}
@@ -269,7 +278,8 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
       return true;
     }
     if(stateName==='result'){
-      selected=current.v;
+      if(!infoBank.papersFor(level()).includes(current.v))open();
+      else selected=current.v;
       setPage('setup');
       return true;
     }
@@ -341,7 +351,7 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
     }
   }
   const description=()=>saved.running ? `Продолжить № ${saved.running.v} · ${saved.running.timed?'таймер идёт':'без лимита'}`:
-    `${infoBank.length} вариантов · 27 заданий`;
+    `${infoBank.papersFor(level()).length} вариантов · 27 заданий`;
   const action=()=>saved.running?'К варианту № '+saved.running.v:'Полный вариант';
   return {attach,open,screen,click,input,back,next,syncTimer,stop,description,action,currentItem:()=>item};
 }

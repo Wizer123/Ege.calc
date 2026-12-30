@@ -221,12 +221,12 @@ print(${size} * 2**20 * 8 // bits)`
         `Узел с IP-адресом ${address} подключён к сети с маской ${mask}.`,
         'Чтобы получить адрес сети, к соответствующим битам IP-адреса и маски применяют логическую операцию И.'
       ],
-      question: 'Чему равен третий слева байт адреса сети? Ответ запиши в десятичной системе.',
+      question: 'Чему равен третий слева байт адреса сети после применения маски? Ответ запиши в десятичной системе.',
       answer: [subnet],
       hint: 'Операция И сохраняет единицу, только если она есть в обоих числах на одной позиции.',
       steps: [
         `Третий байт IP-адреса равен ${part}, а маски — ${octetMask}. Запишем оба числа восемью битами.`,
-        `${octet(part)} И ${octet(octetMask)} = ${octet(subnet)}. Последние ${hostBits} бит обнулились.`,
+        `${octet(part)} И ${octet(octetMask)} = ${octet(subnet)}. Маска задаёт нули в ${hostBits} младших разрядах этого байта.`,
         `Получаем адрес сети ${prefix}.${subnet}.0. Нужный байт равен ${subnet}.`
       ],
       code: `from ipaddress import ip_network
@@ -623,6 +623,86 @@ print(*result[:${wanted}])`
     };
   }
 
+  function quaternary(i) {
+    const cutoff=530+61*i, divisor=3+i%5;
+    const transform=n=>{
+      const s=n.toString(4);
+      const suffix=n%divisor?(n%divisor).toString(4):s.slice(-2);
+      return s+suffix;
+    };
+    let best=0, chosen;
+    for(let n=4;n<cutoff;n++){
+      const r=parseInt(transform(n),4);
+      if(r<cutoff && r>best){best=r;chosen=n}
+    }
+    return {
+      prompt:[`Число N ≥ 4 записывают в четверичной системе без ведущих нулей. Если N делится на ${divisor}, справа приписывают последние две цифры этой записи, сохраняя нули.`,
+        `Иначе справа приписывают запись остатка от деления N на ${divisor} в той же системе без ведущих нулей. Полученное число обозначают R.`],
+      question:`Найди наибольшее R, строго меньшее ${cutoff}. Ответ запиши в десятичной системе.`,
+      answer:[best],hint:'Приписать две цифры в основании 4 означает умножить на 16 и прибавить значение этих цифр.',
+      steps:[`R всегда больше N. Достаточно проверить N от 4 до ${cutoff-1}.`,
+        `Если остаток нулевой, две последние цифры имеют значение N mod 16. В другой ветви остаток от 1 до 3 занимает одну цифру, от 4 и выше — две.`,
+        `При N = ${chosen} запись ${chosen.toString(4)} переходит в ${transform(chosen)}. Максимум под ограничением равен ${best}.`],
+      code:`best = 0
+for n in range(4, ${cutoff}):
+    r = n % ${divisor}
+    if r == 0:
+        value = 16*n + n%16
+    else:
+        value = (4 if r < 4 else 16)*n + r
+    if value < ${cutoff}:
+        best = max(best, value)
+print(best)`
+    };
+  }
+
+  function twoDigits(i) {
+    const b=7+i%4, a=2+Math.floor(i/4), d=2+i%5;
+    const left=a+'x3y',right='2y'+d+'x';
+    const base=parseInt(left.replace(/[xy]/g,'0'),b)+parseInt(right.replace(/[xy]/g,'0'),b);
+    const values=[];
+    for(let x=0;x<b;x++)for(let y=x+1;y<b;y++)values.push({x,y,sum:base+(b*b+1)*(x+y)});
+    const div=[13,17,11,7,5,3,2].find(k=>values.some(v=>v.sum%k===0));
+    const {x,y,sum}=values.filter(v=>v.sum%div===0).at(-1);
+    return {prompt:[`В системе счисления с основанием ${b} даны числа ${left} и ${right}. Буквы x и y обозначают цифры, причём x < y. Одинаковым буквам соответствуют одинаковые цифры.`,
+      `Сумма чисел делится на ${div}. Из всех подходящих пар выбери пару с наибольшим x, а при равенстве — с наибольшим y.`],
+      question:`Чему равно частное от деления этой суммы на ${div} в десятичной системе?`,
+      answer:[sum/div],hint:'Сначала перебери x от старшей допустимой цифры к младшей. Для каждого x проверяй y по убыванию.',
+      steps:[`При замене обеих букв нулями сумма равна ${base}. Каждая буква встречается в разряде ${b}² и в единицах.`,
+        `Проверяем ${base} + ${b*b+1} × (x + y) на делимость. При переборе по убыванию первая подходящая пара — x = ${x}, y = ${y}.`,
+        `Сумма равна ${sum}. Делим на ${div} и получаем ${sum/div}.`],
+      code:`for x in reversed(range(${b})):
+    for y in reversed(range(x+1, ${b})):
+        s = int(f'${a}{x}3{y}', ${b}) + int(f'2{y}${d}{x}', ${b})
+        if s % ${div} == 0:
+            print(s // ${div})
+            break
+    else:
+        continue
+    break`};
+  }
+
+  function callTree(i) {
+    const n=31+i, k=2+i%4, calls=Array(k).fill(1);
+    for(let j=k;j<=n;j++)calls.push(1+calls[j-1]+calls[j-k]);
+    return {prompt:[`Функция F принимает целое неотрицательное n. Если n < ${k}, функция сразу возвращает 1. Иначе она вызывает F(n − 1) и F(n − ${k}) по одному разу и возвращает сумму их значений.`,
+      'Вычисленные значения не запоминаются. Каждый повторный вызов выполняется заново.'],
+      question:`Сколько всего вызовов, включая начальный и все базовые, произойдёт при вычислении F(${n})?`,
+      answer:[calls[n]],hint:'Считай вызовы отдельной функцией. У каждого небазового вызова есть два поддерева и собственная вершина.',
+      steps:[`Для n < ${k} число вызовов C(n) равно 1. В частности, C(0) = 1.`,
+        `Для остальных C(n) = 1 + C(n − 1) + C(n − ${k}). Например, C(${k}) = 3.`,
+        `Значения можно вычислять один раз и использовать повторно для подсчёта. C(${n}) = 1 + ${calls[n-1]} + ${calls[n-k]} = ${calls[n]}.`],
+      code:`from functools import cache
+
+@cache
+def calls(n):
+    if n < ${k}:
+        return 1
+    return 1 + calls(n-1) + calls(n-${k})
+
+print(calls(${n}))`};
+  }
+
   const games = ['Одна куча', 'Две кучи', 'Уменьшение кучи'];
   const extra = typeof module !== 'undefined' ? require('./informatics-extra.js') : infoExtra;
   const data = typeof module !== 'undefined' ? require('./informatics-data.js') : infoData;
@@ -637,34 +717,67 @@ print(*result[:${wanted}])`
     {number: 20, title: 'Второй ход Пети', types: games},
     {number: 21, title: 'Стратегия Вани', types: games}
   ].sort((a,b)=>a.number-b.number);
-  const entries = topics.flatMap(({number, types}) =>
-    Array.from({length: types.length * variantsPerType}, (_, index) => ({
-      id: `${number}.${index + 1}`, number, variant: index + 1, title: types[index % types.length]
-    }))
-  );
-  const byId = new Map(entries.map(item => [item.id, item]));
+  // Original IDs 1–60 keep their interleaved order. Each new block focuses
+  // on one relative difficulty. Entries stay cheap: no datasets on catalog load.
+  const levels=['Все','Базовый','Средний','Сложный'];
+  const original=3*variantsPerType, length=2*original;
+  const paperLevel=v=>v<=original?0:Math.ceil((v-original)/variantsPerType);
+  const papers=Array.from({length},(_,i)=>i+1);
+  const papersFor=level=>level?papers.filter(v=>paperLevel(v)===level):papers;
+  // Template indices by increasing difficulty within each question.
+  const order={
+    6:[2,1,0], 8:[1,0,2], 9:[1,0,2], 10:[2,0,1], 11:[0,2,1],
+    13:[0,2,1], 17:[0,2,1], 18:[0,2,1],
+    19:[0,2,1], 20:[0,2,1], 21:[0,2,1], 24:[1,0,2]
+  };
+  const extensions={
+    5:[2,'Четверичная запись',quaternary],
+    14:[1,'Две неизвестные цифры',twoDigits],
+    16:[2,'Дерево вызовов',callTree]
+  };
+  const entries=topics.flatMap(topic=>{
+    const {number,types}=topic;
+    const rank=order[number] || [0,1,2];
+    const extension=topic.extension || extensions[number];
+    return papers.map(variant=>{
+      const block=paperLevel(variant);
+      const type=block?rank[block-1]:(variant-1)%3;
+      const level=rank.indexOf(type)+1;
+      const title=block && extension?.[0]===type ? extension[1] : types[type];
+      return {id:number+'.'+variant,number,variant,title,level,type};
+    });
+  });
+  const byId=new Map(entries.map(e=>[e.id,e]));
   function get(id) {
-    const entry = byId.get(id);
-    if (!entry) return;
-    const topic = topics.find(t => t.number === entry.number);
-    const type = (entry.variant - 1) % topic.types.length;
-    const index = Math.floor((entry.variant - 1) / topic.types.length);
-    const task = topic.build ? topic.build[type](index) : game(entry.number, type, index);
-    return {...entry, ...task};
+    const entry=byId.get(id);
+    if(!entry)return;
+    const {number,variant,type}=entry;
+    const topic=topics[number-1];
+    const extension=topic.extension || extensions[number];
+    const index=variant<=original?Math.floor((variant-1)/3):
+      variantsPerType+(variant-original-1)%variantsPerType;
+    let task;
+    if(variant>original && extension?.[0]===type)task=extension[2](index-variantsPerType);
+    else task=topic.build?topic.build[type](index):game(number,type,index);
+    return {...entry,...task};
   }
 
-  const length = variantsPerType*3;
   const fileNumbers = data.map(t=>t.number);
-  function normalize(item, raw) {
+  function normalize(item, raw, index) {
     const v = String(raw ?? '').trim();
     if (!v) return null;
     if (item.format === 'letters') return v.toLowerCase().replace(/\s+/g, '');
     if (item.format === 'bits') return v;
-    if (!(item.signed ? /^-?\d+$/ : /^\d+$/).test(v) || !Number.isSafeInteger(+v)) return NaN;
-    return Number(v);
+    // A minus copied from formatted text is common on a phone. A count cannot be negative.
+    const signed = item.signed && index === 1;
+    let number = v.replace(/^−/, '-');
+    if (item.answer.length === 1 && /^\d{1,3}(?:[ \u00a0\u202f]\d{3})+$/.test(number))
+      number = number.replace(/\s/g,'');
+    if (!(signed ? /^-?\d+$/ : /^\d+$/).test(number) || !Number.isSafeInteger(+number)) return NaN;
+    return Number(number);
   }
   function issue(item, fields, allowBlank = false) {
-    const values = item.answer.map((_, i) => normalize(item, fields[i]));
+    const values = item.answer.map((_, i) => normalize(item, fields[i], i));
     for (const [i, v] of values.entries()) {
       if (v === null) {
         if (allowBlank) continue;
@@ -676,7 +789,7 @@ print(*result[:${wanted}])`
         return {i, message:'Введи латинские x, y, z и w по одному разу.'};
       if (item.format === 'bits' && !/^[01]+$/.test(v))
         return {i, message:'Допустимы только цифры 0 и 1.'};
-      if (Number.isNaN(v)) return {i, message:item.signed ? 'Введи целое число.' : 'Введи целое число от 0 и выше.'};
+      if (Number.isNaN(v)) return {i, message:item.signed && i===1 ? 'Введи целое число.' : 'Введи целое число от 0 и выше.'};
     }
     if (item.number === 20 && !values.includes(null) && values[0]>=values[1])
       return {i:0,message:'Запиши два разных числа по возрастанию.'};
@@ -684,17 +797,42 @@ print(*result[:${wanted}])`
   }
   function grade(item, fields) {
     const key=item.answer;
-    const got=key.map((_,i)=>normalize(item,fields[i]));
+    const got=key.map((_,i)=>normalize(item,fields[i],i));
     const full=key.every((v,i)=>got[i]===v);
     if (item.number<26) return Number(full);
     // In the 2027 demo both final tasks have a single ordered pair.
     if (full) return 2;
     return Number(key.some((v,i)=>got[i]===v) || (got[0]===key[1] && got[1]===key[0]));
   }
+  // Only for practice and completed reviews. Never check against the key during an exam.
+  function feedback(item, fields) {
+    const got=item.answer.map((_,i)=>normalize(item,fields[i],i));
+    const indices=got.flatMap((value,i)=>value===item.answer[i]?[]:[i]);
+    let message='';
+    const partial=item.number>=26 && grade(item,fields)===1;
+    if(!indices.length)return {indices,message:''};
+    if(item.number===25){
+      const rows=[...new Set(indices.map(i=>1+Math.floor(i/2)))];
+      message=rows.length===1?'Проверь строку '+rows[0]+'.':'Проверь строки '+rows.join(', ')+'.';
+      if(indices.length===1)message+=' Столбец «'+item.columns[indices[0]%2]+'».';
+    }else if(got.length===2){
+      const swapped=got[0]===item.answer[1] && got[1]===item.answer[0];
+      if(swapped)message='Оба числа верны. Поменяй их порядок.';
+      else if(indices.length===1)message='Проверь поле «'+(item.columns || ['Первое','Второе'])[indices[0]]+'».';
+      if(partial)message='1 из 2 баллов. '+message;
+    }else if(item.format==='bits' && got[0]!==null && Number(got[0])===Number(item.answer[0])){
+      message='В двоичном коде важна длина. Проверь начальные нули.';
+    }else if(item.mistakes){
+      const match=item.mistakes.find(([v])=>v===got[0]);
+      if(match)message=match[1];
+    }
+    return {indices,message};
+  }
+
   function paper(variant) {
     if (!Number.isInteger(variant) || variant<1 || variant>length) throw RangeError('Unknown paper');
     return topics.map(t=>byId.get(`${t.number}.${variant}`));
   }
-  return {topics, entries, get, length, fileNumbers, issue, grade, paper};
+  return {topics, entries, get, length, levels, paperLevel, papersFor, fileNumbers, issue, grade, feedback, paper};
 })();
 if (typeof module !== 'undefined') module.exports = infoBank;

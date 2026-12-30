@@ -2,8 +2,17 @@ const assert = require('node:assert/strict');
 const bank = require('../informatics.js');
 const files = require('../informatics-files.js');
 
-assert.equal(bank.length, 60);
-assert.throws(()=>bank.paper(61), RangeError);
+assert.equal(bank.length,120);
+assert.equal(bank.entries.length,3240);
+assert.equal(bank.papersFor(0).length,120);
+for(const level of [1,2,3]){
+  const papers=bank.papersFor(level);
+  assert.equal(papers.length,20);
+  for(const v of papers)assert.ok(bank.paper(v).every(t=>t.level===level));
+  for(const topic of bank.topics)
+    assert.equal(bank.entries.filter(t=>t.number===topic.number && t.level===level).length,40);
+}
+assert.throws(()=>bank.paper(121), RangeError);
 assert.throws(()=>bank.paper(0), RangeError);
 const letters=bank.get('2.1');
 assert.equal(bank.grade(letters, [letters.answer[0].toUpperCase()]), 1);
@@ -15,6 +24,21 @@ assert.equal(bank.grade(bank.get('13.28'), ['']), 0);
 assert.ok(bank.issue(bank.get('20.1'), ['17', '10']));
 assert.ok(bank.issue(bank.get('5.1'), ['26.0']));
 assert.ok(bank.issue(bank.get('17.2'), ['1','-27'])===null);
+const neg=bank.get('17.2');
+assert.equal(bank.grade(neg,['78','−9626']),1);
+assert.equal(bank.issue(neg,['78','−9626']),null);
+assert.ok(bank.issue(neg,['−78','−9626']));
+assert.ok(bank.issue(neg,['78','9−626']));
+assert.equal(bank.grade(bank.get('16.2'),['1 031 106']),1);
+assert.ok(bank.issue(bank.get('16.2'),['10 31 106']));
+assert.equal(bank.grade(bank.get('4.1'),['0 00']),0);
+const multi=bank.get('25.1');
+const typo=multi.answer.map(String);
+typo[7]='0';
+assert.deepEqual(bank.feedback(multi,typo).indices,[7]);
+assert.match(bank.feedback(multi,typo).message,/4/);
+assert.match(bank.feedback(bank.get('26.1'),['614','379']).message,/поряд/);
+assert.match(bank.feedback(bank.get('4.1'),['0']).message,/нул/);
 for (let v=1;v<=bank.length;v++) {
   const rows=bank.paper(v);
   assert.deepEqual(rows.map(t=>t.number),Array.from({length:27},(_,i)=>i+1));
@@ -29,6 +53,7 @@ for (let v=1;v<=bank.length;v++) {
     assert.equal(bank.issue(task,got),null,id);
     assert.ok(bank.issue(task,[]),id);
     assert.equal(bank.issue(task,[],true),null,id);
+    assert.deepEqual(bank.feedback(task,got),{indices:[],message:''},id);
     sum+=bank.grade(task,got);
     if(task.number>=26) {
       assert.equal(bank.grade(task,[got[0],'']),1,id);
@@ -47,4 +72,4 @@ for (let v=1;v<=bank.length;v++) {
   }
   assert.equal(sum,29);
 }
-console.log('60 papers, file sets, text, leading zeros, ordered and partial scores OK');
+console.log('120 papers, file sets, text, leading zeros, ordered and partial scores OK');

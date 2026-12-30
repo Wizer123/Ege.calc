@@ -11,12 +11,30 @@ const trainer = (() => {
   const catalog = new Map(entries.map(e => [e.id, e]));
   let view, history = [], round = null;
   let storageKey, records = {};
+  let level=0;
+  const rounds=new Map();
+  const matches=row=>!level || row.level===level;
+  const availableFor=n=>groups.get(n).filter(matches);
+  function selectLevel(next, persist=true) {
+    if(!Number.isInteger(next) || !infoBank.levels[next] || level===next)return;
+    rounds.set(level,round);
+    level=next;
+    round=rounds.get(level) || null;
+    if(storageKey && persist){
+      try{localStorage.setItem(storageKey+'.level',String(level))}catch{}
+    }
+  }
+  function levelPicker(){
+    return `<div class="trainLevels" role="group" aria-label="Сложность">
+      ${infoBank.levels.map((name,i)=>`<button data-difficulty="${i}" aria-pressed="${i===level}">${name}</button>`).join('')}
+    </div>`;
+  }
   const solved = item => records[item.id]?.result === 'right';
   const missed = item => records[item.id]?.result === 'wrong';
   const saved = item => !!records[item.id]?.starred;
   const pad = number => String(number).padStart(2, '0');
   const listTitles = {starred: 'Избранное', wrong: 'Ошибки'};
-  const filtered = name => entries.filter(name === 'wrong' ? missed : saved);
+  const filtered = name => entries.filter(matches).filter(name === 'wrong' ? missed : saved);
 
   // This small, device-local index stays out of synced exam profiles and backups.
   function unavailable() {
@@ -63,6 +81,7 @@ const trainer = (() => {
 
   const exam=createInfoExam({
     toolbar, problem, fields, answerLabel, draw, mark:markAll,
+    levelPicker, level:()=>level,
     review:(item,given)=>push({page:'solution', item, given, summary:true}),
     active:()=>panel.open && view?.page==='exam',
     warn:message=>{warning.textContent=message}
@@ -70,9 +89,10 @@ const trainer = (() => {
 
   function home() {
     toolbar('Тренажёр');
-    const total = entries.filter(solved).length;
+    const pool=entries.filter(matches);
+    const total=pool.filter(solved).length;
     const action = round ? `Продолжить · ${round.index + 1} из ${round.queue.length}` : '5 случайных задач';
-    return `<section class="trainBanner">
+    return `${levelPicker()}<section class="trainBanner">
       <div class="trainArt" aria-hidden="true">${byId('trainerArt').innerHTML}</div>
       <h3>Информатика</h3>
       <p>${exam.description()}</p>
@@ -83,9 +103,9 @@ const trainer = (() => {
       <button data-list="starred">${glyph('star')}Избранное <b>${filtered('starred').length}</b></button>
       <button data-list="wrong">${glyph('restore')}Ошибки <b>${filtered('wrong').length}</b></button>
     </div>
-    <div class="trainByNumber trainIndexTitle"><h3>По номерам</h3><span>Решено ${total} из ${entries.length}</span></div>
+    <div class="trainByNumber trainIndexTitle"><h3>По номерам</h3><span>Решено ${total} из ${pool.length}</span></div>
     <div class="trainGrid">${topics.map(topic => {
-      const rows = groups.get(topic.number);
+      const rows = availableFor(topic.number);
       const count = rows.filter(solved).length;
       return `<button data-topic="${topic.number}" aria-label="№ ${topic.number}, ${topic.title}. Решено ${count} из ${rows.length}">
         <span class="trainTop"><b>№ ${topic.number}</b>${glyph('next')}</span>
@@ -93,7 +113,7 @@ const trainer = (() => {
         <span class="trainTrack"><i><i style="width:${100 * count / rows.length}%"></i></i>${count}/${rows.length}</span>
       </button>`;
     }).join('')}</div>
-    <p class="trainFootnote">Авторские задачи в формате ЕГЭ.${storageKey ? ' Прогресс и избранное сохраняются на этом устройстве.' : ''}</p>`;
+    <p class="trainFootnote">Авторские задачи в формате ЕГЭ. Уровень показывает сложность внутри каждого номера по оценке Ege.calc.${storageKey ? ' Прогресс и избранное сохраняются на этом устройстве.' : ''}</p>`;
   }
 
   function collection() {
@@ -103,24 +123,27 @@ const trainer = (() => {
       const message = view.filter === 'wrong' ?
         'Ошибок пока нет. Если ответишь неверно, задание появится здесь до верного решения.' :
         'Нажми звезду в задании, чтобы вернуться к нему позже.';
-      return `<p class="trainNote">${message}</p><button class="trainPrimary" data-action="back">К номерам</button>`;
+      return `<p class="trainNote">${level?'На этом уровне список пуст. Выбери «Все», чтобы проверить остальные уровни.':message}</p><button class="trainPrimary" data-action="back">К номерам</button>`;
     }
     return `<div class="trainList">${list.map(row => `<button data-pick="${row.id}">
-      <span><b>№ ${row.number} · ${row.title}</b><small>Вариант ${row.variant}${solved(row) ? ' · Решено' : ''}</small></span>
+      <span><b>№ ${row.number} · ${row.title}</b><small>№ ${row.variant} · ${infoBank.levels[row.level]}${solved(row) ? ' · Решено' : ''}</small></span>
       ${glyph('next')}</button>`).join('')}</div>`;
   }
 
   function variants() {
     const topic = topics.find(t => t.number === view.item.number);
     toolbar(`Варианты № ${topic.number}`);
-    const rows = groups.get(topic.number);
+    const rows = availableFor(topic.number);
     return `<div class="trainLegend"><span>${glyph('check')} Решено</span><span>${glyph('close')} Ошибка</span></div>` +
-      topic.types.map(type => `<section class="trainFamily"><h3>${type}</h3><div>${rows.filter(row => row.title === type).map(row => {
+      [...new Set(rows.map(row=>row.title))].map(type=>{
+        const family=rows.filter(row=>row.title===type);
+        return `<section class="trainFamily"><h3>${type} <small>${infoBank.levels[family[0].level]}</small></h3><div>${family.map(row => {
         const result = solved(row) ? 'right' : missed(row) ? 'wrong' : '';
         const status = {right: 'решено', wrong: 'ошибка', '': 'без ответа'}[result];
         return `<button data-variant="${row.id}" data-result="${result}" aria-current="${row.id === view.item.id}"
              aria-label="Вариант ${row.variant}, ${status}">${pad(row.variant)}${result ? glyph(result === 'right' ? 'check' : 'close') : ''}</button>`;
-      }).join('')}</div></section>`).join('');
+      }).join('')}</div></section>`;
+      }).join('');
   }
 
   function promptText(text) {
@@ -158,6 +181,7 @@ const trainer = (() => {
 
   function problem(item) {
     return `<article class="trainProblem" data-task-id="${item.id}">
+      <div class="trainDifficulty">${infoBank.levels[item.level]} уровень</div>
       <h3>${item.title}</h3>
       ${item.prompt.map(p=>`<p>${promptText(p)}</p>`).join('')}
       ${item.graph?networkPicture(item.graph):''}
@@ -184,7 +208,7 @@ const trainer = (() => {
     const label=i=>titles?titles[i%2]:letters?'xyzw':bits?'Нули и единицы':'Введи число';
     return `${grid?`<div class="trainColHead"><b>${titles[0]}</b><b>${titles[1]}</b></div>`:''}
       <div class="trainFields${grid?' trainMatrix':''}" role="group" aria-labelledby="trainAnswerLabel">
-        ${item.answer.map((_,i)=>`<input type="text" inputmode="${letters||item.signed?'text':'numeric'}" autocomplete="off"
+        ${item.answer.map((_,i)=>`<input type="text" inputmode="${letters||(item.signed&&i===1)?'text':'numeric'}" autocomplete="off"
           autocapitalize="off" spellcheck="false" maxlength="${grid?180:count>1?48:20}" name="answer"
           aria-label="${grid?'Строка '+(1+Math.floor(i/2))+', ':''}${titles?label(i):answerLabel(item)}"
           aria-describedby="trainerReply" enterkeyhint="${i<count-1?'next':'done'}"
@@ -201,7 +225,7 @@ const trainer = (() => {
   function question() {
     const {item, mix, queue, index} = view;
     toolbar(`Задание № ${item.number}`, item);
-    const ordinal = mix ? `Задача ${index + 1} из ${queue.length}` : `Вариант ${item.variant} из ${groups.get(item.number).length}`;
+    const ordinal = mix ? `Задача ${index + 1} из ${queue.length}` : `Вариант ${item.variant} из ${infoBank.length}`;
     const selector = mix || view.filter ? `<span>${ordinal}</span>` :
       `<button class="trainSelector" data-action="variants">${ordinal}${glyph('next')}</button>`;
     const game = !mix && !view.filter && item.number >= 19 && item.number <= 21;
@@ -240,10 +264,13 @@ const trainer = (() => {
   function solution() {
     const {item} = view;
     toolbar(`Разбор № ${item.number}`, item);
+    const note=view.given?.some(v=>v.trim()) && !infoBank.issue(item,view.given,true)
+      ? infoBank.feedback(item,view.given).message : '';
     return `<div class="trainMeta"><span>${item.title}</span><span>Вариант ${item.variant}</span></div>
       ${view.summary?`<details class="trainRecap"><summary>Показать условие</summary>${problem(item)}</details>`:''}
       <section class="trainSolution">
         ${view.given?`<p class="trainGiven">Твой ответ <span>${formatValues(item,view.given)}</span></p>`:''}
+        ${note?`<p class="trainGiven">${safe(note)}</p>`:''}
         <h3>Ответ <span>${formatValues(item,item.answer)}</span></h3>
         <ol>${item.steps.map(s => `<li>${promptText(s)}</li>`).join('')}</ol>
       </section>
@@ -326,9 +353,9 @@ const trainer = (() => {
     const inputs = body.querySelectorAll('#trainerForm input');
     box.className = correct ? 'good' : 'retry';
     box.textContent = correct ? view.item.answer.length>2 ? 'Верно! Все пять пар совпали.' : 'Верно! ' + view.item.answer.join(' ') : error;
-    for (const input of inputs) {
+    for (const [i,input] of inputs.entries()) {
       input.readOnly = correct;
-      input.setAttribute('aria-invalid', String(!!error));
+      input.setAttribute('aria-invalid', String(!!error && view.invalid.includes(i)));
     }
     byId('trainerCheck').hidden = correct;
     byId('trainerNext').hidden = !ready;
@@ -341,6 +368,7 @@ const trainer = (() => {
     const values = fields.map(input => input.value.trim());
     const bad = infoBank.issue(view.item,values);
     if (bad) {
+      view.invalid = [bad.i];
       view.error = bad.message;
       showFeedback();
       fields[bad.i].focus();
@@ -349,7 +377,9 @@ const trainer = (() => {
     const earned = infoBank.grade(view.item, values);
     const correct = earned === SUBJECTS.inf.tasks[view.item.number-1];
     view.correct = correct;
-    view.error = correct ? '' : earned ? '1 из 2 баллов. Проверь значения и их порядок.' : 'Пока неверно. Попробуй ещё раз или открой подсказку.';
+    const feedback = infoBank.feedback(view.item, values);
+    view.invalid = feedback.indices;
+    view.error = correct ? '' : feedback.message || 'Пока неверно. Попробуй ещё раз или открой подсказку.';
     if (!view.first) {
       view.first = {item: view.item, correct: correct && !view.revealed,
         reason: view.revealed ? 'С разбором' : correct ? 'С первой попытки' : 'Ошибка в первой попытке'};
@@ -360,8 +390,9 @@ const trainer = (() => {
       pulse(true);
       byId('trainerNext').focus({preventScroll: true});
     } else {
-      fields[0].focus({preventScroll: true});
-      fields[0].select();
+      const field = fields[view.invalid[0] ?? 0];
+      field.focus({preventScroll: true});
+      field.select();
     }
     byId('trainerForm').scrollIntoView({block: 'nearest', behavior: 'instant'});
   }
@@ -405,8 +436,9 @@ const trainer = (() => {
   }
 
   function startTopic(number, variant) {
-    const queue = groups.get(number);
-    if (!queue) return;
+    const direct=catalog.get(number+'.'+variant);
+    if(direct && !matches(direct))selectLevel(0,false);
+    const queue = availableFor(number);
     const index = variant ? queue.findIndex(row => row.variant === variant) :
       queue.findIndex(row => !solved(row));
     push(makeQuestion(queue, Math.max(index, 0)));
@@ -414,7 +446,7 @@ const trainer = (() => {
 
   function startRound() {
     if (!round) {
-      const available = [...groups.values()];
+      const available = topics.map(t=>availableFor(t.number));
       const queue = [];
       while (queue.length < 5) {
         const [topic] = available.splice(Math.floor(Math.random() * available.length), 1);
@@ -450,6 +482,13 @@ const trainer = (() => {
     const button = event.target.closest('button');
     if (!button) return;
     const {action, topic, list, pick, variant, game, reviewId} = button.dataset;
+    if (button.dataset.difficulty!==undefined) {
+      selectLevel(Number(button.dataset.difficulty));
+      if(view.page==='exam')exam.open();
+      draw();
+      body.querySelector('[data-difficulty][aria-pressed=true]')?.focus({preventScroll:true});
+      return;
+    }
     if (action === 'papers') {
       exam.open();
       return push({page:'exam'});
@@ -473,13 +512,14 @@ const trainer = (() => {
       return push(makeQuestion(queue, index, {filter: view.filter}));
     }
     if (game && +game !== view.item.number) {
-      view = makeQuestion(groups.get(+game), view.item.variant - 1);
+      const queue=availableFor(+game);
+      view = makeQuestion(queue,queue.findIndex(e=>e.variant===view.item.variant));
       return draw();
     }
     if (variant) {
       const prev = history.pop();
       view = variant === prev.item.id ? prev :
-        makeQuestion(groups.get(prev.item.number), catalog.get(variant).variant - 1);
+        makeQuestion(prev.queue,prev.queue.findIndex(e=>e.id===variant));
       return draw();
     }
     if (reviewId) return push({page: 'solution', item: infoBank.get(reviewId), summary: true});
@@ -492,7 +532,7 @@ const trainer = (() => {
     }
     if (action === 'solution') {
       view.revealed = true;
-      push({page: 'solution', item: view.item});
+      push({page: 'solution', item: view.item, given:view.values.some(v=>v.trim())?view.values:null});
     }
     if (action === 'copy') copy(button);
     if (action === 'next') nextQuestion();
@@ -519,6 +559,9 @@ const trainer = (() => {
     else if (Number.isSafeInteger(user)) storageKey = `ege.calc.trainer.v1.tg.${user}`;
     else unavailable();
 
+    if(storageKey){
+      try{selectLevel(Number(localStorage.getItem(storageKey+'.level')),false)}catch{}
+    }
     exam.attach(storageKey);
     panel.addEventListener('close',()=>{if(!panel.open)exam.stop()});
     panel.oncancel = e => {e.preventDefault(); back()};
@@ -557,7 +600,7 @@ const trainer = (() => {
       if (e.target.name !== 'answer' || view.correct) return;
       const inputs = [...body.querySelectorAll('input[name=answer]')];
       if(inputs.length<2)return;
-      const pasted = e.clipboardData?.getData('text').trim().split(/[\s,;]+/);
+      const pasted = e.clipboardData?.getData('text').trim().replaceAll('−','-').split(/[\s,;]+/);
       if(!pasted || !pasted.every(v=>/^-?\d{1,18}$/.test(v)))return;
       const start=pasted.length===inputs.length?0:inputs.indexOf(e.target);
       if(pasted.length<2 || pasted.length+start>inputs.length)return;
