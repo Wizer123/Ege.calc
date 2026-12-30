@@ -17,6 +17,22 @@ with sync_playwright() as pw:
     assert page.locator('.brand small').inner_text() == '3.9.2'
     assert '3.9.2' in page.request.get(page.url.rsplit('/', 1)[0]+'/manifest.json').json()['name']
     assert not any('paid.json' in r for r in requests)
+    # A low goal must not look like a clipped three-digit score.
+    for width in [320,360,390,412]:
+        page.set_viewport_size({'width':width,'height':844})
+        for score,goal in [(83,1),(83,100),(100,100),(80,80),(80,90)]:
+            assert ev("""([score,goal])=>{
+                state.primary.inf=SUBJECTS.inf.scale.indexOf(score);
+                state.subjectGoals={inf:goal};
+                renderDashboard();
+                const row=document.querySelector('#overview [data-key=inf]');
+                const value=row.querySelector('b');
+                return value.innerText===score+' / '+(score>goal?100:goal) &&
+                    value.scrollWidth<=value.clientWidth && row.scrollWidth<=row.clientWidth &&
+                    row.clientWidth>0 && subjectGoal('inf')===goal &&
+                    row.innerText.includes('превышена')===(score>goal);
+            }""",[score,goal])
+    page.reload()
     ev("""()=>{state.singleMocks=[{s:'inf',id:1,v:56,d:'01.12'}];state.fullMocks=[{id:2,scores:{inf:65},sum:65,d:'02.12'}];state.idPts=5;saveState()}""")
     page.reload()
     ev("()=>{switchScreen('Calc');setActiveSubj('inf');toggleTasksWrap();fillAllTasks(true);tapTask(4);stepBigTask(26,-1)}")

@@ -28,14 +28,17 @@ const prep=(()=>{
     return `<div class="prepMeter" aria-hidden="true">${a.map(v=>`<i data-level="${v}"></i>`).join('')}</div>`;
   }
   function home(k){
+    const exceeded=state.selected.some(s=>getSec(s)>subjectGoal(s));
     byId('overview').innerHTML=`<div class="subjectHeader"><h2>Мои предметы</h2><button data-go="subjects">Изменить</button></div>
-      <div class="scoreLegend"><span>Открыть калькулятор</span><span>Балл / цель</span></div>`+state.selected.map(s=>{
+      <div class="scoreLegend"><span>Открыть калькулятор</span><span>${exceeded?'Баллы':'Балл / цель'}</span></div>`+state.selected.map(s=>{
       const score=getSec(s), goal=subjectGoal(s), rows=subjectHistory(state,s), last=rows.at(-1)?.v;
+      const limit=score>goal?100:goal;
       const delta=rows.length>1?last-rows.at(-2).v:null;
       return `<button data-key="${s}" aria-label="${SUBJECTS[s].name}, калькулятор ${score}, цель ${goal}">
         <span>${subjectIcon(s)} ${SUBJECTS[s].name}</span>
-        <b>${score} <small>/ ${goal}</small></b>
-        <span class="meter"><i style="width:${Math.min(100,score*100/goal)}%"></i></span>
+        <b>${score} <small>/ ${limit}</small></b>
+        <span class="meter"><i style="width:${score*100/limit}%"></i></span>
+        ${score>goal?`<small>Цель — ${goal} · превышена на ${score-goal}</small>`:''}
         ${last==null?'':`<small>Пробник ${last}${delta? ` <em class="${delta>0?'rise':'fall'}">${signed(delta)}</em>`:''}</small>`}
       </button>`;
     }).join('');
