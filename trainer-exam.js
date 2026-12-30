@@ -105,10 +105,42 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
       <p>Для таблиц и документов подойдёт LibreOffice. В № 26 и 27 можно получить по одному баллу за частичный ответ.</p>
       ${saved.history[selected]?'<p>Новая сдача заменит предыдущий результат этого варианта в тренажёре.</p>':''}
     </section>
-    ${recent.length?`<h3 class="trainByNumber">Результаты · ${recent.length} из ${infoBank.length}</h3>
+    ${recent.length?`<div class="paperResults">
+        <h3>Результаты <span>· ${recent.length} из ${infoBank.length}</span></h3>
+        <button data-ex="askReset" aria-haspopup="dialog">Сбросить</button>
+      </div>
+      <dialog id="paperReset" aria-labelledby="resetTitle" aria-describedby="resetDetails">
+        <h3 id="resetTitle">Сбросить результаты?</h3>
+        <p id="resetDetails">Пройдено вариантов — ${recent.length} из ${infoBank.length}. С этого устройства удалятся ответы и результаты по всем уровням. Дневник и прогресс по заданиям сохранятся. Отменить сброс нельзя.</p>
+        <p role="alert" hidden></p>
+        <div><button data-ex="cancelReset" autofocus>Отмена</button>
+          <button data-ex="resetHistory">Сбросить</button></div>
+      </dialog>
       <div class="trainList">${recent.map(s=>`<button data-ex="review" data-v="${s.v}">
       <span><b>Вариант № ${s.v}</b><small>${new Date(s.end).toLocaleDateString('ru-RU')} · ${total(s.score)} из 29 первичных</small></span>
       ${glyph('next')}</button>`).join('')}</div>`:''}`;
+  }
+
+  function resetHistory(dialog) {
+    if(!dialog.open || stateName!=='setup' || saved.running)return;
+    const next={...saved,history:{}};
+    try {
+      if(key){
+        const raw=localStorage.getItem(key);
+        if(!raw || JSON.stringify(JSON.parse(raw))!==JSON.stringify(saved))
+          throw Error();
+        localStorage.setItem(key,JSON.stringify(next));
+      }
+    } catch {
+      const error=dialog.querySelector('[role=alert]');
+      error.textContent='Не удалось сбросить результаты. Обнови страницу и попробуй снова.';
+      error.hidden=false;
+      return;
+    }
+    dialog.close();
+    saved=next;
+    current=null;
+    draw();
   }
 
   function zip() {
@@ -324,6 +356,9 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
         timed=ex==='timed';
         draw(true);
         break;
+      case 'askReset':document.getElementById('paperReset').showModal();break;
+      case 'cancelReset':button.closest('dialog').close();break;
+      case 'resetHistory':resetHistory(button.closest('dialog'));break;
       case 'zip':zip();break;
       case 'start':start();break;
       case 'map':setPage('map');break;

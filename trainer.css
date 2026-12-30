@@ -426,3 +426,15 @@ body:has(#trainer[open]) {overflow: hidden}
   .trainMatrix, .paperActions {gap:6px}
   .paperModes {grid-template-columns:1fr}
 }
+
+.paperResults {display:flex; align-items:center; justify-content:space-between; gap:8px; margin:15px 0 5px}
+#trainer .paperResults h3, #paperReset h3 {margin:0; font-size:1.1rem; letter-spacing:-.025em}
+.paperResults h3 span {white-space:nowrap}
+#trainer .paperResults button {color:var(--purple); padding:0 2px; flex:none}
+#paperReset {width:min(360px, 92vw); margin:auto; padding:20px; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:var(--radius)}
+#paperReset::backdrop {background:#05040bc2}
+#paperReset p {color:var(--muted); margin:12px 0 20px; font-size:.94rem}
+#paperReset div {display:flex; gap:10px}
+#paperReset button {flex:1; background:var(--tint); color:var(--purple)}
+#paperReset [data-ex=resetHistory] {background:#bc2646; color:white}
+#paperReset [role=alert] {color:var(--error)}

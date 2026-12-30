@@ -76,6 +76,15 @@ def check(page,url):
     act('review')
     assert ev("state.singleMocks.length===1 && document.querySelector('.trainScore strong').textContent==='29 из 29'")
     act('setup')
+    act('askReset')
+    act('cancelReset')
+    assert page.locator('[data-ex=review]').count()==1
+    act('askReset')
+    act('resetHistory')
+    page.reload()
+    open_paper()
+    assert page.locator('[data-ex=review],[data-ex=askReset]').count()==0
+    assert ev("state.singleMocks.length===1 && !byId('paperNumber').innerText.includes('пройден')")
     act('timed')
     act('start')
     jump(26)
