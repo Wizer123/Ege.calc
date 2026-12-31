@@ -839,6 +839,90 @@ def ways(x, left):
 print(ways(${first}, ${turns}))`};
   }
 
+
+  function borders(i){
+    const limit=75+5*i, low=28+i;
+    const candidates=[];
+    for(let n=low;n<=limit;n++){
+      const s=(n%2)+n.toString(4)+(n%3);
+      const r=parseInt(s,4);
+      if(r%5===0)candidates.push([r,n,s]);
+    }
+    const [answer,n,s]=candidates.sort((a,b)=>b[0]-a[0])[0];
+    return {prompt:[`Алгоритм получает натуральное N от ${low} до ${limit} включительно. К четверичной записи N без ведущих нулей слева приписывают остаток от деления N на 2, а справа — остаток от деления N на 3. Результат читают в той же системе счисления.`],
+      question:'Найди наибольший результат, кратный 5. Ответ запиши в десятичной системе.',answer:[answer],
+      hint:'Левая цифра может быть нулём. Не отбрасывай такие N и не останавливайся на первом совпадении.',
+      steps:[`Получаем четверичные цифры от младшей к старшей и каждый раз добавляем новую слева.`,
+        `Для N = ${n} исходная запись ${n.toString(4)}. Приписываем ${n%2} слева и ${n%3} справа, выходит ${s}.`,
+        `После перевода в десятичную систему отбираем кратные 5. Среди ${candidates.length} результатов максимум равен ${answer}.`],
+      code:`from string import printable
+
+def f(x):
+    s = ''
+    while x:
+        s = printable[x % 4] + s
+        x //= 4
+    return s
+
+otv = []
+for n in range(${low}, ${limit+1}):
+    s = str(n%2) + f(n) + str(n%3)
+    r = int(s, 4)
+    if r%5 == 0:
+        otv.append(r)
+print(max(otv))`};
+  }
+
+  function digitPair(i){
+    const b=17+i%9, a=1+2*Math.floor(i/9), m=b-1;
+    const fixed=2*b*b+a+3*b*b+4*b;
+    let x=b-1;
+    while((fixed+x*(b+1))%m)x--;
+    const sum=fixed+x*(b+1), answer=sum/m;
+    return {prompt:[`В выражении 2x${a} + 34x оба числа записаны в системе с основанием ${b}. Буква x обозначает одну и ту же неизвестную цифру этой системы.`],
+      question:`При максимальном x, для которого сумма кратна ${m}, найди частное от деления суммы на ${m}. Ответ дай в десятичной системе.`,answer:[answer],
+      hint:'Перебирай цифры от старшей к младшей. Для цифр со значением больше 9 используй буквы.',
+      steps:[`В первом числе x стоит в разряде основания, во втором — в единицах. Сумма равна ${fixed} + ${b+1} · x.`,
+        `Для x от ${b-1} до 0 проверяем остаток. Первое подходящее значение x = ${x} (цифра «${x.toString(b)}»).`,
+        `Нужно именно частное. Делим ${sum} на ${m}, получаем ${answer}.`],
+      code:`from string import printable
+for x in reversed(printable[:${b}]):
+    a = int('2'+x+'${a}', ${b})
+    b = int('34'+x, ${b})
+    if (a+b) % ${m} == 0:
+        print((a+b) // ${m})
+        break`};
+  }
+
+  function difference(i){
+    const n=2025+i,k=n-3-i%5,a=3+i%11;
+    let result=0;
+    for(let j=k+1;j<=n;j++)result+=j*(j+a);
+    return {prompt:[`F(1) = 1. Для натуральных n > 1 задано F(n) = F(n − 1) + n · (n + ${a}).`],
+      question:`Вычисли F(${n}) − F(${k}).`,answer:[result],
+      hint:'Раскрой только старшие вызовы. Остановись, как только появится вычитаемое.',
+      steps:[`Слагаемое F(${k}) сократится. Останутся ${n-k} прибавок, от ${k+1} · ${k+1+a} до ${n} · ${n+a}.`,
+        `Получаем ${result}. В программе можно проверить результат прямой рекурсией.`,
+        'Заполняй кэш от 1 вверх. Тогда каждый предыдущий вызов уже вычислен и не возникнет длинной цепочки вызовов.'],
+      code:`from functools import lru_cache
+
+@lru_cache(None)
+def f(n):
+    if n == 1:
+        return 1
+    return f(n-1) + n*(n+${a})
+
+for n in range(1, ${n+1}):
+    f(n)
+print(f(${n}) - f(${k}))`};
+  }
+
+  const freshTypes={
+    5:{0:['Добавление цифр с двух сторон',borders]},
+    14:{1:['Делимость суммы двух записей',digitPair]},
+    16:{2:['Разность значений функции',difference]}
+  };
+
   const newTypes={
     7:{0:['Объём видео',frames]},
     8:{0:['Соседние буквы',newWords],1:['Слово по номеру',alphabetIndex]},
@@ -864,8 +948,9 @@ print(ways(${first}, ${turns}))`};
   // Original IDs 1–60 keep their interleaved order. Each new block focuses
   // on one relative difficulty. Entries stay cheap: no datasets on catalog load.
   const levels=['Все','Базовый','Средний','Сложный'];
-  const original=3*variantsPerType, length=200;
+  const original=3*variantsPerType, length=300;
   const paperLevel=v=>{
+    if(v>200)return v<=240?0:1+Math.floor((v-241)/20);
     if(v<=original || (v>120 && v<=140))return 0;
     return Math.ceil((v-(v<=120?original:140))/variantsPerType);
   };
@@ -882,7 +967,7 @@ print(ways(${first}, ${turns}))`};
     14:[1,'Две неизвестные цифры',twoDigits],
     16:[2,'Дерево вызовов',callTree]
   };
-  const entries=topics.flatMap(topic=>{
+  function entriesFor(topic){
     const {number,types}=topic;
     const rank=order[number] || [0,1,2];
     const extension=topic.extension || extensions[number];
@@ -893,25 +978,41 @@ print(ways(${first}, ${turns}))`};
       const offset=number<=18?number-1:Math.floor((number-19)/3);
       const type=block?rank[block-1]:variant<=original?(variant-1)%3:rank[(variant-121+offset)%3];
       const level=rank.indexOf(type)+1;
-      const title=(variant>120 && newTypes[number]?.[type]?.[0]) ||
+      const title=(variant>200 && (topic.fresh || freshTypes[number])?.[type]?.[0]) ||
+        (variant>120 && newTypes[number]?.[type]?.[0]) ||
         (variant>original && extension?.[0]===type ? extension[1] : types[type]);
       return {id:number+'.'+variant,number,variant,title,level,type};
     });
-  });
-  const byId=new Map(entries.map(e=>[e.id,e]));
+  }
+  let entries,byId;
+  function catalog(){
+    if(!entries){
+      entries=topics.flatMap(entriesFor);
+      byId=new Map(entries.map(e=>[e.id,e]));
+    }
+    return entries;
+  }
+  function lookup(id){
+    catalog();
+    return byId.get(id);
+  }
   function get(id) {
-    const entry=byId.get(id);
+    const entry=lookup(id);
     if(!entry)return;
     const {number,variant,type}=entry;
     const topic=topics[number-1];
     const extension=topic.extension || extensions[number];
     // Ranges 0–39 belong to releases through 3.9.3. Keep original IDs stable.
-    const index=variant>140?40+(variant-141)%20:
+    // Mixed papers rotate every three seeds. Reserve 14 seeds before the fixed blocks.
+    const j=variant<=240?Math.floor((variant-201)/3):14+(variant-241)%20;
+    const index=variant>200?67+j:variant>140?40+(variant-141)%20:
       variant>120?60+Math.floor((variant-121)/3):
       variant<=original?Math.floor((variant-1)/3):
       variantsPerType+(variant-original-1)%variantsPerType;
     let task;
-    if(variant>120 && newTypes[number]?.[type])task=newTypes[number][type][1](index-40);
+    const fresh=(topic.fresh || freshTypes[number])?.[type];
+    if(variant>200 && fresh)task=fresh[1](j);
+    else if(variant>120 && newTypes[number]?.[type])task=newTypes[number][type][1](index-40);
     else if(variant>original && extension?.[0]===type)task=extension[2](index-variantsPerType);
     else task=topic.build?topic.build[type](index):game(number,type,index);
     return {...entry,...task};
@@ -986,8 +1087,9 @@ print(ways(${first}, ${turns}))`};
 
   function paper(variant) {
     if (!Number.isInteger(variant) || variant<1 || variant>length) throw RangeError('Unknown paper');
+    catalog();
     return topics.map(t=>byId.get(`${t.number}.${variant}`));
   }
-  return {topics, entries, get, length, levels, paperLevel, papersFor, fileNumbers, issue, grade, feedback, paper};
+  return {topics, lookup, get entries(){return catalog()}, get, length, levels, paperLevel, papersFor, fileNumbers, issue, grade, feedback, paper};
 })();
 if (typeof module !== 'undefined') module.exports = infoBank;

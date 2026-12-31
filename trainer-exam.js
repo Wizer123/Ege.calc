@@ -79,7 +79,7 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
     draw();
   }
   let onlyNew=false;
-  const choicesForLevel=()=>infoBank.papersFor(level()).filter(v=>!onlyNew || v>120);
+  const choicesForLevel=()=>infoBank.papersFor(level()).filter(v=>!onlyNew || v>200);
   function open(resetEdition=false) {
     if(resetEdition)onlyNew=false;
     current=saved.running;
@@ -117,7 +117,7 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
     const label=infoBank.levels[infoBank.paperLevel(selected)];
     return `${levelPicker()}<section class="paperHero"><small>ИНФОРМАТИКА · ЕГЭ 2027</small>
       <h3>27 заданий</h3><p>До 29 первичных баллов · 9 файлов</p>
-      ${editionPicker(onlyNew,infoBank.papersFor(level()).length,infoBank.papersFor(level()).filter(v=>v>120).length)}
+      ${editionPicker(onlyNew,infoBank.papersFor(level()).length,infoBank.papersFor(level()).filter(v=>v>200).length)}
       <div class="paperChoice"><label for="paperNumber">Вариант</label>
         <select id="paperNumber" aria-label="Выбери вариант">${choices.map(v=>
           `<option value="${v}" ${selected===v?'selected':''}>№ ${v}${saved.history[v]?' · пройден':''}</option>`).join('')}</select></div>
@@ -131,7 +131,7 @@ function createInfoExam({toolbar, problem, fields, answerLabel, draw, review, ma
       <span id="paperDownload" role="status"></span>
     </section>
     <section class="paperRules"><h3>Как решать</h3>
-      <p>№ 1–60 и 121–140 — смешанные, № 61–80 и 141–160 — базовые, № 81–100 и 161–180 — средние, № 101–120 и 181–200 — сложные. Уровни определены внутри каждого номера.</p>
+      <p>№ 1–60, 121–140 и 201–240 — смешанные, № 61–80, 141–160 и 241–260 — базовые, № 81–100, 161–180 и 261–280 — средние, № 101–120, 181–200 и 281–300 — сложные. Уровни определены внутри каждого номера.</p>
       <p>Переходи между номерами в любом порядке. Отметь флажком то, к чему хочешь вернуться. Проверка и разборы откроются после сдачи.</p>
       <p>${timed?'Таймер идёт и при закрытой странице. Когда время истечёт, работа завершится автоматически.':'Время решения не ограничено.'} ${key?'Черновик сохраняется на этом устройстве.':'Черновик доступен до перезагрузки страницы.'}</p>
       <p>Для таблиц и документов подойдёт LibreOffice. В № 26 и 27 можно получить по одному баллу за частичный ответ.</p>

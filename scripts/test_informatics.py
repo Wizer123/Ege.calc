@@ -56,6 +56,12 @@ def check_logic(case, task):
     # Enumerate completions of the visible table, including the distinct-row constraint.
     formula = task['prompt'][0]
     def evaluate(x, y, z, w):
+        if '(z → x) ∧ (w ∨ z)' in formula:
+            return x <= y and z <= x and (w or z)
+        if 'w → x' in formula:
+            return ((x == y) or z) and w <= x and (y or w)
+        if 'x → w' in formula and 'z → x' in formula:
+            return ((x <= w) == (y or z)) and z <= x
         if 'w ≡ x' in formula:
             return w == x or x <= y <= z
         if 'x ≡ y' in formula:
@@ -183,7 +189,75 @@ def check_expression(case, task, data):
     case.assertEqual([best],task['answer'])
 
 
+def check_new(case, task):
+    """Reconstruct the new non-file exercises from their visible parameters."""
+    n = task['number']
+    title = task['title']
+    text = ' '.join(task['prompt']+[task['question']])
+    if n == 4:
+        letters, words = task['table']
+        d = dict(zip(letters,words))
+        case.assertTrue(all(not a.startswith(b) for a,b in permutations(words,2)))
+        free = [format(x,'05b') for x in range(32)
+                if not any(format(x,'05b').startswith(c) for c in words)]
+        case.assertEqual(len(free),1)
+        case.assertEqual(sum(2**(5-len(c)) for c in words),31)
+        if task.get('format')=='bits':
+            return case.assertEqual(task['answer'],free)
+        msg = re.search(r'сообщения (\w+)',text)[1]
+        length = 6 if 'Е' in msg else 5
+        answer = sum(len(d[c]) if c in d else length for c in msg)
+    elif title=='Добавление цифр с двух сторон':
+        low,high = map(int,re.search(r'от (\d+) до (\d+)',text).groups())
+        values = [x*4+x%3+(x%2)*4**(1+(x.bit_length()+1)//2) for x in range(low,high+1)]
+        answer = max(r for r in values if r%5==0)
+    elif title=='Чередование чётности':
+        base,mod = map(int,re.findall(r'\d+',text))
+        answer = sum((a+b)%2 and (b+c)%2 and (a+b+c)%mod==0
+                     for a,b,c in permutations(range(base),3) if a)
+    elif title=='Несоседние позиции':
+        alphabet = re.search(r'букв (\w+)',text)[1]
+        size,count = map(int,re.findall(r'\d+',text))
+        answer = sum((len(alphabet)-1)**(size-count) for p in product('01',repeat=size-2)
+                     if p.count('1')==count and '11' not in ''.join(p))
+    elif title=='Делимость суммы двух записей':
+        a,b,base,div = map(int,re.findall(r'\d+',text)[1:5])
+        values = [(2*base+x)*base+a+(b//10*base+b%10)*base+x for x in range(base)]
+        answer = max(v//div for v in values if v%div==0)
+    elif title=='Разность значений функции':
+        add,end,start = map(int,re.findall(r'\d+',text)[-3:])
+        def total(x):
+            return x*(x+1)*(2*x+1)//6 + add*x*(x+1)//2
+        answer = total(end)-total(start)
+    elif n==23:
+        start,end = map(int,re.findall(r'\d+',task['question']))
+        exchange = title=='Обмен цифр'
+        if not exchange:
+            point,bad = map(int,re.findall(r'\d+',task['prompt'][1]))
+        from functools import cache
+        @cache
+        def solve(x,passed):
+            if not exchange and x==bad:
+                return 0
+            if x==end:
+                return int(passed)
+            if not min(start,end)<=x<=max(start,end):
+                return 0
+            if exchange:
+                s = str(x)
+                y = int(s[:-2]+s[-1]+s[-2])
+                return solve(x+1,True)+(solve(y,True) if y>x else 0)
+            options = (x+1,x+2,2*x) if start<end else (x-1,x-2,x//2 if x%2==0 else 0)
+            return sum(solve(y,passed or x==point) for y in options)
+        answer = solve(start,exchange)
+    else:
+        return
+    case.assertEqual(task['answer'],[answer])
+
+
 def check_task(case, task, data, root):
+    if task['variant']>200:
+        check_new(case,task)
     number = task['number']
     if number == 1:
         check_graph(case,task)
@@ -202,6 +276,25 @@ def check_task(case, task, data, root):
         case.assertTrue(matches)
     elif number == 10:
         check_document(case,task,root)
+    elif number == 17 and task['title']=='Пары и сумма квадратов':
+        a = list(map(int,data.split()))
+        tail = re.search(r'оканчивается на (\d+)',task['prompt'][0])[1]
+        m = max(x for x in a if len(str(abs(x)))==4 and str(abs(x)).endswith(tail))
+        sums = [x+y for x,y in zip(a,a[1:]) if min(abs(x),abs(y))<1000<=max(abs(x),abs(y))
+                and x*x+y*y<=m*m]
+        case.assertEqual(task['answer'],[len(sums),max(sums)])
+    elif number == 24 and task['title']=='Разбиение по сочетаниям':
+        s = data.decode().strip()
+        k = int(re.search(r'ровно (\d+)',task['question'])[1])
+        left = count = best = 0
+        for right in range(1,len(s)):
+            count += s[right-1:right+1]=='BC'
+            while count>k:
+                count -= s[left:left+2]=='BC'
+                left += 1
+            if count==k:
+                best = max(best,right-left+1)
+        case.assertEqual(task['answer'],[best])
     elif number == 17:
         check_sequence(case,task,data)
     elif number == 24 and task['title']=='Два ограничения':
@@ -232,6 +325,7 @@ def check_task(case, task, data, root):
 class InformaticsBank(unittest.TestCase):
     def test_catalog_and_examples(self):
         seen, questions, games = set(), set(), {}
+        files = set()
         titles = {n: set() for n in range(1,28)}
         with (tempfile.TemporaryDirectory() as folder, contextlib.chdir(folder),
               subprocess.Popen(['node', '-e', GENERATE], cwd=ROOT, stdout=subprocess.PIPE) as proc):
@@ -248,6 +342,9 @@ class InformaticsBank(unittest.TestCase):
                     root = None
                     if data:
                         self.assertEqual(task['file'], f'{n}.{FORMATS[n]}')
+                        digest = hashlib.sha256(data).digest()
+                        self.assertNotIn(digest, files)
+                        files.add(digest)
                         path = Path(task['file'])
                         path.write_bytes(data)
                         if FORMATS[n] != 'txt':
@@ -285,9 +382,11 @@ class InformaticsBank(unittest.TestCase):
                         exec(compile(task['code'], task['id'], 'exec'), {})
                     self.assertEqual(output.getvalue().split(), list(map(str, answer)))
             self.assertEqual(proc.wait(), 0)
-        self.assertEqual(seen, {(n,v) for n in range(1,28) for v in range(1,201)})
-        self.assertEqual(len(questions), 5400)
-        self.assertEqual(sum(map(len,titles.values())),97)
+        self.assertEqual(seen, {(n,v) for n in range(1,28) for v in range(1,301)})
+        print(len(seen),'IDs,',len(questions),'unique tasks,',sum(map(len,titles.values())),'types,',len(files),'unique files')
+        self.assertEqual(len(files),2700)
+        self.assertEqual(len(questions), 8100)
+        self.assertGreaterEqual(sum(map(len,titles.values())),110)
 
 
 if __name__ == '__main__':

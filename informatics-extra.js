@@ -556,16 +556,192 @@ def count(x, doubled):
 print(count(${start}, False))`};
   }
 
+  function fragment(t,i){
+    // Each family has two independently checked fragments in x,y,z,w order.
+    const [formula,expr,fragments]=[
+      ['(x → y) ∧ (z → x) ∧ (w ∨ z)','(x <= y) and (z <= x) and (w or z)',
+        ['1__0 1111 11_1 0101','0101 000_ 1_10 110_']],
+      ['((x ≡ y) ∨ z) ∧ (w → x) ∧ (y ∨ w)','((x == y) or z) and (w <= x) and (y or w)',
+        ['0__0 1111 _100 1101','1100 1110 110_ _1_0']],
+      ['((x → w) ≡ (y ∨ z)) ∧ (z → x)','((x <= w) == (y or z)) and (z <= x)',
+        ['1000 _100 1_01 010_','1101 _00_ 1011 _101']]
+    ][t];
+    const p=order(4,(11*i+3*t)%24);
+    const rows=fragments[Math.floor(i/24)].split(' ').map(r=>p.map(j=>r[j]).join('').replaceAll('_','?'));
+    const word=p.map(k=>'xyzw'[k]).join('');
+    let blank=0;
+    const table=rows.map(row=>'('+[...row].map(c=>c==='?'?'a'+(++blank):c).join(', ')+')');
+    return {format:'letters',answer:[word],
+      prompt:[`F = ${formula}`, 'В четырёх разных строках таблицы истинности F = 1. В трёх ячейках пропущены значения. Знаки →, ≡, ∧ и ∨ означают импликацию, равенство, И и ИЛИ.'],
+      table:[['1','2','3','4','F'],...rows.map(r=>[...r,1])],
+      question:'Как расположены переменные по столбцам? Запиши четыре латинские буквы подряд.',
+      hint:'Подставь три бита вместо пропусков. Совпадающие полные строки отбрось до перестановки столбцов.',
+      steps:['Для трёх пропусков есть 2³ = 8 заполнений. У четырёх букв 4! = 24 порядка. Всего до 192 проверок.',
+        'Сначала проверяем, что получились четыре разные строки. Затем связываем каждую букву с её битом через dict(zip(p, r)). Все четыре вызова f должны дать 1.',
+        `Остаётся порядок ${word}. Например, x находится в столбце ${word.indexOf('x')+1}, а w — в столбце ${word.indexOf('w')+1}.`],
+      code:`from itertools import product, permutations
+
+def f(x, y, z, w):
+    return ${expr}
+
+otv = set()
+for a1, a2, a3 in product([0, 1], repeat=3):
+    table = [${table.join(',\n             ')}]
+    if len(table) == len(set(table)):
+        for p in permutations('xywz'):
+            if all(f(**dict(zip(p, r))) for r in table):
+                otv.add(''.join(p))
+print(*otv)`};
+  }
+
+  function prefix(t,i){
+    const key=(i%2?'1':'0')+(i%16).toString(2).padStart(4,'0');
+    const branches=[...key].map((c,k)=>key.slice(0,k)+(1-Number(c)));
+    const split=branches.splice(Math.floor(i/16),1)[0];
+    branches.push(split+'0',split+'1');
+    const letters='АБВГЖЗ', codes=order(6,13*i+7*t).map(j=>branches[j]);
+    const msg='АБДВГДЖЗ'+(t===2?'ЕЕД':'Д')+'А'.repeat(1+i%4);
+    const extra=t===2?1:0;
+    const bits=[...msg].reduce((s,c)=>s+(codes[letters.indexOf(c)]?.length??key.length+extra),0);
+    return {table:[[...letters],codes],format:t?'integer':'bits',
+      prompt:[`Для букв А, Б, В, Г, Ж, З и ${t===2?'ещё двух букв Д и Е':'буквы Д'} используют двоичный код. Ни одно слово не может быть началом другого. Уже выданные коды указаны в таблице.`],
+      question:t?`Сколько бит нужно как минимум для сообщения ${msg}?`:'Найди кратчайший код Д. Сохрани все начальные нули.',
+      answer:[t?bits:key],hint:'Сравнивай префиксы в обе стороны. Даже короткое свободное на вид слово может быть началом известного кода.',
+      steps:[`Слова ${split}0 и ${split}1 занимают всё поддерево ${split}. Мысленно замени их одной занятой вершиной.`,
+        `На каждом уровне доступен ровно один следующий бит. Первая свободная ветвь — ${key}.`,
+        t===2?`Для двух букв нужны оба потомка ${key}0 и ${key}1. Если отдать одной букве весь префикс, для второй не останется места.`:'Для Д достаточно пяти бит.',
+        t?`Складываем длины кодов букв сообщения. ${[...msg].map(c=>codes[letters.indexOf(c)]?.length??key.length+extra).join(' + ')} = ${bits}.`:`Запиши именно ${key}, без перевода в десятичную систему.`],
+      code:`from itertools import product
+d = dict(zip('${letters}', ${JSON.stringify(codes)}))
+def free(s):
+    return all(not (s.startswith(c) or c.startswith(s)) for c in d.values())
+
+s = next(''.join(p) for n in range(1, 7)
+         for p in product('01', repeat=n) if free(''.join(p)))
+${t===0?'print(s)':(t===1?"d['Д'] = s":"d['Д'], d['Е'] = s+'0', s+'1'")+"\nprint(sum(len(d[c]) for c in '"+msg+"'))"}`};
+  }
+
+  function alternating(i){
+    const b=6+i%9, mod=3+Math.floor(i/9);
+    let count=0,example;
+    for(let a=1;a<b;a++)for(let c=0;c<b;c++)for(let d=0;d<b;d++){
+      if(a===d || (a+c)%2===0 || (c+d)%2===0 || (a+c+d)%mod)continue;
+      count++;
+      example??=[a,c,d];
+    }
+    return {prompt:[`В системе с основанием ${b} записывают трёхзначные числа с различными цифрами. Чётность соседних цифр должна чередоваться.`],
+      question:`Сколько таких чисел имеют сумму цифр, кратную ${mod}?`,answer:[count],
+      hint:'Перебирай значения цифр как числа. Тогда не придётся отдельно обрабатывать буквы алфавита.',
+      steps:[`У первой цифры ${b-1} вариантов, ноль исключён. Для двух следующих допустим и ноль.`,
+        `Например, значения ${example.join(', ')} различны, чётность меняется дважды, а сумма ${example.reduce((a,b)=>a+b)} делится на ${mod}.`,
+        `Соседние цифры точно разные, но крайние могут совпасть. После проверки всех трёх цифр и суммы остаётся ${count}.`],
+      code:`from itertools import product
+k = 0
+for i in product(range(${b}), repeat=3):
+    if i[0] != 0 and len(set(i)) == 3:
+        if i[0] % 2 != i[1] % 2 != i[2] % 2:
+            if sum(i) % ${mod} == 0:
+                k += 1
+print(k)`};
+  }
+
+  function swaps(i){
+    const start=110+i, end=start+32+i%14;
+    const ways={[start]:1};
+    for(let x=start;x<end;x++){
+      const y=x+9*(x%10-Math.floor(x/10)%10);
+      ways[x+1]=(ways[x+1]||0)+ways[x];
+      if(y>x && y<=end)ways[y]=(ways[y]||0)+ways[x];
+    }
+    return {prompt:['Исполнитель прибавляет 1 или меняет местами две последние цифры десятичной записи. Перестановка разрешена только тогда, когда число строго увеличивается.'],
+      question:`Сколько программ переводят ${start} в ${end}?`,answer:[ways[end]],
+      hint:'Вычти исходное число из переставленного. Разность равна разности единиц и десятков, умноженной на 9.',
+      steps:['Например, 123 переходит в 132, но обратно эта команда запрещена. Для равных цифр её тоже нельзя применять.',
+        `Из ${end} в ${end} есть один пустой путь. Из чисел больше ${end} вернуться нельзя.`,
+        `Складываем количества путей после каждой допустимой команды. Кэш сохраняет уже разобранные числа. Всего ${ways[end]}.`],
+      code:`from functools import lru_cache
+
+@lru_cache(None)
+def F(x, y):
+    if x > y:
+        return 0
+    if x == y:
+        return 1
+    ed = x % 10
+    dec = x // 10 % 10
+    s = F(x + 1, y)
+    if dec < ed:
+        s += F(x + 9*(ed-dec), y)
+    return s
+
+print(F(${start}, ${end}))`};
+  }
+
+
+  function constrained(i){
+    const n=8+i%5, size=4+Math.floor(i/5)%4, k=2+Math.floor(i/20);
+    const alphabet='АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ'.slice(i%17,i%17+size);
+    const places=n-1-k, other=n-k;
+    const slots=k===2?places*(places-1)/2:places*(places-1)*(places-2)/6;
+    const count=slots*(size-1)**other;
+    return {prompt:[`Из букв ${alphabet} составляют слова длины ${n}. Буквы разрешено повторять. Буква ${alphabet[0]} должна встретиться ровно ${k} раза, но не на краях и не два раза подряд.`],
+      question:'Сколько слов можно составить?',answer:[count],
+      hint:`Сначала расставь букву ${alphabet[0]} на внутренних позициях. Остальные места можно заполнить независимо.`,
+      steps:[`Для буквы ${alphabet[0]} доступны позиции со 2-й по ${n-1}-ю. Чтобы учесть промежутки, сдвинь вторую выбранную позицию на один влево${k===3?', а третью — на два':''}.`,
+        `После сдвига соседство допустимо. Выбираем ${k} места из ${places}. Способов — ${slots}. Обратный сдвиг вернёт обязательные промежутки.`,
+        `На каждом из ${other} свободных мест можно поставить любую букву, кроме ${alphabet[0]}. Получаем ${slots} · ${size-1}^${other} = ${count}.`],
+      code:`from itertools import combinations
+k = 0
+for p in combinations(range(2, ${n}), ${k}):
+    if all(b-a > 1 for a,b in zip(p, p[1:])):
+        k += ${size-1}**${other}
+print(k)`};
+  }
+
+  function checkpoint(t,i){
+    const a=3+i%9, c=a+8+Math.floor(i/9), b=c+9+i%6, bad=c-3;
+    const start=t?b:a, end=t?a:b, d=t?-1:1;
+    function paths(x,y){
+      const ways={[x]:1};
+      for(let n=x;n!==y;n+=d){
+        const next=[n+d,n+2*d];
+        if(!t)next.push(n*2);
+        else if(n%2===0)next.push(n/2);
+        for(const j of next)if(j!==bad)ways[j]=(ways[j]||0)+(ways[n]||0);
+      }
+      return ways[y];
+    }
+    const l=paths(start,c),r=paths(c,end);
+    return {prompt:[t?'Команды исполнителя — вычесть 1, вычесть 2 и разделить чётное число на 2.':'Команды исполнителя — прибавить 1, прибавить 2 и умножить на 2.',
+        `На траектории обязательно встречается число ${c}, но не должно быть числа ${bad}.`],
+      question:`Сколько программ переводят число ${start} в ${end}?`,answer:[l*r],
+      hint:'Раздели путь в обязательной точке. Запрещённую точку можно перепрыгнуть, но нельзя в ней оказаться.',
+      steps:[`Все команды строго ${t?'уменьшают':'увеличивают'} число. Точка ${c} встретится ровно один раз.`,
+        `При попадании в ${bad} или выходе за цель возвращаем 0, на самой цели — 1. В остальных случаях суммируем пути для каждой команды.`,
+        `До ${c} получаем ${l} программ. Каждую можно продолжить ${r} способами. Произведение равно ${l*r}.`],
+      code:`from functools import lru_cache
+
+@lru_cache(None)
+def F(x, y):
+    if x ${t?'<':'>'} y or x == ${bad}:
+        return 0
+    if x == y:
+        return 1
+    return ${t?'F(x-1, y) + F(x-2, y) + (F(x//2, y) if x%2 == 0 else 0)':'F(x+1, y) + F(x+2, y) + F(2*x, y)'}
+
+print(F(${start}, ${c}) * F(${c}, ${end}))`};
+  }
+
   return [
     {number:1,title:'Графы и дороги',types:['Длина дороги','Путь по схеме','Разность расстояний'],build:variants(roads)},
-    {number:2,title:'Таблицы истинности',types:['Цепочка импликаций','Логические связки','Эквивалентность'],build:variants(logic)},
-    {number:4,title:'Условие Фано',types:['Код буквы','Длина сообщения','Два новых кода'],build:variants(codes)},
+    {number:2,fresh:{0:['Три пропуска и импликации',i=>fragment(0,i)],1:['Пропуски и равенство',i=>fragment(1,i)],2:['Пропуски в сложной формуле',i=>fragment(2,i)]},title:'Таблицы истинности',types:['Цепочка импликаций','Логические связки','Эквивалентность'],build:variants(logic)},
+    {number:4,fresh:{0:['Свободная ветвь кода',i=>prefix(0,i)],1:['Кодирование с пропуском',i=>prefix(1,i)],2:['Разделение свободной ветви',i=>prefix(2,i)]},title:'Условие Фано',types:['Код буквы','Длина сообщения','Два новых кода'],build:variants(codes)},
     {number:6,title:'Черепаха',types:['Объединение фигур','Пересечение фигур','Внутренние точки'],build:variants(turtle)},
-    {number:8,title:'Комбинаторика',types:['Слова с повторами','Номер в списке','Перестановки букв'],build:variants(words),extension:[2,'Перестановки с повтором',repeats]},
+    {number:8,fresh:{1:['Чередование чётности',alternating],2:['Несоседние позиции',constrained]},title:'Комбинаторика',types:['Слова с повторами','Номер в списке','Перестановки букв'],build:variants(words),extension:[2,'Перестановки с повтором',repeats]},
     {number:11,title:'Объём памяти',types:['Размер каталога','Мощность алфавита','Длина кода'],build:variants(storage)},
     {number:12,title:'Машина Тьюринга',types:['Смена состояния','Обратный проход','Границы серий'],build:variants(machine)},
     {number:15,title:'Логика и параметр',types:['Неравенства','Делимость','Поразрядное И'],build:variants(parameter),extension:[1,'Отрезки на прямой',intervals]},
-    {number:23,title:'Исполнитель',types:['Рост числа','Убывание числа','Маршруты с умножением'],build:variants(programs),extension:[2,'Запрет двух удвоений',consecutive]},
+    {number:23,fresh:{0:['Обязательная точка и запрет',i=>checkpoint(0,i)],1:['Убывание с ограничениями',i=>checkpoint(1,i)],2:['Обмен цифр',swaps]},title:'Исполнитель',types:['Рост числа','Убывание числа','Маршруты с умножением'],build:variants(programs),extension:[2,'Запрет двух удвоений',consecutive]},
     {number:25,title:'Маски и делители',types:['Маска числа','Крайние делители','Четыре делителя'],build:variants(divisors)}
   ];
 })();

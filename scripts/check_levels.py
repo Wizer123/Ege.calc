@@ -36,17 +36,18 @@ def check(page, url=URL):
     level(3)
     page.reload()
     assert page.locator('[data-difficulty="3"]').get_attribute('aria-pressed')=='true'
-    assert page.locator('#trainer .trainIndexTitle').inner_text().endswith('1800')
+    assert page.locator('#trainer .trainIndexTitle').inner_text().endswith('2700')
     topic(8)
     tap('#trainer [data-action=variants]')
-    assert page.locator('#trainer [data-variant]').count()==67
+    assert page.locator('#trainer [data-variant]').count()==100
     tap('[data-edition=new]')
-    assert page.locator('#trainer [data-variant]').count()==27
+    assert page.locator('#trainer [data-variant]').count()==33
+    tap('[data-edition=all]')
     tap('#trainer [data-variant="8.200"]')
     assert task()=='8.200'
     tap('#trainerStar')
     tap('#trainerSkip')
-    assert task()=='8.3'
+    assert task()=='8.203'
     back()
     level(1)
     assert page.locator('[data-list=starred] b').inner_text()=='0'
@@ -74,13 +75,13 @@ def check(page, url=URL):
     for i, first in [(1,61),(2,81),(3,101),(0,1)]:
         level(i)
         values=ev("Array.from(byId('paperNumber').options,o=>+o.value)")
-        expected=list(range(first,first+20))+list(range(first+80,first+100)) if i else list(range(1,201))
+        expected=list(range(first,first+20))+list(range(first+80,first+100))+list(range(first+180,first+200)) if i else list(range(1,301))
         assert values==expected
     tap('[data-edition=new]')
-    assert ev("Array.from(paperNumber.options,o=>+o.value)")==list(range(121,201))
+    assert ev("Array.from(paperNumber.options,o=>+o.value)")==list(range(201,301))
     level(3)
-    assert ev("Array.from(paperNumber.options,o=>+o.value)")==list(range(181,201))
-    assert page.input_value('#paperNumber')=='181'
+    assert ev("Array.from(paperNumber.options,o=>+o.value)")==list(range(281,301))
+    assert page.input_value('#paperNumber')=='281'
     level(0)
     tap('[data-edition=all]')
     page.select_option('#paperNumber','60')

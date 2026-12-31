@@ -1,4 +1,4 @@
-"""Build an offline copy of the trainer and a workbook with the 200 complete papers."""
+"""Build an offline copy of the trainer and a workbook with the 300 complete papers."""
 from argparse import ArgumentParser
 import base64
 from collections import defaultdict
@@ -28,13 +28,13 @@ def mobile():
     css += read('navigation.css').split('.brand {')[0] + read('trainer.css')
     scripts = '\n'.join(read(s+'.js') for s in (
         'informatics-files','informatics-extra','informatics-data',
-        'informatics','trainer-insights','trainer-exam','trainer-runtime','trainer-python','trainer'))
+        'informatics','trainer-insights','trainer-exam','trainer-runtime','trainer-editor','trainer-python','trainer'))
     # Never share a key with an existing student profile. Companion app controls are omitted.
     scripts = scripts.replace('ege.calc.trainer.v1','ege.calc.offline.papers.v1')
     return '''<!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline' 'wasm-unsafe-eval';frame-src 'self' about:;worker-src blob:;connect-src https://cdn.jsdelivr.net/pyodide/v0.27.7/full/;img-src data: blob:;form-action 'none'">
-<title>Ege.calc 3.9.6 · Информатика · 200 вариантов</title>
+<title>Ege.calc 3.9.8 · Информатика · 300 вариантов</title>
 <style>''' + css + '''
 :root {--purple:var(--bright)} :root.light {--purple:var(--deep)}
 #trainer {font-family:inherit} #trainerBody .trainHead {min-height:56px}
@@ -45,7 +45,7 @@ main {text-align:center;padding:3rem 1rem} main p{color:var(--muted);margin:1rem
 h1,h2,h3{line-height:1.2}
 </style><body>''' + symbols + '''
 <main><h1>Ege.calc · Информатика</h1>
-<p>200 тренировочных вариантов ЕГЭ. Файлы и разборы уже внутри.</p>
+<p>300 тренировочных вариантов ЕГЭ. Файлы и разборы уже внутри.</p>
 <button id="startLocal">Открыть тренажёр</button>
 <p>В автономной копии ответы остаются в браузере на этом устройстве. Перенос в профиль приложения недоступен.</p>
 <p>Если видишь только эту страницу, скачай HTML и открой его в браузере с поддержкой JavaScript.</p></main>
@@ -130,7 +130,7 @@ def write_pages(folder, rows, variant):
 def workbook(dest):
     variants = defaultdict(list)
     with ZipFile(dest, 'w', ZIP_DEFLATED, compresslevel=6) as pack:
-        pack.writestr('Начало.txt','Ege.calc · Информатика\n\nРаспакуй архив целиком. В каждой из 200 папок есть Задания.html, девять файлов и Разборы.html. Открой задания в браузере. № 1–60 и 121–140 — смешанные, № 61–80 и 141–160 — базовые, № 81–100 и 161–180 — средние, № 101–120 и 181–200 — сложные. Задания можно распечатать. Таблицы и документы открываются в LibreOffice. На работу отведено 235 минут.\n\nЗа № 1–25 даётся по 1 баллу, за № 26 и 27 по 2. За одно верное число на своём месте или переставленную верную пару в № 26 и 27 даётся 1 балл. Максимум — 29.\n\nАвторские задания по формату ЕГЭ 2027. Официальные материалы ФИПИ и КЕГЭ в архив не входят.\n')
+        pack.writestr('Начало.txt','Ege.calc · Информатика\n\nРаспакуй архив целиком. В каждой из 300 папок есть Задания.html, девять файлов и Разборы.html. Открой задания в браузере. № 1–60, 121–140 и 201–240 — смешанные, № 61–80, 141–160 и 241–260 — базовые, № 81–100, 161–180 и 261–280 — средние, № 101–120, 181–200 и 281–300 — сложные. Задания можно распечатать. Таблицы и документы открываются в LibreOffice. На работу отведено 235 минут.\n\nЗа № 1–25 даётся по 1 баллу, за № 26 и 27 по 2. За одно верное число на своём месте или переставленную верную пару в № 26 и 27 даётся 1 балл. Максимум — 29.\n\nАвторские задания по формату ЕГЭ 2027. Официальные материалы ФИПИ и КЕГЭ в архив не входят.\n')
         with subprocess.Popen(['node','-e',GENERATE],cwd=ROOT,stdout=subprocess.PIPE) as node:
             for line in node.stdout:
                 t=json.loads(line)
@@ -139,7 +139,7 @@ def workbook(dest):
                     pack.writestr(f"{v:02d}/{t['file']}",base64.b64decode(t.pop('data')))
                 variants[v].append(t)
             assert node.wait()==0
-        assert len(variants)==200
+        assert len(variants)==300
         for v,rows in sorted(variants.items()):
             assert [r['number'] for r in rows]==list(range(1,28))
             write_pages(pack,rows,v)
@@ -153,6 +153,6 @@ if __name__=='__main__':
     arg.add_argument('--only-html',action='store_true')
     args = arg.parse_args()
     args.destination.mkdir(exist_ok=True,parents=True)
-    (args.destination/'Ege.calc-Informatics-3.9.6.html').write_text(mobile(), encoding='utf-8')
+    (args.destination/'Ege.calc-Informatics-3.9.8.html').write_text(mobile(), encoding='utf-8')
     if not args.only_html:
-        workbook(args.destination/'Ege.calc-200-variants.zip')
+        workbook(args.destination/'Ege.calc-300-variants.zip')

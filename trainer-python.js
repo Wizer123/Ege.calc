@@ -5,6 +5,9 @@ function createPythonDesk({panel,body,storage,clock}){
   const code=byId('pyCode'),stdin=byId('pyStdin'),output=byId('pyOutput');
   const run=byId('pyRun'),transfer=byId('pyTransfer'),expand=byId('pyExpand');
   const drafts=new Map();
+  const surface=createCodeSurface(code,insert);
+  const jump=byId('pyJump');
+  const shelf=createSolutionShelf(storage,row=>switchDraft(row));
   let item,mode,draft,cancel=null,values=[],lastTop=0;
   let timer;
   const inputs=()=>[...body.querySelectorAll('input[name=answer]')];
@@ -36,9 +39,9 @@ function createPythonDesk({panel,body,storage,clock}){
     const time=clock();
     byId('pyTime').textContent=time||'';
   }
-  function loadDraft(key){
+  function loadDraft(key,saved){
     if(drafts.has(key))return drafts.get(key);
-    const value={code:mode==='example'?item.code:'',stdin:'',key};
+    const value={code:saved?.code??(mode==='example'?item.code:''),stdin:saved?.stdin??'',key,saved};
     try{
       const data=storage() && JSON.parse(localStorage.getItem(storage()+'.py.'+key));
       if(typeof data?.code==='string' && typeof data.stdin==='string'){
@@ -55,7 +58,7 @@ function createPythonDesk({panel,body,storage,clock}){
     try{
       if(!storage())throw Error();
       const key=storage()+'.py.'+draft.key;
-      if(!draft.code && !draft.stdin && mode!=='example')localStorage.removeItem(key);
+      if(!draft.saved && !draft.code && !draft.stdin && mode!=='example')localStorage.removeItem(key);
       else localStorage.setItem(key,JSON.stringify({code:draft.code,stdin:draft.stdin}));
     }catch{
       byId('pyNotice').textContent='Черновик доступен до перезагрузки.';
@@ -66,9 +69,15 @@ function createPythonDesk({panel,body,storage,clock}){
     output.classList.toggle('retry',error);
     output.scrollTop=0;
   }
+  function problemLine(n){
+    jump.hidden=!n;
+    jump.innerHTML=n?glyph('pen')+'Строка '+n+' · Перейти':'';
+    surface.mark(n);
+  }
   function result(){
     const {text,error,raw}=draft;
     display(text||(trainerRuntime.ready?'Здесь появится вывод программы.':'Первый запуск загрузит Python · около 14 МБ'),error);
+    problemLine(draft.line);
     const fields=inputs();
     values=raw?.trim().split(/\s+/)||[];
     transfer.hidden=mode==='example'||!raw||!fields.length||fields.some(f=>f.readOnly)
@@ -80,6 +89,7 @@ function createPythonDesk({panel,body,storage,clock}){
     run.innerHTML=glyph('play')+'Запустить';
     run.classList.remove('stopping');
     code.readOnly=stdin.readOnly=false;
+    byId('pyShelf').disabled=byId('pyOriginal').disabled=false;
   }
   function stop(){
     if(!cancel)return;
@@ -92,15 +102,6 @@ function createPythonDesk({panel,body,storage,clock}){
   function show(){
     if(!item || visible())return;
     lastTop=body.scrollTop;
-    draft=loadDraft(mode+'.'+item.id);
-    code.value=draft.code;
-    stdin.value=draft.stdin;
-    code.placeholder=item.source?"# Файл уже подключён: "+item.source.name+"\n":'print(2 ** 10)';
-    byId('pyNotice').textContent=item.source?'Файл · '+item.source.name:mode==='example'?'Пример':'№ '+item.number+' · '+item.variant;
-    byId('pyInput').setAttribute('aria-pressed','false');
-    byId('pyInput').textContent='Ввод';
-    stdin.hidden=true;
-    code.hidden=false;
     desk.hidden=false;
     opener.setAttribute('aria-expanded','true');
     panel.classList.add('pyOpen');
@@ -108,11 +109,29 @@ function createPythonDesk({panel,body,storage,clock}){
     fit();
     tick();
     if(mode==='exam')timer=setInterval(tick,500);
-    result();
-    code.scrollTop=code.scrollLeft=0;
+    switchDraft();
     body.scrollTop=lastTop;
   }
+  function switchDraft(saved){
+    draft=loadDraft(saved?'edit.'+saved.id:mode+'.'+item.id,saved);
+    // A saved program can run against different files in different tasks.
+    if(saved)Object.assign(draft,{text:'',raw:'',line:null,error:false});
+    byId('pyOriginal').hidden=!saved;
+    byId('pyEditing').textContent=draft.saved?.name||'';
+    code.value=draft.code;
+    stdin.value=draft.stdin;
+    code.placeholder=item.source?"# Файл уже подключён: "+item.source.name+"\n":'print(2 ** 10)';
+    byId('pyNotice').textContent=item.source?'Файл · '+item.source.name:mode==='example'?'Пример':'№ '+item.number+' · '+item.variant;
+    byId('pyInput').setAttribute('aria-pressed','false');
+    byId('pyInput').textContent='Ввод';
+    stdin.hidden=true;
+    byId('pyEditor').hidden=false;
+    code.scrollTop=code.scrollLeft=0;
+    surface.draw();
+    result();
+  }
   function hide(focus=true){
+    if(shelf.close() && focus)return true;
     if(!visible())return false;
     stop();
     clearInterval(timer);
@@ -140,6 +159,9 @@ function createPythonDesk({panel,body,storage,clock}){
     const attachment=item.source?infoFiles.build(item.source):null;
     const payload={attachment,source:code.value,stdin:stdin.value};
     draft.raw='';
+    draft.line=null;
+    problemLine(null);
+    byId('pyShelf').disabled=byId('pyOriginal').disabled=true;
     transfer.hidden=true;
     run.textContent='Стоп';
     run.classList.add('stopping');
@@ -149,13 +171,17 @@ function createPythonDesk({panel,body,storage,clock}){
       allowRun();
       draft.raw=error||clipped?'':output;
       draft.error=!!error;
-      draft.text=[output.trimEnd(),clipped?'Вывод ограничен 32 КБ.':'',error].filter(Boolean).join('\n')||'Готово. Для вывода используй print().';
+      const problem=pythonProblem(error);
+      draft.line=problem.line;
+      draft.text=[problem.text,output.trimEnd(),clipped?'Вывод ограничен 32 КБ.':''].filter(Boolean).join('\n')||'Готово. Для вывода используй print().';
       result();
     });
   }
   function change(){
     save();
+    if(stdin.hidden)surface.draw();
     if(draft.text){
+      draft.line=null;
       draft.raw='';
       draft.text='Код или ввод изменён. Запусти ещё раз.';
       draft.error=false;
@@ -170,6 +196,7 @@ function createPythonDesk({panel,body,storage,clock}){
     if(back)field.setSelectionRange(field.selectionEnd-back,field.selectionEnd-back);
     field.focus({preventScroll:true});
     change();
+    if(field===code)surface.reveal();
   }
   function useAnswer(){
     if(transfer.hidden||inputs().some(f=>f.readOnly))return;
@@ -191,11 +218,6 @@ function createPythonDesk({panel,body,storage,clock}){
     }
     if(e.target!==code||e.isComposing)return;
     if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();insert('    ')}
-    if(e.key==='Enter'){
-      const line=code.value.slice(0,code.selectionStart).split('\n').pop();
-      const indent=line.match(/^\s*/)[0]+(line.trimEnd().endsWith(':')?'    ':'');
-      if(indent){e.preventDefault();insert('\n'+indent)}
-    }
   });
   byId('pyKeys').onclick=e=>{
     const button=e.target.closest('button');
@@ -203,11 +225,19 @@ function createPythonDesk({panel,body,storage,clock}){
   };
   byId('pyKeys').onpointerdown=e=>{if(e.target.closest('button'))e.preventDefault()};
   byId('pyInput').onclick=()=>{
-    code.hidden=!code.hidden;
-    stdin.hidden=!code.hidden;
-    byId('pyInput').setAttribute('aria-pressed',String(code.hidden));
-    byId('pyInput').textContent=code.hidden?'Код':'Ввод';
-    (code.hidden?stdin:code).focus({preventScroll:true});
+    const input=stdin.hidden;
+    byId('pyEditor').hidden=input;
+    stdin.hidden=!input;
+    byId('pyInput').setAttribute('aria-pressed',String(input));
+    byId('pyInput').textContent=input?'Код':'Ввод';
+    (input?stdin:code).focus({preventScroll:true});
+    if(!input)surface.sync();
+  };
+  byId('pyShelf').onclick=()=>shelf.show(draft,item);
+  byId('pyOriginal').onclick=()=>switchDraft();
+  jump.onclick=()=>{
+    if(!stdin.hidden)byId('pyInput').click();
+    surface.mark(draft.line,true);
   };
   expand.onclick=()=>size(!panel.classList.contains('pyFull'));
   run.onclick=execute;

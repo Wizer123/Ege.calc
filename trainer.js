@@ -4,11 +4,12 @@ const trainer = (() => {
   const heading = byId('trainerTitle');
   const star = byId('trainerStar');
   const warning = byId('trainerWarning');
-  const {entries, topics} = infoBank;
-  const groups = new Map(topics.map(topic => [
-    topic.number, entries.filter(e => e.number === topic.number)
-  ]));
-  const catalog = new Map(entries.map(e => [e.id, e]));
+  const {topics} = infoBank;
+  const groups = new Map(topics.map(t=>[t.number,[]]));
+  function prepareCatalog(){
+    if(groups.get(1).length)return;
+    for(const entry of infoBank.entries)groups.get(entry.number).push(entry);
+  }
   let view, history = [];
   let storageKey, records = {};
   let level=0;
@@ -38,7 +39,7 @@ const trainer = (() => {
   const saved = item => !!records[item.id]?.starred;
   const pad = number => String(number).padStart(2, '0');
   const listTitles = {starred: 'Избранное', wrong: 'Ошибки'};
-  const filtered = name => entries.filter(matches).filter(name === 'wrong' ? missed : saved);
+  const filtered = name => infoBank.entries.filter(matches).filter(name === 'wrong' ? missed : saved);
 
   // This small, device-local index stays out of synced exam profiles and backups.
   function unavailable() {
@@ -199,7 +200,7 @@ const trainer = (() => {
 
   function home() {
     toolbar('Тренажёр');
-    const pool=entries.filter(matches);
+    const pool=infoBank.entries.filter(matches);
     const total=pool.filter(solved).length;
     return `${levelPicker()}<section class="trainBanner">
       <div class="trainArt" aria-hidden="true">${byId('trainerArt').innerHTML}</div>
@@ -247,9 +248,19 @@ const trainer = (() => {
     const topic = topics.find(t => t.number === view.item.number);
     toolbar(`Варианты № ${topic.number}`);
     const all=availableFor(topic.number);
-    const fresh=all.filter(t=>t.variant>120);
-    const rows=view.onlyNew?fresh:all;
-    return editionPicker(view.onlyNew,all.length,fresh.length)+`<div class="trainLegend"><span>${glyph('check')} Решено</span><span>${glyph('close')} Ошибка</span></div>` +
+    const fresh=all.filter(t=>t.variant>200);
+    const pool=view.onlyNew?fresh:all;
+    const themes=new Map();
+    for(const {title} of pool)themes.set(title,(themes.get(title)||0)+1);
+    if(!themes.has(view.theme))view.theme='';
+    const rows=view.theme?pool.filter(t=>t.title===view.theme):pool;
+    view.rows=rows;
+    const select=`<label class="trainTheme">Тема задания
+      <select id="trainTheme">
+        <option value="">Все темы · ${pool.length}</option>
+        ${[...themes].map(([title,count])=>`<option value="${safe(title)}" ${view.theme===title?'selected':''}>${safe(title)} · ${count}</option>`).join('')}
+      </select></label>`;
+    return editionPicker(view.onlyNew,all.length,fresh.length)+select+`<div class="trainLegend"><span>${glyph('check')} Решено</span><span>${glyph('close')} Ошибка</span></div>` +
       [...new Set(rows.map(row=>row.title))].map(type=>{
         const family=rows.filter(row=>row.title===type);
         return `<section class="trainFamily"><h3>${type} <small>${infoBank.levels[family[0].level]}</small></h3><div>${family.map(row => {
@@ -350,6 +361,7 @@ const trainer = (() => {
           `<i class="${k === index ? 'current' : k < index ? 'past' : ''}"></i>`).join('')}</span>` :
           '<span id="trainStatus"></span>'}
       </div>
+      ${view.theme||view.onlyNew?`<div class="trainSubset">${view.theme?'По теме':'Новые'} · ${index+1} из ${queue.length}</div>`:''}
       ${problem(item)}
       <form id="trainerForm" novalidate>
         <div class="trainLabel">
@@ -575,7 +587,7 @@ const trainer = (() => {
   }
 
   function startTopic(number, variant) {
-    const direct=catalog.get(number+'.'+variant);
+    const direct=infoBank.lookup(number+'.'+variant);
     if(direct && !matches(direct))selectLevel(0,false);
     const queue = availableFor(number);
     const index = variant ? queue.findIndex(row => row.variant === variant) :
@@ -589,7 +601,7 @@ const trainer = (() => {
     try{
       const data=storageKey && JSON.parse(localStorage.getItem(storageKey+'.mix'));
       if(storageKey && Array.isArray(data?.numbers) && Array.isArray(data.ids)){
-        lastMix={numbers:data.numbers.filter(n=>groups.has(n)),ids:data.ids.filter(id=>catalog.has(id)).slice(0,5)};
+        lastMix={numbers:data.numbers.filter(n=>groups.has(n)),ids:data.ids.filter(id=>infoBank.lookup(id)).slice(0,5)};
       }
     }catch{}
     push({page:'mixSetup',chosen:new Set(lastMix.numbers)});
@@ -628,7 +640,7 @@ const trainer = (() => {
       }
     } else {
       if (filter && index + 1 === queue.length) return back();
-      view = makeQuestion(queue, (index + 1) % queue.length, {filter});
+      view = makeQuestion(queue, (index + 1) % queue.length, {filter,theme:view.theme,onlyNew:view.onlyNew});
     }
     draw();
   }
@@ -699,12 +711,14 @@ const trainer = (() => {
     }
     if (variant) {
       const prev = history.pop();
-      view = variant === prev.item.id ? prev :
-        makeQuestion(prev.queue,prev.queue.findIndex(e=>e.id===variant));
+      const {rows,theme,onlyNew}=view;
+      const index=rows.findIndex(e=>e.id===variant);
+      view=variant===prev.item.id ? {...prev,queue:rows,index,theme,onlyNew} :
+        makeQuestion(rows,index,{theme,onlyNew});
       return draw();
     }
     if (reviewId) return push({page: 'solution', item: infoBank.get(reviewId), summary: true});
-    if (action === 'variants') return push({page: 'variants', item: view.item});
+    if (action === 'variants') return push({page: 'variants', item: view.item, theme:view.theme, onlyNew:view.onlyNew});
     if (action === 'hint') {
       view.hint = !view.hint;
       byId('trainHint').hidden = !view.hint;
@@ -728,6 +742,7 @@ const trainer = (() => {
   }
 
   function open(number, variant) {
+    prepareCatalog();
     load();
     history = [];
     view = {page: 'home'};
@@ -769,6 +784,12 @@ const trainer = (() => {
       toolbar(heading.textContent, view.item);
     };
     body.onclick = click;
+    body.onchange = e => {
+      if(e.target.id!=='trainTheme')return;
+      view.theme=e.target.value;
+      draw();
+      byId('trainTheme').focus({preventScroll:true});
+    };
     body.onsubmit = e => {
       e.preventDefault();
       if (e.target.id === 'trainerForm') check();

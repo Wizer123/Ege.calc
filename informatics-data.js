@@ -704,14 +704,71 @@ centres = [tuple(map(median,zip(*g))) for g in groups]
 print(*(sum(axis)*100//len(groups) for axis in zip(*centres)))`};
   }
 
+
+  function squares(i){
+    const rand=random(17,3,i), tail=12+i;
+    const a=seq(5000+i*13,()=>rand(19999)-9999);
+    a[rand(a.length)]=7000+tail;
+    const four=x=>Math.abs(x)>=1000;
+    const mx=Math.max(...a.filter(x=>four(x)&&Math.abs(x)%100===tail));
+    const sums=[];
+    for(let j=1;j<a.length;j++){
+      const x=a[j-1], y=a[j];
+      if(four(x)!==four(y) && x*x+y*y<=mx*mx)sums.push(x+y);
+    }
+    const best=Math.max(...sums);
+    return {source:txt(17,a),columns:['Количество','Макс. сумма'],signed:true,
+      prompt:[`В файле ${a.length} целых чисел от −9999 до 9999, по одному в строке. M — наибольшее четырёхзначное число последовательности, запись модуля которого оканчивается на ${tail}. Знак при подсчёте цифр не учитывается.`,
+        'В паре соседних чисел ровно одно должно быть четырёхзначным. Сумма квадратов обоих чисел не превышает M². Пары могут пересекаться.'],
+      question:'Укажи количество таких пар и наибольшую сумму самих чисел в паре.',answer:[sums.length,best],
+      hint:'Применяй модуль для проверки цифр. Сравнивай и складывай числа с исходными знаками.',
+      steps:[`Среди четырёхзначных с окончанием ${tail} максимум M = ${mx}. Значит, порог равен ${mx*mx}.`,
+        'Условие «ровно одно» означает, что результаты двух проверок на четырёхзначность различаются.',
+        `Проверяем ${a.length-1} соседних пар. Квадраты нужны только для отбора. Для ${sums.length} подходящих пар считаем обычные суммы, максимум — ${best}.`],
+      code:`with open('17.txt') as f:
+    a = [int(x) for x in f]
+mx = max(x for x in a if 1000 <= abs(x) <= 9999 and abs(x)%100 == ${tail})
+otv = []
+for i in range(len(a)-1):
+    x, y = a[i:i+2]
+    if (1000 <= abs(x) <= 9999) + (1000 <= abs(y) <= 9999) == 1:
+        if x**2 + y**2 <= mx**2:
+            otv.append(x+y)
+print(len(otv), max(otv))`};
+  }
+
+  function boundary(i){
+    const rand=random(24,3,i), k=12+i;
+    const s=seq(24000+31*i,()=>'ABCDE'[rand(5)]).join('');
+    const cuts=[0];
+    for(let j=1;j<s.length;j++)if(s[j-1]==='B' && s[j]==='C')cuts.push(j);
+    cuts.push(s.length);
+    let best=0, start=0;
+    for(let j=k+1;j<cuts.length;j++){
+      const n=cuts[j]-cuts[j-k-1];
+      if(n>best){best=n; start=cuts[j-k-1];}
+    }
+    return {source:txt(24,[s]),prompt:[`В файле одна строка из ${s.length} латинских букв A, B, C, D и E. Перевод строки в конце не учитывай.`],
+      question:`Найди максимальную длину непрерывного фрагмента, в котором сочетание BC встречается ровно ${k} раз.`,answer:[best],
+      hint:'Вставь разделитель между B и C в каждом вхождении. Ни одну букву удалять не нужно.',
+      steps:[`Получаем ${cuts.length-1} частей. Внутри каждой нет BC, а каждая граница даёт одно вхождение.`,
+        `Поэтому объединяем ${k+1} соседних частей. Укоротив крайнюю часть, увеличить длину нельзя.`,
+        `Один из лучших фрагментов занимает позиции от ${start+1} до ${start+best} включительно при нумерации с 1. Длина равна ${best}.`],
+      code:`with open('24.txt') as f:
+    s = f.readline().strip()
+a = s.replace('BC', 'B C').split()
+k = ${k}
+print(max(sum(map(len, a[i:i+k+1])) for i in range(len(a)-k)))`};
+  }
+
   return [
     {number:3,title:'Базы данных',types:['Продажи','Выручка','Остаток на складе'],build:variants(database)},
     {number:9,title:'Электронные таблицы',types:['Повтор и средние','Отбор строк','Две пары чисел'],build:variants(spreadsheet)},
     {number:10,title:'Поиск в тексте',types:['Слово целиком','Точный регистр','Часть слова'],build:variants(documentTask),extension:[1,'Два слова в абзаце',journal]},
-    {number:17,title:'Последовательности',types:['Соседние пары','Тройки и порог','Размах тройки'],build:variants(sequence)},
+    {number:17,fresh:{2:['Пары и сумма квадратов',squares]},title:'Последовательности',types:['Соседние пары','Тройки и порог','Размах тройки'],build:variants(sequence)},
     {number:18,title:'Робот',types:['Суммы на поле','Препятствия','Диагональный ход'],build:variants(robot)},
     {number:22,title:'Процессы',types:['Общее время','Пик загрузки','Время под нагрузкой'],build:variants(processes)},
-    {number:24,title:'Обработка строк',types:['Максимум с лимитом','Кратчайшая строка','Арифметические выражения'],build:variants(stringTask),extension:[2,'Два ограничения',windowTask]},
+    {number:24,fresh:{0:['Разбиение по сочетаниям',boundary]},title:'Обработка строк',types:['Максимум с лимитом','Кратчайшая строка','Арифметические выражения'],build:variants(stringTask),extension:[2,'Два ограничения',windowTask]},
     {number:26,title:'Обработка данных',types:['Выбор файлов','Вложенные коробки','Журнал передач'],build:variants(processing),extension:[2,'Расписание встреч',meetings]},
     {number:27,title:'Кластеризация',types:['Центры на плоскости','Скопления и помехи','Энергия частиц'],build:variants(cluster),extension:[0,'Городские кварталы',cityBlocks]}
   ];

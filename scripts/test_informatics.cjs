@@ -2,24 +2,26 @@ const assert = require('node:assert/strict');
 const bank = require('../informatics.js');
 const files = require('../informatics-files.js');
 
-assert.equal(bank.length,200);
-assert.equal(bank.entries.length,5400);
-assert.equal(bank.papersFor(0).length,200);
+assert.equal(bank.length,300);
+assert.equal(bank.entries.length,8100);
+assert.equal(bank.papersFor(0).length,300);
 for(const level of [1,2,3]){
   const papers=bank.papersFor(level);
-  assert.equal(papers.length,40);
+  assert.equal(papers.length,60);
   for(const v of papers)assert.ok(bank.paper(v).every(t=>t.level===level));
-  assert.equal(bank.entries.filter(t=>t.level===level).length,1800);
+  assert.equal(bank.entries.filter(t=>t.level===level).length,2700);
   for(const topic of bank.topics)
-    assert.ok([66,67].includes(bank.entries.filter(t=>t.number===topic.number && t.level===level).length));
+    assert.ok(100===(bank.entries.filter(t=>t.number===topic.number && t.level===level).length));
 }
-assert.throws(()=>bank.paper(201), RangeError);
-for(let v=121;v<=140;v++){
+assert.throws(()=>bank.paper(301), RangeError);
+for(let v=121;v<=240;v++){
+  if(v>140 && v<=200)continue;
   const paper=bank.paper(v);
   for(const level of [1,2,3])assert.equal(paper.filter(t=>t.level===level).length,9);
   assert.equal(new Set(paper.slice(18,21).map(t=>t.type)).size,1);
 }
 assert.throws(()=>bank.paper(0), RangeError);
+assert.ok(new Set(bank.entries.map(e=>e.number+':'+e.title)).size>=110);
 const letters=bank.get('2.1');
 assert.equal(bank.grade(letters, [letters.answer[0].toUpperCase()]), 1);
 assert.ok(bank.issue(letters, ['yyyx']));
@@ -78,4 +80,4 @@ for (let v=1;v<=bank.length;v++) {
   }
   assert.equal(sum,29);
 }
-console.log('200 papers, file sets, text, leading zeros, ordered and partial scores OK');
+console.log('300 papers, file sets, text, leading zeros, ordered and partial scores OK');
