@@ -703,6 +703,150 @@ def calls(n):
 print(calls(${n}))`};
   }
 
+  // Additional templates use a local index, independent of the legacy parameter ranges.
+  function frames(i) {
+    const w=640+32*i, h=480+16*(i%7), fps=20+5*(i%4);
+    const depth=5+i%8, seconds=12+i, colors=2**depth-1-i%3;
+    const bytes=w*h*depth*fps*seconds/8;
+    const answer=Math.ceil(bytes/2**20);
+    return {
+      prompt:[`Камера записывает видео без звука с частотой ${fps} кадров в секунду. Размер кадра — ${w} × ${h} пикселей. Запись длится ${seconds} с.`,
+        `Каждый пиксель кодируется одинаковым минимальным целым числом бит для палитры из ${colors} цветов. Сжатия и служебных данных нет. В одном Мбайте 2²⁰ байт.`],
+      question:'Сколько целых Мбайт необходимо выделить для записи? Округли вверх.',
+      answer:[answer],hint:'Округляй объём всей записи, а не одного кадра.',
+      steps:[`На один пиксель нужно ${depth} бит. Всего кадров — ${fps*seconds}.`,
+        `Размер видео равен ${w} × ${h} × ${depth} × ${fps*seconds} / 8 = ${bytes} байт.`,
+        `Делим на 2²⁰ и округляем вверх. Получаем ${answer} Мбайт.`],
+      code:`depth = (${colors} - 1).bit_length()
+bits = ${w} * ${h} * depth * ${fps} * ${seconds}
+print((bits + 2**23 - 1) // 2**23)`
+    };
+  }
+
+  function subnet(i) {
+    const prefix=16+i%9, add=2+i%4, part=20+i*3;
+    const host=32-prefix-add;
+    const amount=2**host-2;
+    return {
+      prompt:[`Сеть 10.${part}.0.0/${prefix} делят на ${2**add} равных подсетей. Для этого длину префикса увеличивают на одинаковое число бит.`,
+        'В каждой подсети адрес сети и широковещательный адрес недоступны для назначения устройствам.'],
+      question:'Скольким устройствам можно назначить адреса в одной подсети?',
+      answer:[amount],hint:'Сколько дополнительных бит потребуется для нумерации подсетей?',
+      steps:[`Число подсетей равно 2^${add}. Новый префикс — /${prefix+add}.`,
+        `Осталось ${host} бит для адресов внутри одной подсети.`,
+        `Вычитаем два зарезервированных адреса. Получаем ${2**host} − 2 = ${amount}.`],
+      code:`from ipaddress import ip_network
+net = ip_network('10.${part}.0.0/${prefix}')
+part = next(net.subnets(prefixlen_diff=${add}))
+print(part.num_addresses - 2)`
+    };
+  }
+
+  function digitSum(i) {
+    const b=3+i%6, n=105+7*i, m=19+i, x=11+4*i;
+    const digits=(BigInt(b)**BigInt(n)-BigInt(b)**BigInt(m)+BigInt(x)).toString(b);
+    const tail=x.toString(b), extra=[...tail].reduce((s,d)=>s+Number(d),0);
+    const answer=[...digits].reduce((s,d)=>s+Number(d),0);
+    return {
+      prompt:[`Число ${b}^${n} − ${b}^${m} + ${x} записали в системе счисления с основанием ${b}. Все числа в выражении указаны в десятичной системе.`],
+      question:'Найди сумму цифр записи. Ответ дай в десятичной системе.',
+      answer:[answer],hint:'Вынеси меньшую степень за скобки в разности степеней.',
+      steps:[`В разности подряд идут ${n-m} цифр ${b-1}, за ними ${m} нулей.`,
+        `Прибавляем ${x}. В основании ${b} это ${tail}, поэтому старшие цифры не изменятся.`,
+        `Сумма равна ${n-m} × ${b-1} + ${extra} = ${answer}.`],
+      code:`value = ${b}**${n} - ${b}**${m} + ${x}
+s = 0
+while value:
+    value, digit = divmod(value, ${b})
+    s += digit
+print(s)`
+    };
+  }
+
+  function newWords(i) {
+    const letters='АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ';
+    const alphabet=letters.slice(i%18,i%18+4+i%3);
+    const n=5+Math.floor(i/18), base=alphabet.length, first=alphabet[i%base];
+    const end=alphabet[(i+1)%base];
+    let last=0,all=1;
+    for(let k=1;k<n;k++){
+      last=all-last;
+      all*=base-1;
+    }
+    return {
+      prompt:[`Из букв ${[...alphabet].join(', ')} составляют слова длины ${n}. Первая буква — ${first}. Последняя буква не должна быть ${end}. Одинаковые буквы не могут стоять рядом, другие повторы разрешены.`],
+      question:'Сколько разных слов удовлетворяет условиям?',answer:[all-last],
+      hint:'Отдельно считай слова, заканчивающиеся на запрещённую букву.',
+      steps:[`После первой буквы на каждом шаге есть ${base-1} вариантов. Без проверки последней буквы получаем ${all} слов.`,
+        `Чтобы закончить на ${end}, нужно добавить её к слову, заканчивающемуся на другую букву. Начальные значения для общего и запрещённого количества — 1 и 0.`,
+        `После ${n-1} шагов запрещённых слов ${last}. Ответ — ${all-last}.`],
+      code:`from itertools import product
+ans = 0
+for tail in product('${alphabet}', repeat=${n-1}):
+    w = '${first}' + ''.join(tail)
+    if w[-1] != '${end}' and all(a != b for a,b in zip(w,w[1:])):
+        ans += 1
+print(ans)`
+    };
+  }
+
+  function alphabetIndex(i) {
+    const alphabet='АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ'.slice(i%18,i%18+5+i%2);
+    const b=alphabet.length, pos=170+53*i;
+    const digits=(pos-1).toString(b).padStart(5,'0');
+    const word=[...digits].map(d=>alphabet[Number(d)]).join('');
+    const letter=word[i%5];
+    const answer=[...word].filter(c=>c===letter).length;
+    return {
+      prompt:[`Все пятибуквенные слова из букв ${[...alphabet].join(', ')} выписаны в алфавитном порядке. Буквы могут повторяться. Нумерация начинается с единицы.`],
+      question:`Сколько раз буква ${letter} встречается в слове с номером ${pos}?`,answer:[answer],
+      hint:'Вычти единицу из номера и переведи результат в систему с основанием, равным размеру алфавита.',
+      steps:[`Номер с нуля — ${pos-1}. В основании ${b} с ведущими нулями это ${digits}.`,
+        `Назначаем буквам номера от 0 до ${b-1}. Получилось слово ${word}.`,
+        `Количество вхождений буквы ${letter} — ${answer}.`],
+      code:`from itertools import product
+from itertools import islice
+words = product('${alphabet}', repeat=5)
+word = next(islice(words, ${pos-1}, None))
+print(word.count('${letter}'))`
+    };
+  }
+
+  function exactSteps(i){
+    const first=2+i%4, add=2+i%3, turns=7+i%5;
+    let layer=new Map([[first,1]]);
+    for(let step=0;step<turns;step++){
+      const next=new Map();
+      for(const [x,c] of layer)for(const y of [x+1,x+add,x*2])next.set(y,(next.get(y)||0)+c);
+      layer=next;
+    }
+    const [target,answer]=[...layer].filter(([x,c])=>c>3 && x>30).sort((a,b)=>a[0]-b[0])[i];
+    return {prompt:[`Исполнитель начинает с числа ${first}. За одну команду он прибавляет 1, прибавляет ${add} или удваивает число. Разные последовательности команд считаются разными программами, даже если некоторые команды дают одинаковый результат.`],
+      question:`Сколько программ ровно из ${turns} команд дают число ${target}?`,answer:[answer],
+      hint:'В состоянии рекурсии храни число и количество оставшихся команд.',
+      steps:[`До первого хода есть одна программа, дающая ${first}, — пустая.`,
+        'Для каждой длины складываем количества программ, пришедших в одно число. На следующем шаге используем только предыдущий слой.',
+        `В слое ${turns} для числа ${target} получаем ${answer}.`],
+      code:`from functools import cache
+@cache
+def ways(x, left):
+    if left == 0:
+        return int(x == ${target})
+    if x >= ${target}:
+        return 0
+    return sum(ways(y, left-1) for y in (x+1, x+${add}, x*2))
+
+print(ways(${first}, ${turns}))`};
+  }
+
+  const newTypes={
+    7:{0:['Объём видео',frames]},
+    8:{0:['Соседние буквы',newWords],1:['Слово по номеру',alphabetIndex]},
+    13:{1:['Деление сети',subnet]},
+    14:{1:['Сумма цифр',digitSum]},
+    23:{2:['Точное число команд',exactSteps]}
+  };
+
   const games = ['Одна куча', 'Две кучи', 'Уменьшение кучи'];
   const extra = typeof module !== 'undefined' ? require('./informatics-extra.js') : infoExtra;
   const data = typeof module !== 'undefined' ? require('./informatics-data.js') : infoData;
@@ -720,8 +864,11 @@ print(calls(${n}))`};
   // Original IDs 1–60 keep their interleaved order. Each new block focuses
   // on one relative difficulty. Entries stay cheap: no datasets on catalog load.
   const levels=['Все','Базовый','Средний','Сложный'];
-  const original=3*variantsPerType, length=2*original;
-  const paperLevel=v=>v<=original?0:Math.ceil((v-original)/variantsPerType);
+  const original=3*variantsPerType, length=200;
+  const paperLevel=v=>{
+    if(v<=original || (v>120 && v<=140))return 0;
+    return Math.ceil((v-(v<=120?original:140))/variantsPerType);
+  };
   const papers=Array.from({length},(_,i)=>i+1);
   const papersFor=level=>level?papers.filter(v=>paperLevel(v)===level):papers;
   // Template indices by increasing difficulty within each question.
@@ -741,9 +888,13 @@ print(calls(${n}))`};
     const extension=topic.extension || extensions[number];
     return papers.map(variant=>{
       const block=paperLevel(variant);
-      const type=block?rank[block-1]:(variant-1)%3;
+      // Rotate levels in the second mixed set. The three game questions share one seed.
+      // Nine tasks per level in each new mixed paper, including the shared game.
+      const offset=number<=18?number-1:Math.floor((number-19)/3);
+      const type=block?rank[block-1]:variant<=original?(variant-1)%3:rank[(variant-121+offset)%3];
       const level=rank.indexOf(type)+1;
-      const title=block && extension?.[0]===type ? extension[1] : types[type];
+      const title=(variant>120 && newTypes[number]?.[type]?.[0]) ||
+        (variant>original && extension?.[0]===type ? extension[1] : types[type]);
       return {id:number+'.'+variant,number,variant,title,level,type};
     });
   });
@@ -754,10 +905,14 @@ print(calls(${n}))`};
     const {number,variant,type}=entry;
     const topic=topics[number-1];
     const extension=topic.extension || extensions[number];
-    const index=variant<=original?Math.floor((variant-1)/3):
+    // Ranges 0–39 belong to releases through 3.9.3. Keep original IDs stable.
+    const index=variant>140?40+(variant-141)%20:
+      variant>120?60+Math.floor((variant-121)/3):
+      variant<=original?Math.floor((variant-1)/3):
       variantsPerType+(variant-original-1)%variantsPerType;
     let task;
-    if(variant>original && extension?.[0]===type)task=extension[2](index-variantsPerType);
+    if(variant>120 && newTypes[number]?.[type])task=newTypes[number][type][1](index-40);
+    else if(variant>original && extension?.[0]===type)task=extension[2](index-variantsPerType);
     else task=topic.build?topic.build[type](index):game(number,type,index);
     return {...entry,...task};
   }

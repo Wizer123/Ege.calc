@@ -285,9 +285,9 @@ class InformaticsBank(unittest.TestCase):
                         exec(compile(task['code'], task['id'], 'exec'), {})
                     self.assertEqual(output.getvalue().split(), list(map(str, answer)))
             self.assertEqual(proc.wait(), 0)
-        self.assertEqual(seen, {(n,v) for n in range(1,28) for v in range(1,121)})
-        self.assertEqual(len(questions), 3240)
-        self.assertEqual(sum(map(len,titles.values())),91)
+        self.assertEqual(seen, {(n,v) for n in range(1,28) for v in range(1,201)})
+        self.assertEqual(len(questions), 5400)
+        self.assertEqual(sum(map(len,titles.values())),97)
 
 
 if __name__ == '__main__':

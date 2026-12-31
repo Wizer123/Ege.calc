@@ -48,7 +48,7 @@ def check(page, url):
     tap('#trainer [data-topic="5"]')
     assert ev(task) == '5.2'
     tap('#trainer [data-action=variants]')
-    assert ev("document.querySelectorAll('#trainer [data-variant]').length===120")
+    assert ev("document.querySelectorAll('#trainer [data-variant]').length===200")
     tap('#trainer [data-variant="5.31"]')
     assert ev(task) == '5.31'
     tap(back)

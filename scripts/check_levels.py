@@ -31,12 +31,14 @@ def check(page, url=URL):
     level(3)
     page.reload()
     assert page.locator('[data-difficulty="3"]').get_attribute('aria-pressed')=='true'
-    assert page.locator('#trainer .trainIndexTitle').inner_text().endswith('1080')
+    assert page.locator('#trainer .trainIndexTitle').inner_text().endswith('1800')
     topic(8)
     tap('#trainer [data-action=variants]')
-    assert page.locator('#trainer [data-variant]').count()==40
-    tap('#trainer [data-variant="8.120"]')
-    assert task()=='8.120'
+    assert page.locator('#trainer [data-variant]').count()==67
+    tap('[data-edition=new]')
+    assert page.locator('#trainer [data-variant]').count()==27
+    tap('#trainer [data-variant="8.200"]')
+    assert task()=='8.200'
     tap('#trainerStar')
     tap('#trainerSkip')
     assert task()=='8.3'
@@ -67,7 +69,15 @@ def check(page, url=URL):
     for i, first in [(1,61),(2,81),(3,101),(0,1)]:
         level(i)
         values=ev("Array.from(byId('paperNumber').options,o=>+o.value)")
-        assert values==list(range(first,first+(20 if i else 120)))
+        expected=list(range(first,first+20))+list(range(first+80,first+100)) if i else list(range(1,201))
+        assert values==expected
+    tap('[data-edition=new]')
+    assert ev("Array.from(paperNumber.options,o=>+o.value)")==list(range(121,201))
+    level(3)
+    assert ev("Array.from(paperNumber.options,o=>+o.value)")==list(range(181,201))
+    assert page.input_value('#paperNumber')=='181'
+    level(0)
+    tap('[data-edition=all]')
     page.select_option('#paperNumber','60')
     tap('[data-ex=free]')
     tap('[data-ex=start]')
@@ -85,8 +95,8 @@ def check(page, url=URL):
     tap('[data-ex=review]')
     back()
     assert page.input_value('#paperNumber')=='61'
-    page.goto(url+'&task=8&variant=120')
-    assert task()=='8.120'
+    page.goto(url+'&task=8&variant=200')
+    assert task()=='8.200'
 
 
 if __name__=='__main__':

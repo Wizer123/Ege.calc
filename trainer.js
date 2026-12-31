@@ -24,6 +24,12 @@ const trainer = (() => {
       try{localStorage.setItem(storageKey+'.level',String(level))}catch{}
     }
   }
+  function editionPicker(onlyNew,allCount,newCount){
+    return `<div class="paperModes trainEdition" role="group" aria-label="Набор вариантов">
+      <button data-edition="all" aria-pressed="${!onlyNew}">Все · ${allCount}</button>
+      <button data-edition="new" aria-pressed="${!!onlyNew}">Новые · ${newCount}</button>
+    </div>`;
+  }
   function levelPicker(){
     return `<div class="trainLevels" role="group" aria-label="Сложность">
       ${infoBank.levels.map((name,i)=>`<button data-difficulty="${i}" aria-pressed="${i===level}">${name}</button>`).join('')}
@@ -81,11 +87,94 @@ const trainer = (() => {
 
   const exam=createInfoExam({
     toolbar, problem, fields, answerLabel, draw, mark:markAll,
-    levelPicker, level:()=>level,
+    levelPicker, editionPicker, level:()=>level,
     review:(item,given)=>push({page:'solution', item, given, summary:true}),
     active:()=>panel.open && view?.page==='exam',
     warn:message=>{warning.textContent=message}
   });
+
+  const stats=()=>trainerInsights.aggregate(infoBank,records,exam.attempts(),SUBJECTS.inf,level);
+  const sessions=new Map();
+  const sessionKey=kind=>kind+':'+level;
+  const practiceClock=trainerInsights.stopwatch();
+  function trackQuestion(){
+    practiceClock.stop();
+    const q=view;
+    if(panel.open && q?.page==='question' && !q.correct && !q.revealed){
+      practiceClock.start(ms=>q.elapsed=(q.elapsed||0)+ms);
+    }
+  }
+  function recordAnswer(q,right){
+    practiceClock.stop();
+    load();
+    const old=records[q.item.id]||{};
+    const plus=(key,value)=>((Number.isSafeInteger(old[key]) && old[key]>0)?old[key]:0)+value;
+    mark(q.item.id,{
+      tries:plus('tries',1),wins:plus('wins',Number(right)),
+      ms:plus('ms',q.elapsed||0),timed:plus('timed',Number(!!q.elapsed)),
+      result:right?'right':'wrong'
+    });
+    q.elapsed=0;
+    trackQuestion();
+  }
+
+  function analytics(){
+    toolbar('Статистика');
+    const {rows,weak,scores,forecast}=stats();
+    const smart=sessions.get(sessionKey('smart'));
+    const numbers=weak.slice(0,5).map(r=>r.n);
+    return `<section class="forecastCard">
+      <b>${glyph('chart')} Прогноз ЕГЭ</b>
+      ${scores.length?`<strong>${forecast} <small>/ 100</small></strong>
+        <p>Последние полные варианты · ${scores.length} из 5</p>
+        <div class="forecastMarks">${scores.slice().reverse().map(v=>`<span>${v}</span>`).join('')}</div>
+        <p>Средний балл по шкале Ege.calc. Учтены все уровни, сложность вариантов различается.</p>`:
+        '<p>Сдай полный вариант, чтобы увидеть прогноз. Учитываются до пяти последних сдач всех уровней.</p>'}
+    </section>
+    ${levelPicker()}
+    <section class="weakCard">
+      <h3>${numbers.length?'Что подтянуть':'Умная тренировка'}</h3>
+      ${numbers.length?`<div class="weakNumbers">${numbers.map(n=>`<button data-topic="${n}">№ ${n}</button>`).join('')}</div>`:''}
+      <p>${numbers.length?'Сначала разберём ошибки и номера с точностью ниже 80%.':'Начнём с тех номеров, которые ты решал реже.'}</p>
+      <button class="trainPrimary" data-action="smart">${glyph('play')}${smart?'Продолжить · '+(smart.index+1)+' из 5':'Умная тренировка · 5 задач'}</button>
+    </section>
+    <h3 class="trainByNumber">По номерам</h3>
+    <div class="insightRows"><div><span>№</span><span>Верно</span><span>Точность</span><span>Ср. время</span></div>
+      ${rows.map(r=>`<button data-topic="${r.n}" aria-label="№ ${r.n}, ${r.title}. Верно ${r.right} из ${r.attempts}. Точность ${r.percent}. Среднее время ${r.time}">
+        <b>${r.n}</b><span>${r.attempts?r.right+' / '+r.attempts:'—'}</span><span class="${r.rate===null?'':r.rate<0.8?'retry':'good'}">${r.percent}</span><span>${r.time}</span>
+      </button>`).join('')}
+    </div>
+    <p class="trainFootnote">Верные ответы / попытки. Учитываем проверки без открытого разбора и все задания сданных вариантов, включая пропуски. За частичный ответ точность не растёт. Время в минутах и секундах считаем только при открытом задании с версии 3.9.3. Старые одиночные ответы помогают найти ошибки, но число попыток по ним неизвестно.</p>`;
+  }
+
+  function builder(){
+    toolbar('Свой вариант');
+    const ongoing=sessions.get(sessionKey('custom'));
+    const chosen=view.chosen;
+    return `${levelPicker()}
+      ${ongoing?`<button class="trainQuick" data-action="resumeCustom">${glyph('play')}Продолжить · ${ongoing.index+1} из ${ongoing.queue.length}${glyph('next')}</button>`:''}
+      <div class="paperHistoryHead"><h3>Номера заданий</h3><button data-action="selectAll">${chosen.size===topics.length?'Снять всё':'Выбрать все'}</button></div>
+      <div class="paperGrid pickTasks">${topics.map(t=>`<button data-number="${t.number}" aria-label="№ ${t.number} · ${t.title}" aria-pressed="${chosen.has(t.number)}">${t.number}</button>`).join('')}</div>
+      <button class="trainPrimary" data-action="generate" ${chosen.size?'':'disabled'}>${glyph('play')}${ongoing?'Заменить вариант':'Собрать вариант'} · ${chosen.size} из 27</button>
+      <p class="trainFootnote">По задаче на каждый выбранный номер. У № 19–21 общая игра. Ответы проверяются сразу, результат можно записать в дневник. Эта тренировка не меняет прогноз ЕГЭ.</p>`;
+  }
+
+  function tailored(kind,resume=false){
+    const key=sessionKey(kind);
+    if(resume && sessions.has(key)){
+      const pending=sessions.get(key);
+      if(kind==='custom')view.chosen=new Set(pending.queue.map(t=>t.number));
+      return push(pending);
+    }
+    const numbers=kind==='smart'?trainerInsights.recommend(stats()):[...view.chosen].sort((a,b)=>a-b);
+    if(!numbers.length)return;
+    const queue=trainerInsights.build(numbers,availableFor,records,kind==='smart');
+    const question=makeQuestion(queue,0,{mix:true,kind,answers:[],started:Date.now()});
+    sessions.set(key,question);
+    push(question);
+  }
+
+  const python=createPythonDesk({panel,body,storage:()=>storageKey,clock:()=>byId('paperClock')?.textContent});
 
   function home() {
     toolbar('Тренажёр');
@@ -98,6 +187,10 @@ const trainer = (() => {
       <p>${exam.description()}</p>
       <button class="trainStart" data-action="papers">${glyph('play')}${exam.action()}</button>
     </section>
+    <div class="trainCollections insightLinks">
+      <button data-action="analytics" aria-label="Статистика и умная тренировка">${glyph('chart')}Статистика</button>
+      <button data-action="builder">${glyph('filter')}Свой вариант</button>
+    </div>
     <button class="trainQuick" data-action="mix">${glyph('play')}${action}${glyph('next')}</button>
     <div class="trainCollections">
       <button data-list="starred">${glyph('star')}Избранное <b>${filtered('starred').length}</b></button>
@@ -133,8 +226,10 @@ const trainer = (() => {
   function variants() {
     const topic = topics.find(t => t.number === view.item.number);
     toolbar(`Варианты № ${topic.number}`);
-    const rows = availableFor(topic.number);
-    return `<div class="trainLegend"><span>${glyph('check')} Решено</span><span>${glyph('close')} Ошибка</span></div>` +
+    const all=availableFor(topic.number);
+    const fresh=all.filter(t=>t.variant>120);
+    const rows=view.onlyNew?fresh:all;
+    return editionPicker(view.onlyNew,all.length,fresh.length)+`<div class="trainLegend"><span>${glyph('check')} Решено</span><span>${glyph('close')} Ошибка</span></div>` +
       [...new Set(rows.map(row=>row.title))].map(type=>{
         const family=rows.filter(row=>row.title===type);
         return `<section class="trainFamily"><h3>${type} <small>${infoBank.levels[family[0].level]}</small></h3><div>${family.map(row => {
@@ -231,7 +326,7 @@ const trainer = (() => {
     const game = !mix && !view.filter && item.number >= 19 && item.number <= 21;
     return `<div class="trainMeta">
         ${selector}
-        ${mix ? `<span class="trainDots" aria-hidden="true">${queue.map((_, k) =>
+        ${mix && queue.length<=5 ? `<span class="trainDots" aria-hidden="true">${queue.map((_, k) =>
           `<i class="${k === index ? 'current' : k < index ? 'past' : ''}"></i>`).join('')}</span>` :
           '<span id="trainStatus"></span>'}
       </div>
@@ -279,6 +374,7 @@ const trainer = (() => {
           <button data-action="copy" aria-live="polite">Копировать</button></div>
         <pre tabindex="0"><code id="trainerCode">${safe(item.code)}</code></pre>
       </div>
+      <button id="pyExample" class="trainText" data-action="python">${glyph('play')}Открыть пример в Python</button>
       <button class="trainPrimary" data-action="back">${view.summary ? 'К итогам' : 'К заданию'}</button>`;
   }
 
@@ -314,8 +410,8 @@ const trainer = (() => {
           <button type="submit">В дневник</button>
           <p id="trainLogStatus" role="alert"></p>
         </form>`}
-      <button class="trainPrimary" data-action="again">${glyph('play')}Ещё 5 задач</button>
-      <button class="trainText" data-action="back">К номерам</button>`;
+      <button class="trainPrimary" data-action="again">${glyph('play')}${view.kind==='custom'?'Ещё раз по тем же номерам':'Ещё 5 задач'}</button>
+      <button class="trainText" data-action="back">${view.kind==='custom'?'К выбору номеров':view.kind==='smart'?'К статистике':'К номерам'}</button>`;
   }
 
   function logSession() {
@@ -357,6 +453,7 @@ const trainer = (() => {
       input.readOnly = correct;
       input.setAttribute('aria-invalid', String(!!error && view.invalid.includes(i)));
     }
+    if(correct)byId('pyTransfer').hidden=true;
     byId('trainerCheck').hidden = correct;
     byId('trainerNext').hidden = !ready;
     if (!mix) byId('trainerSkip').hidden = correct;
@@ -384,7 +481,8 @@ const trainer = (() => {
       view.first = {item: view.item, correct: correct && !view.revealed,
         reason: view.revealed ? 'С разбором' : correct ? 'С первой попытки' : 'Ошибка в первой попытке'};
     }
-    mark(view.item.id, {result: correct ? 'right' : 'wrong'});
+    if(!view.revealed)recordAnswer(view,correct);
+    else mark(view.item.id, {result: correct ? 'right' : 'wrong'});
     showFeedback();
     if (correct) {
       pulse(true);
@@ -397,14 +495,19 @@ const trainer = (() => {
     byId('trainerForm').scrollIntoView({block: 'nearest', behavior: 'instant'});
   }
 
-  const pages = {home, question, variants, collection, solution, result, exam:exam.screen};
+  const pages = {home, analytics, builder, question, variants, collection, solution, result, exam:exam.screen};
   function draw(restore = false) {
     const top = restore ? view.top ?? body.scrollTop : 0;
     body.innerHTML = pages[view.page]();
+    if(view.page==='solution')python.bind(view.item,'example');
+    else if(view.page==='question')python.bind(view.item,'task');
+    else if(view.page==='exam' && byId('paperForm'))python.bind(exam.currentItem(),'exam');
+    else python.bind(null,null);
     if (view.page === 'question') showFeedback();
     body.scrollTop = top;
     const focus = restore && view.focus ? body.querySelector(view.focus) : null;
     (focus || heading).focus({preventScroll: true});
+    trackQuestion();
     exam.syncTimer();
   }
 
@@ -419,6 +522,7 @@ const trainer = (() => {
   }
 
   function back() {
+    if(python.hide())return;
     if(view.page==='exam' && exam.back())return;
     if (!history.length) {
       panel.close();
@@ -460,16 +564,18 @@ const trainer = (() => {
   }
 
   function nextQuestion() {
-    const {queue, index, mix, filter} = view;
+    const {queue, index, mix, filter, kind} = view;
     if (mix) {
       const answers = [...view.answers, view.first || {item: view.item, correct: false, reason: 'С разбором'}];
       if (index + 1 === queue.length) {
         const minutes = Math.min(1440, Math.max(1, Math.round((Date.now() - view.started) / 60000)));
-        view = {page: 'result', answers, minutes};
-        round = null;
+        view = {page: 'result', answers, minutes, kind};
+        if(kind)sessions.delete(sessionKey(kind));
+        else round = null;
       } else {
-        round = makeQuestion(queue, index + 1, {mix, answers, started: view.started});
-        view = round;
+        view = makeQuestion(queue, index + 1, {mix, answers, kind, started: view.started});
+        if(kind)sessions.set(sessionKey(kind),view);
+        else round=view;
       }
     } else {
       if (filter && index + 1 === queue.length) return back();
@@ -489,8 +595,30 @@ const trainer = (() => {
       body.querySelector('[data-difficulty][aria-pressed=true]')?.focus({preventScroll:true});
       return;
     }
+    if(action==='analytics')return push({page:'analytics'});
+    if(action==='builder')return push({page:'builder',chosen:new Set()});
+    if(action==='smart')return tailored('smart',true);
+    if(action==='resumeCustom')return tailored('custom',true);
+    if(action==='generate')return tailored('custom');
+    if(action==='selectAll' || button.dataset.number){
+      const n=Number(button.dataset.number);
+      if(action==='selectAll')view.chosen=new Set(view.chosen.size===topics.length?[]:topics.map(t=>t.number));
+      else if(view.chosen.has(n))view.chosen.delete(n);
+      else view.chosen.add(n);
+      const top=body.scrollTop;
+      draw();
+      body.scrollTop=top;
+      body.querySelector(n?'[data-number="'+n+'"]':'[data-action=selectAll]').focus({preventScroll:true});
+      return;
+    }
+    if(button.dataset.edition && view.page==='variants'){
+      view.onlyNew=button.dataset.edition==='new';
+      draw();
+      body.querySelector('[data-edition][aria-pressed=true]').focus({preventScroll:true});
+      return;
+    }
     if (action === 'papers') {
-      exam.open();
+      exam.open(true);
       return push({page:'exam'});
     }
     if (action === 'file') {
@@ -534,13 +662,16 @@ const trainer = (() => {
       view.revealed = true;
       push({page: 'solution', item: view.item, given:view.values.some(v=>v.trim())?view.values:null});
     }
+    if (action === 'python')return python.show();
     if (action === 'copy') copy(button);
     if (action === 'next') nextQuestion();
     if (action === 'back') back();
     if (action === 'mix') startRound();
     if (action === 'again') {
+      const {kind}=view;
       back();
-      startRound();
+      if(kind)tailored(kind);
+      else startRound();
     }
   }
 
@@ -563,7 +694,12 @@ const trainer = (() => {
       try{selectLevel(Number(localStorage.getItem(storageKey+'.level')),false)}catch{}
     }
     exam.attach(storageKey);
-    panel.addEventListener('close',()=>{if(!panel.open)exam.stop()});
+    panel.addEventListener('close',()=>{if(!panel.open){practiceClock.stop();exam.stop()}});
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden){practiceClock.stop();exam.pause()}
+      else if(panel.open){trackQuestion();exam.track()}
+    });
+    window.addEventListener('pagehide',()=>{practiceClock.stop();exam.pause()});
     panel.oncancel = e => {e.preventDefault(); back()};
     byId('trainerBack').onclick = back;
     byId('trainerClose').onclick = () => panel.close();
@@ -614,6 +750,7 @@ const trainer = (() => {
       if (!storageKey || (e.key && e.key !== storageKey)) return;
       load();
       if (!panel.open) return;
+      if(view.page==='analytics')return draw(true);
       if (view.item && !star.hidden) toolbar(heading.textContent, view.item);
       else if (['home', 'collection', 'variants'].includes(view.page)) draw(true);
     });

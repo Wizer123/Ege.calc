@@ -22,10 +22,10 @@ def check(page,url):
     page.goto(url+'?section=trainer')
     ev("(()=>{state.primary.inf=16;state.target=251;saveState()})()")
     open_paper()
-    ev("(()=>{const c=byId('paperNumber');c.value='120';c.dispatchEvent(new Event('input',{bubbles:true}))})()")
+    ev("(()=>{const c=byId('paperNumber');c.value='200';c.dispatchEvent(new Event('input',{bubbles:true}))})()")
     act('free')
     act('start')
-    assert ev("byId('trainerTitle').innerText.includes('120')")
+    assert ev("byId('trainerTitle').innerText.includes('200')")
     enter(['27'])
     act('flag')
     jump(2)
@@ -54,9 +54,9 @@ def check(page,url):
     tap('[data-ex=jump][data-n="1"]')
     assert ev("document.querySelector('#paperForm input').value==='27'")
     for n in range(1,28):
-        assert ev("document.querySelector('.trainProblem').dataset.taskId")==f'{n}.120'
+        assert ev("document.querySelector('.trainProblem').dataset.taskId")==f'{n}.200'
         assert not ev("!!document.querySelector('#trainer [data-action=solution],#trainHint,#trainerCode')")
-        values=ev(f"infoBank.get('{n}.120').answer")
+        values=ev(f"infoBank.get('{n}.200').answer")
         enter(values)
         tap('#paperForm [type=submit]')
     assert ev("byId('trainerTitle').innerText.includes('Сдать') && document.querySelectorAll('.paperGrid .done').length===27")

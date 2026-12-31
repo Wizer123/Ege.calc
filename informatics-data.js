@@ -490,7 +490,7 @@ print(k, sum(sorted(d[k])[-2:]))`
         if(used.has(x+','+y))continue;
         used.add(x+','+y);
         // Odd sample sizes and strictly increasing energies within each group.
-        points.push(t===2?[x,y,2,40+500*k+2*r+rand(2)]:[x,y]);
+        points.push(t===2?[x,y,2,40+(i<40?500:700)*k+2*r+rand(2)]:[x,y]);
       }
       groups.push(points);
     }

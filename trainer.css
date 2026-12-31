@@ -375,7 +375,10 @@ body:has(#trainer[open]) {overflow: hidden}
 .paperHero small {font-size:.76rem;font-weight:700;color:var(--purple);letter-spacing:.07em}
 .paperHero h3 {font-size:1.79rem;letter-spacing:-.04em;line-height:1.2;margin:5px 0}
 .paperHero p, .paperRules p, .paperNotice {color:var(--muted);font-size:.93rem;line-height:1.54}
-.paperChoice {margin:20px 0 12px;padding-top:15px;border-top:1px solid var(--border)}
+.paperChoice {margin:12px 0; gap:8px}
+#trainer .trainEdition {background:var(--card);border:1px solid var(--border);margin-bottom:14px}
+#trainer .paperHero .trainEdition {background:var(--bg);margin-top:16px}
+#trainer .trainEdition [aria-pressed=true] {background:var(--tint);color:var(--purple)}
 .paperChoice label {font-size:.98rem;font-weight:620}
 #trainer .paperChoice select {width:auto;max-width:100%; padding:8px 28px 8px 13px; font-size:1rem; font-weight:650; line-height:1.4; background-color:var(--bg);color:var(--text);border:1px solid var(--border); border-radius:12px; min-height:46px}
 .paperModes, .paperActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -427,10 +430,10 @@ body:has(#trainer[open]) {overflow: hidden}
   .paperModes {grid-template-columns:1fr}
 }
 
-.paperResults {display:flex; align-items:center; justify-content:space-between; gap:8px; margin:15px 0 5px}
-#trainer .paperResults h3, #paperReset h3 {margin:0; font-size:1.1rem; letter-spacing:-.025em}
-.paperResults h3 span {white-space:nowrap}
-#trainer .paperResults button {color:var(--purple); padding:0 2px; flex:none}
+.paperHistoryHead {display:flex; align-items:center; justify-content:space-between; gap:8px; margin:15px 0 5px}
+#trainer .paperHistoryHead h3, #paperReset h3 {margin:0; font-size:1.1rem; letter-spacing:-.025em}
+.paperHistoryHead h3 span {white-space:nowrap}
+#trainer .paperHistoryHead button {color:var(--purple); padding:0 2px; flex:none}
 #paperReset {width:min(360px, 92vw); margin:auto; padding:20px; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:var(--radius)}
 #paperReset::backdrop {background:#05040bc2}
 #paperReset p {color:var(--muted); margin:12px 0 20px; font-size:.94rem}
@@ -438,3 +441,94 @@ body:has(#trainer[open]) {overflow: hidden}
 #paperReset button {flex:1; background:var(--tint); color:var(--purple)}
 #paperReset [data-ex=resetHistory] {background:#bc2646; color:white}
 #paperReset [role=alert] {color:var(--error)}
+
+/* Adaptive practice */
+#trainer .insightLinks button {justify-content:center; padding:9px 5px; gap:5px; font-size:.86rem}
+.forecastCard,.weakCard,.attemptCompare,.insightRows {
+  border-radius:var(--radius); border:1px solid var(--border); background:var(--card);
+  padding:16px; margin-bottom:14px;
+}
+.forecastCard {background:linear-gradient(125deg,var(--tint),var(--card))}
+.forecastCard>b {display:flex; align-items:center; gap:8px; color:var(--purple)}
+.forecastCard strong {display:block; font-size:2.55rem; line-height:1.15; margin:9px 0; letter-spacing:-.04em}
+.forecastCard strong small {font-size:1.25rem; color:var(--muted)}
+#trainer :is(.forecastCard,.weakCard,.attemptCompare) p {font-size:.87rem; color:var(--muted); line-height:1.46; margin:5px 0 0}
+.weakNumbers,.forecastMarks,.attemptCompare>div {display:flex; flex-wrap:wrap; gap:6px; margin:10px 0}
+#trainer .weakNumbers button,.forecastMarks span,.attemptCompare>div span {
+  background:var(--tint); color:var(--purple); border-radius:10px; padding:6px 10px; font-size:.86rem; font-weight:650
+}
+#trainer .weakNumbers button {flex:1; white-space:nowrap; padding:6px; min-width:44px}
+#trainer .weakCard h3 {margin:0; font-size:1.15rem}
+.insightRows {padding:2px 12px; font-variant-numeric:tabular-nums}
+#trainer .insightRows>* {display:grid; grid-template-columns:12% 30% 29% 29%; align-items:center; justify-items:center; gap:0; padding:9px 0; width:100%; font-size:.87rem; border-radius:0}
+#trainer .insightRows>div {font-size:.73rem; color:var(--muted); text-align:center}
+#trainer .insightRows button {border-top:1px solid var(--rule)}
+#trainer .insightRows button b {color:var(--purple)}
+#trainer .pickTasks button[aria-pressed=true] {background:var(--deep);color:white;border-color:transparent}
+#trainer .trainPrimary:disabled {opacity:.55}
+@container (max-width:20rem) {
+  #trainer .weakCard .trainPrimary {font-size:.86rem; padding-inline:5px; gap:4px}
+}
+#trainer .trainText[data-ex=askReset] {color:var(--error)}
+
+/* The Python desk shares the dialog with the task. Hidden by default. */
+#trainer #trainerPython {width:auto;min-width:44px;padding:0 10px;gap:6px;color:var(--purple);font-size:.85rem}
+#trainer #trainerPython[aria-expanded=true] {background:var(--tint);border-color:var(--purple)}
+#trainer.pyOpen {height:min(930px,var(--pyHeight));max-height:var(--pyHeight);top:var(--pyTop)}
+#trainer.pyOpen #trainerBody {min-height:0;padding-bottom:10px}
+#trainer.pyFull #trainerBody,#trainer.pyShort #trainerBody {display:none}
+#trainer #pyDesk {
+  display:flex;flex-direction:column;flex:0 0 52%;min-height:0;max-height:100%;
+  border-top:1px solid var(--border);background:var(--card);border-radius:18px 18px 0 0;
+  padding:4px var(--gutter) max(10px,env(safe-area-inset-bottom));box-shadow:0 -6px 24px #0001;
+}
+#trainer.pyFull #pyDesk,#trainer.pyShort #pyDesk {flex:1}
+#trainer .pyTop,#trainer .pyBottom {display:flex;align-items:center;gap:6px;flex:none}
+#trainer .pyTop {margin-bottom:4px}
+#pyNotice {font-size:.84rem;line-height:1.2;color:var(--purple);flex:1}
+#pyTime {font-size:.81rem;font-variant-numeric:tabular-nums}
+#trainer .pyTop button {min-width:42px;padding:0 6px;font-size:.86rem}
+#trainer #pyInput {color:var(--purple);min-width:48px}
+#trainer #pyInput[aria-pressed=true] {background:var(--tint)}
+#trainer #pyDesk textarea {
+  display:block;flex:1;min-height:0;width:100%;margin:0;padding:12px;resize:none;
+  background:var(--bg);color:var(--text);border-radius:12px;border:1px solid var(--border);
+  font:16px/1.48 ui-monospace,Consolas,monospace;tab-size:4;caret-color:var(--purple);
+  letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;overscroll-behavior:contain;
+}
+#trainer #pyDesk textarea:focus {outline:1px solid var(--purple);outline-offset:-1px}
+#pyKeys {display:flex;gap:4px;margin:6px 0}
+#trainer #pyKeys button {flex:1;min-height:38px;border-radius:9px;padding:0 2px;background:var(--tint);color:var(--purple);font:600 .94rem monospace}
+#trainer #pyKeys button:last-child {flex:1.6;font-size:.82rem}
+#trainer #pyOutput {
+  flex:0 1 auto;min-height:36px;max-height:24%;margin:0;padding:5px 1px 9px;
+  overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;overscroll-behavior:contain;
+  font: .86rem/1.4 ui-monospace,monospace;
+}
+#trainer #pyOutput:not(.retry) {color:var(--text)}
+#trainer #pyRun {margin:0;flex:1;min-height:44px;padding:8px}
+#trainer #pyRun .glyph {fill:currentColor;width:16px}
+#trainer #pyRun.stopping {color:var(--error);background:var(--tint)}
+#trainer #pyTransfer {padding:0 14px;background:var(--tint);color:var(--purple)}
+#trainer #pyExample {background:var(--tint);color:var(--purple)}
+#trainer.pyShort .trainHead {display:none}
+#trainer.pyShort #pyExpand {display:none}
+#trainer.pyShort #pyDesk {padding-block:0 4px}
+#trainer.pyShort .pyTop {margin-bottom:0}
+#trainer.pyShort #pyKeys {margin:3px 0}
+#trainer.pyShort #pyKeys button {min-height:32px}
+@media (max-width:400px) {
+  #trainer .trainHead:has(#trainerPython:not([hidden])) {gap:6px}
+  #trainer #trainerPython .glyph {display:none}
+  #trainer #trainerPython {padding:0 7px}
+  #trainer .trainHead:has(#trainerPython:not([hidden])) #trainerTitle {font-size:clamp(1rem,4.7vw,1.18rem)}
+}
+@media (max-width:350px) {
+  #trainer .pyTop {gap:1px}
+  #trainer .pyTop button {min-width:37px}
+}
+@media(max-width:350px){
+  #trainer .insightRows {padding:2px 5px}
+  #trainer .insightRows>* {font-size:.78rem}
+  #trainer .insightRows>div {font-size:.68rem}
+}

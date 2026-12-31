@@ -62,7 +62,15 @@ for p in permutations(range(7)):
       ['((x → y) ≡ (z ∨ w)) ∧ (z → x)', '((x <= y) == (z or w)) and (z <= x)', 0, ['0010','_011','0100','_111']]
     ][t];
     const p = order(4, (5*i + 7 + t) % 24);
-    const fragment=i<20?rows:[
+    const fragment=i<20?rows:i>=64?[
+      ['__01','1_00','1010','1100'],
+      ['__10','_011','0110','1011'],
+      ['001_','001_','0100','_111']
+    ][t]:i>=40?[
+      ['__01','_000','1010','1100'],
+      ['__1_','0011','0110','1011'],
+      ['001_','0_11','0100','_111']
+    ][t]:[
       ['__01','1000','1010','1100'],
       ['___0','0011','0110','1011'],
       ['0010','_111','1__1','1_11']
@@ -105,13 +113,14 @@ for p in permutations(range(4)):
     const other = root==='1'?'0':'1';
     const suffix = ((i<20?i:Math.floor(i/2)) % 4).toString(2).padStart(2, '0');
     const flip = s => s==='1'?'0':'1';
-    const key = (i<20?'':'0') + root + suffix;
+    const branch=i>=40?'1':'0';
+    const key = (i<20?'':branch) + root + suffix;
     const known = [other, root+flip(suffix[0]), root+suffix[0]+flip(suffix[1])+'0', root+suffix[0]+flip(suffix[1])+'1'];
-    const assignments = order(4, (i*7+3)%24).map(j=>known[j]);
+    const assignments = order(4, (i*7+3+Number(i>=64))%24).map(j=>known[j]);
     const letters=i<20?'АБВГ':'АБВГЖ';
     if(i>=20){
-      assignments.push('1');
-      for(let j=0;j<4;j++)assignments[j]='0'+assignments[j];
+      assignments.push(flip(branch));
+      for(let j=0;j<4;j++)assignments[j]=branch+assignments[j];
     }
     const symbols = Object.fromEntries(assignments.map((c,j)=>[letters[j],c]));
     const msg = (i<20?'':'Ж') + ['Д','А','Б','Д','В','Г','Д','А', ...(t===2?'ЕЕ':'')].join('') + range(3+i%6).map(k=>letters[(k+i)%4]).join('');
@@ -125,7 +134,7 @@ for p in permutations(range(4)):
       format:t===0?'bits':'integer',answer:[t===0?key:total],
       hint:'На дереве двоичных слов зачеркни выданные коды, их предков и все продолжения этих кодов.',
       steps:[
-        i>=20?`Ветвь 1 занята буквой Ж. В ветви 0 остаётся свободным только поддерево с началом ${key}.`:`Ветвь ${other} занята целиком. В ветви ${root} свободным остаётся поддерево с началом ${key}.`,
+        i>=20?`Ветвь ${flip(branch)} занята буквой Ж. В ветви ${branch} остаётся свободным только поддерево с началом ${key}.`:`Ветвь ${other} занята целиком. В ветви ${root} свободным остаётся поддерево с началом ${key}.`,
         t===2?`Для двух новых букв разделяем эту ветвь. Подойдут ${key}0 и ${key}1, короче сделать ни один код нельзя.`:
           `Достаточно выдать код ${key}. ${i<20?'Все слова длины 1 или 2':'Все более короткие слова'} конфликтуют с уже выданными.`,
         t===0?`Ответ записываем как последовательность из ${key.length===3?'трёх':'четырёх'} битов — ${key}.`:
@@ -359,9 +368,9 @@ print(a*b // gcd(a,b))`
       steps:[`Записываем маски в двоичной системе. Получаем ${a.toString(2)} и ${b.toString(2)}.`,
         'Каждый разряд, в котором первая маска содержит 1, а вторая 0, должен быть в A. Иначе число с единственной единицей в нём опровергнет формулу.',
         `Этих разрядов достаточно. Берём ${ans.toString(2)} в двоичной системе, это ${ans} в десятичной.`],
-      code:`for a in range(${a<256?256:512}):
+      code:`for a in range(${a<256?256:a<512?512:1024}):
     if all(not (x & ${a} and not x & ${b})
-           or x & a for x in range(${a<256?256:512})):
+           or x & a for x in range(${a<256?256:a<512?512:1024})):
         print(a)
         break`
     };
