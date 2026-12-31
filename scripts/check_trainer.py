@@ -71,9 +71,10 @@ def check(page, url):
 
     # Retry one mistake, read one solution first and solve the other three unaided.
     tap('#trainer [data-action=mix]')
+    tap('[data-action=startMix]')
     pause = ev(task)
     tap(back)
-    tap('#trainer [data-action=mix]')
+    tap('#mixStay')
     assert ev(task) == pause
     numbers = set()
     for i in range(5):

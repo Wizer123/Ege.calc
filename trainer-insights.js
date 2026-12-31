@@ -61,6 +61,28 @@ const trainerInsights=(()=>{
     });
   }
 
+  // One pass through the selected numbers before repeating any number.
+  function five(numbers,pool,records,previous=[],random=Math.random){
+    if(!numbers.length)return [];
+    const used=new Set(previous);
+    const queue=[];
+    const fresh=n=>pool(n).filter(row=>{
+      if(n>=19 && n<=21)return ![19,20,21].some(k=>used.has(k+'.'+row.variant));
+      return !used.has(row.id);
+    });
+    while(queue.length<5){
+      const bag=[...numbers], pass=[];
+      while(bag.length && queue.length+pass.length<5){
+        pass.push(...bag.splice(Math.floor(random()*bag.length),1));
+      }
+      for(const row of build(pass,fresh,records,false,random)){
+        queue.push(row);
+        used.add(row.id);
+      }
+    }
+    return queue;
+  }
+
   function recommend({weak,rows},random=Math.random){
     const rest=rows.filter(row=>!weak.includes(row)).map(row=>({...row,random:random()}));
     rest.sort((a,b)=>a.attempts-b.attempts || a.random-b.random);
@@ -82,6 +104,6 @@ const trainerInsights=(()=>{
     };
     return {start,stop,flush};
   }
-  return {aggregate,build,recommend,stopwatch};
+  return {aggregate,build,five,recommend,stopwatch};
 })();
 if(typeof module!=='undefined' && module.exports)module.exports=trainerInsights;

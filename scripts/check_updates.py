@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda error:errors.append(str(error)))
     url=os.getenv('EGE_URL','http://localhost:8766/')
-    response={'version':'3.9.5','changes':[]}
+    response={'version':'3.9.6','changes':[]}
     p.route('**/release.json*',lambda r:r.fulfill(json=response))
     p.goto(url)
     p.tap('#gear')
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
     p.tap('#installRelease')
     p.wait_for_function("updateError.innerText.includes('позже')")
     p.evaluate("()=>{state.primary.inf=16;saveState()}")
-    body=(Path(__file__).resolve().parents[1]/'index.html').read_text().replace('Ege.calc <small>3.9.5','Ege.calc <small>3.10')
+    body=(Path(__file__).resolve().parents[1]/'index.html').read_text().replace('Ege.calc <small>3.9.6','Ege.calc <small>3.10')
     p.route('**/?release=3.10',lambda r:r.fulfill(content_type='text/html',body=body))
     with p.expect_navigation():
         p.tap('#installRelease')

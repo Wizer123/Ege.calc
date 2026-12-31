@@ -13,9 +13,9 @@ with sync_playwright() as pw:
     page.on("dialog",lambda d:d.accept())
     page.goto(url)
     ev=page.evaluate
-    assert '3.9.5' in page.title()
-    assert page.locator('.brand small').inner_text() == '3.9.5'
-    assert '3.9.5' in page.request.get(page.url.rsplit('/', 1)[0]+'/manifest.json').json()['name']
+    assert '3.9.6' in page.title()
+    assert page.locator('.brand small').inner_text() == '3.9.6'
+    assert '3.9.6' in page.request.get(page.url.rsplit('/', 1)[0]+'/manifest.json').json()['name']
     assert not any('paid.json' in r for r in requests)
     # A low goal must not look like a clipped three-digit score.
     for width in [320,360,390,412]:
@@ -124,7 +124,7 @@ with sync_playwright() as pw:
         assert tg.evaluate('!pythonPanel.open')
         tg.goto(url+'?section=progress#tgWebAppData=mock')
         tg.wait_for_function("state.screen==='Mocks' && !!mini")
-        assert '3.9.5' in tg.locator('#prefs center').inner_text()
+        assert '3.9.6' in tg.locator('#prefs center').inner_text()
         tg.goto(url+'?section=settings#tgWebAppData=mock')
         tg.wait_for_selector('#prefs[open] #editHome')
         tg.tap('#editHome')

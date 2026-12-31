@@ -9,17 +9,15 @@ const trainer = (() => {
     topic.number, entries.filter(e => e.number === topic.number)
   ]));
   const catalog = new Map(entries.map(e => [e.id, e]));
-  let view, history = [], round = null;
+  let view, history = [];
   let storageKey, records = {};
   let level=0;
-  const rounds=new Map();
+  const quickRound=q=>q?.page==='question' && q.mix && !q.kind;
   const matches=row=>!level || row.level===level;
   const availableFor=n=>groups.get(n).filter(matches);
   function selectLevel(next, persist=true) {
     if(!Number.isInteger(next) || !infoBank.levels[next] || level===next)return;
-    rounds.set(level,round);
     level=next;
-    round=rounds.get(level) || null;
     if(storageKey && persist){
       try{localStorage.setItem(storageKey+'.level',String(level))}catch{}
     }
@@ -100,7 +98,7 @@ const trainer = (() => {
   function trackQuestion(){
     practiceClock.stop();
     const q=view;
-    if(panel.open && q?.page==='question' && !q.correct && !q.revealed){
+    if(panel.open && !byId('mixExit').open && q?.page==='question' && !q.correct && !q.revealed){
       practiceClock.start(ms=>q.elapsed=(q.elapsed||0)+ms);
     }
   }
@@ -147,6 +145,29 @@ const trainer = (() => {
     <p class="trainFootnote">Верные ответы / попытки. Учитываем проверки без открытого разбора и все задания сданных вариантов, включая пропуски. За частичный ответ точность не растёт. Время в минутах и секундах считаем только при открытом задании с версии 3.9.3. Старые одиночные ответы помогают найти ошибки, но число попыток по ним неизвестно.</p>`;
   }
 
+  function numberGrid(chosen){
+    return `<div class="paperGrid pickTasks">${topics.map(t=>`<button data-number="${t.number}" aria-label="№ ${t.number} · ${t.title}" aria-pressed="${chosen.has(t.number)}">${t.number}</button>`).join('')}</div>`;
+  }
+
+  function mixSetup(){
+    toolbar('5 случайных задач');
+    const chosen=view.chosen;
+    const count=chosen.size;
+    const description=!count?'Выбери номера или нажми «Начать тренировку», чтобы получить пять случайных номеров.':
+      count===1?'Пять разных заданий одного номера.':
+      count<5?'Каждый номер встретится хотя бы раз. Задания не повторятся.':
+      count===5?'По одному заданию на каждый выбранный номер.':
+      'Пять разных номеров из выбранных.';
+    const label=count===1?'№ '+[...chosen][0]+' · '+topics.find(t=>chosen.has(t.number)).title:
+      count?'Выбрано номеров · '+count:'Любые номера';
+    return `${levelPicker()}
+      <div class="paperHistoryHead"><h3>Номера заданий</h3>
+        <button data-action="clearMix" ${count?'':'hidden'}>Сбросить</button></div>
+      ${numberGrid(chosen)}
+      <section class="weakCard mixSummary" role="status"><b>${safe(label)}</b><p>${description}</p></section>
+      <button class="trainPrimary" data-action="startMix">${glyph('play')}Начать тренировку</button>`;
+  }
+
   function builder(){
     toolbar('Свой вариант');
     const ongoing=sessions.get(sessionKey('custom'));
@@ -154,7 +175,7 @@ const trainer = (() => {
     return `${levelPicker()}
       ${ongoing?`<button class="trainQuick" data-action="resumeCustom">${glyph('play')}Продолжить · ${ongoing.index+1} из ${ongoing.queue.length}${glyph('next')}</button>`:''}
       <div class="paperHistoryHead"><h3>Номера заданий</h3><button data-action="selectAll">${chosen.size===topics.length?'Снять всё':'Выбрать все'}</button></div>
-      <div class="paperGrid pickTasks">${topics.map(t=>`<button data-number="${t.number}" aria-label="№ ${t.number} · ${t.title}" aria-pressed="${chosen.has(t.number)}">${t.number}</button>`).join('')}</div>
+      ${numberGrid(chosen)}
       <button class="trainPrimary" data-action="generate" ${chosen.size?'':'disabled'}>${glyph('play')}${ongoing?'Заменить вариант':'Собрать вариант'} · ${chosen.size} из 27</button>
       <p class="trainFootnote">По задаче на каждый выбранный номер. У № 19–21 общая игра. Ответы проверяются сразу, результат можно записать в дневник. Эта тренировка не меняет прогноз ЕГЭ.</p>`;
   }
@@ -180,7 +201,6 @@ const trainer = (() => {
     toolbar('Тренажёр');
     const pool=entries.filter(matches);
     const total=pool.filter(solved).length;
-    const action = round ? `Продолжить · ${round.index + 1} из ${round.queue.length}` : '5 случайных задач';
     return `${levelPicker()}<section class="trainBanner">
       <div class="trainArt" aria-hidden="true">${byId('trainerArt').innerHTML}</div>
       <h3>Информатика</h3>
@@ -191,7 +211,7 @@ const trainer = (() => {
       <button data-action="analytics" aria-label="Статистика и умная тренировка">${glyph('chart')}Статистика</button>
       <button data-action="builder">${glyph('filter')}Свой вариант</button>
     </div>
-    <button class="trainQuick" data-action="mix">${glyph('play')}${action}${glyph('next')}</button>
+    <button class="trainQuick" data-action="mix">${glyph('play')}5 случайных задач${glyph('next')}</button>
     <div class="trainCollections">
       <button data-list="starred">${glyph('star')}Избранное <b>${filtered('starred').length}</b></button>
       <button data-list="wrong">${glyph('restore')}Ошибки <b>${filtered('wrong').length}</b></button>
@@ -325,7 +345,7 @@ const trainer = (() => {
       `<button class="trainSelector" data-action="variants">${ordinal}${glyph('next')}</button>`;
     const game = !mix && !view.filter && item.number >= 19 && item.number <= 21;
     return `<div class="trainMeta">
-        ${selector}
+        ${selector}${quickRound(view)?`<small>Вариант ${item.variant}</small>`:''}
         ${mix && queue.length<=5 ? `<span class="trainDots" aria-hidden="true">${queue.map((_, k) =>
           `<i class="${k === index ? 'current' : k < index ? 'past' : ''}"></i>`).join('')}</span>` :
           '<span id="trainStatus"></span>'}
@@ -344,7 +364,7 @@ const trainer = (() => {
       </form>
       <div class="trainLinks">
         <button data-action="solution">${glyph('book')}Разбор и Python</button>
-        ${mix ? '' : `<button data-action="next" id="trainerSkip">Дальше${glyph('next')}</button>`}
+        ${quickRound(view)?'<button data-action="exitMix" aria-haspopup="dialog">Выйти</button>':mix ? '' : `<button data-action="next" id="trainerSkip">Дальше${glyph('next')}</button>`}
       </div>
       ${game ? `<div class="trainRelated"><span>Та же игра</span>${[19, 20, 21].map(n =>
         `<button data-game="${n}" aria-current="${n === item.number}">№ ${n}</button>`).join('')}</div>` : ''}`;
@@ -411,16 +431,23 @@ const trainer = (() => {
           <p id="trainLogStatus" role="alert"></p>
         </form>`}
       <button class="trainPrimary" data-action="again">${glyph('play')}${view.kind==='custom'?'Ещё раз по тем же номерам':'Ещё 5 задач'}</button>
-      <button class="trainText" data-action="back">${view.kind==='custom'?'К выбору номеров':view.kind==='smart'?'К статистике':'К номерам'}</button>`;
+      <button class="trainText" data-action="back">${view.kind==='smart'?'К статистике':'К выбору номеров'}</button>`;
   }
 
   function logSession() {
     if (view.logged) return;
     const message = byId('trainLogStatus');
     const minutes = byId('trainLog').querySelector('input').valueAsNumber;
+    const totals=new Map();
+    for(const {item,correct} of view.answers){
+      const row=totals.get(item.number)||[item.number,0,0];
+      row[1]++;
+      row[2]+=Number(correct);
+      totals.set(item.number,row);
+    }
     const lesson = {
       s: 'inf', day: studyToday(), minutes,
-      rows: view.answers.map(({item, correct}) => [item.number, 1, Number(correct)]),
+      rows: [...totals.values()],
       note: 'Тренажёр · первая попытка без разбора. Варианты ' +
         view.answers.map(a => `№ ${a.item.number} (${a.item.variant})`).join(', ')
     };
@@ -495,9 +522,11 @@ const trainer = (() => {
     byId('trainerForm').scrollIntoView({block: 'nearest', behavior: 'instant'});
   }
 
-  const pages = {home, analytics, builder, question, variants, collection, solution, result, exam:exam.screen};
+  const pages = {home, analytics, builder, mixSetup, question, variants, collection, solution, result, exam:exam.screen};
   function draw(restore = false) {
     const top = restore ? view.top ?? body.scrollTop : 0;
+    if(quickRound(view)||history.some(quickRound))window.addEventListener('beforeunload',warnOnLeave);
+    else window.removeEventListener('beforeunload',warnOnLeave);
     body.innerHTML = pages[view.page]();
     if(view.page==='solution')python.bind(view.item,'example');
     else if(view.page==='question')python.bind(view.item,'task');
@@ -522,12 +551,18 @@ const trainer = (() => {
   }
 
   function back() {
+    if(byId('mixExit').open)return byId('mixExit').close();
     if(python.hide())return;
+    if(quickRound(view))return askExit();
     if(view.page==='exam' && exam.back())return;
     if (!history.length) {
       panel.close();
       return;
     }
+    popPage();
+  }
+
+  function popPage(){
     view = history.pop();
     draw(true);
   }
@@ -548,19 +583,35 @@ const trainer = (() => {
     push(makeQuestion(queue, Math.max(index, 0)));
   }
 
-  function startRound() {
-    if (!round) {
-      const available = topics.map(t=>availableFor(t.number));
-      const queue = [];
-      while (queue.length < 5) {
-        const [topic] = available.splice(Math.floor(Math.random() * available.length), 1);
-        const unseen = topic.filter(row => !solved(row));
-        const pool = unseen.length ? unseen : topic;
-        queue.push(pool[Math.floor(Math.random() * pool.length)]);
+  // Keep the filter and last draw, never the unfinished round or its score.
+  let lastMix={numbers:[],ids:[]};
+  function openMix(){
+    try{
+      const data=storageKey && JSON.parse(localStorage.getItem(storageKey+'.mix'));
+      if(storageKey && Array.isArray(data?.numbers) && Array.isArray(data.ids)){
+        lastMix={numbers:data.numbers.filter(n=>groups.has(n)),ids:data.ids.filter(id=>catalog.has(id)).slice(0,5)};
       }
-      round = makeQuestion(queue, 0, {mix: true, answers: [], started: Date.now()});
-    }
-    push(round);
+    }catch{}
+    push({page:'mixSetup',chosen:new Set(lastMix.numbers)});
+  }
+
+  function startRound(){
+    const numbers=[...view.chosen];
+    const pool=numbers.length?numbers:topics.map(t=>t.number);
+    const queue=trainerInsights.five(pool,availableFor,records,lastMix.ids);
+    lastMix={numbers,ids:queue.map(t=>t.id)};
+    try{if(storageKey)localStorage.setItem(storageKey+'.mix',JSON.stringify(lastMix))}catch{}
+    push(makeQuestion(queue,0,{mix:true,answers:[],started:Date.now()}));
+  }
+
+  function warnOnLeave(e){
+    e.preventDefault();
+    e.returnValue=true;
+  }
+
+  function askExit(){
+    practiceClock.stop();
+    byId('mixExit').showModal();
   }
 
   function nextQuestion() {
@@ -571,11 +622,9 @@ const trainer = (() => {
         const minutes = Math.min(1440, Math.max(1, Math.round((Date.now() - view.started) / 60000)));
         view = {page: 'result', answers, minutes, kind};
         if(kind)sessions.delete(sessionKey(kind));
-        else round = null;
       } else {
         view = makeQuestion(queue, index + 1, {mix, answers, kind, started: view.started});
         if(kind)sessions.set(sessionKey(kind),view);
-        else round=view;
       }
     } else {
       if (filter && index + 1 === queue.length) return back();
@@ -595,20 +644,24 @@ const trainer = (() => {
       body.querySelector('[data-difficulty][aria-pressed=true]')?.focus({preventScroll:true});
       return;
     }
+    if(action==='mix')return openMix();
+    if(action==='startMix')return startRound();
+    if(action==='exitMix')return askExit();
     if(action==='analytics')return push({page:'analytics'});
     if(action==='builder')return push({page:'builder',chosen:new Set()});
     if(action==='smart')return tailored('smart',true);
     if(action==='resumeCustom')return tailored('custom',true);
     if(action==='generate')return tailored('custom');
-    if(action==='selectAll' || button.dataset.number){
+    if(action==='selectAll' || action==='clearMix' || button.dataset.number){
       const n=Number(button.dataset.number);
-      if(action==='selectAll')view.chosen=new Set(view.chosen.size===topics.length?[]:topics.map(t=>t.number));
+      if(action==='clearMix')view.chosen.clear();
+      else if(action==='selectAll')view.chosen=new Set(view.chosen.size===topics.length?[]:topics.map(t=>t.number));
       else if(view.chosen.has(n))view.chosen.delete(n);
       else view.chosen.add(n);
       const top=body.scrollTop;
       draw();
       body.scrollTop=top;
-      body.querySelector(n?'[data-number="'+n+'"]':'[data-action=selectAll]').focus({preventScroll:true});
+      body.querySelector(n?'[data-number="'+n+'"]':action==='clearMix'?'[data-number]':'[data-action=selectAll]').focus({preventScroll:true});
       return;
     }
     if(button.dataset.edition && view.page==='variants'){
@@ -666,7 +719,6 @@ const trainer = (() => {
     if (action === 'copy') copy(button);
     if (action === 'next') nextQuestion();
     if (action === 'back') back();
-    if (action === 'mix') startRound();
     if (action === 'again') {
       const {kind}=view;
       back();
@@ -702,7 +754,16 @@ const trainer = (() => {
     window.addEventListener('pagehide',()=>{practiceClock.stop();exam.pause()});
     panel.oncancel = e => {e.preventDefault(); back()};
     byId('trainerBack').onclick = back;
-    byId('trainerClose').onclick = () => panel.close();
+    byId('trainerClose').onclick = back;
+    const exit=byId('mixExit');
+    byId('mixStay').onclick=()=>exit.close();
+    exit.onclose=()=>{if(quickRound(view))trackQuestion()};
+    byId('mixLeave').onclick=()=>{
+      exit.close();
+      history.pop(); // Skip the number picker and return to the trainer home.
+      popPage();
+    };
+    panel.addEventListener('close',()=>window.removeEventListener('beforeunload',warnOnLeave));
     star.onclick = () => {
       mark(view.item.id, {starred: !saved(view.item)});
       toolbar(heading.textContent, view.item);

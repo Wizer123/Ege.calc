@@ -431,15 +431,15 @@ body:has(#trainer[open]) {overflow: hidden}
 }
 
 .paperHistoryHead {display:flex; align-items:center; justify-content:space-between; gap:8px; margin:15px 0 5px}
-#trainer .paperHistoryHead h3, #paperReset h3 {margin:0; font-size:1.1rem; letter-spacing:-.025em}
+#trainer .paperHistoryHead h3, :is(#paperReset,#mixExit) h3 {margin:0; font-size:1.1rem; letter-spacing:-.025em}
 .paperHistoryHead h3 span {white-space:nowrap}
 #trainer .paperHistoryHead button {color:var(--purple); padding:0 2px; flex:none}
-#paperReset {width:min(360px, 92vw); margin:auto; padding:20px; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:var(--radius)}
-#paperReset::backdrop {background:#05040bc2}
-#paperReset p {color:var(--muted); margin:12px 0 20px; font-size:.94rem}
-#paperReset div {display:flex; gap:10px}
-#paperReset button {flex:1; background:var(--tint); color:var(--purple)}
-#paperReset [data-ex=resetHistory] {background:#bc2646; color:white}
+:is(#paperReset,#mixExit) {width:min(360px, 92vw); margin:auto; padding:20px; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:var(--radius)}
+:is(#paperReset,#mixExit)::backdrop {background:#05040bc2}
+:is(#paperReset,#mixExit) p {color:var(--muted); margin:12px 0 20px; font-size:.94rem}
+:is(#paperReset,#mixExit) div {display:flex; gap:10px}
+:is(#paperReset,#mixExit) button {flex:1; background:var(--tint); color:var(--purple)}
+#paperReset [data-ex=resetHistory],#mixExit #mixLeave {background:#bc2646; color:white}
 #paperReset [role=alert] {color:var(--error)}
 
 /* Adaptive practice */
@@ -532,3 +532,8 @@ body:has(#trainer[open]) {overflow: hidden}
   #trainer .insightRows>* {font-size:.78rem}
   #trainer .insightRows>div {font-size:.68rem}
 }
+
+#trainer .mixSummary {padding:13px 15px; background:var(--tint); border:0}
+#trainer .mixSummary b {color:var(--purple)}
+#trainer [data-action=exitMix] {color:var(--error)}
+#trainer .trainMeta small {font-size:.8rem;color:var(--muted)}

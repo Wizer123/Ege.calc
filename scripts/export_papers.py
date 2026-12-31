@@ -34,7 +34,7 @@ def mobile():
     return '''<!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline' 'wasm-unsafe-eval';frame-src 'self' about:;worker-src blob:;connect-src https://cdn.jsdelivr.net/pyodide/v0.27.7/full/;img-src data: blob:;form-action 'none'">
-<title>Ege.calc 3.9.5 · Информатика · 200 вариантов</title>
+<title>Ege.calc 3.9.6 · Информатика · 200 вариантов</title>
 <style>''' + css + '''
 :root {--purple:var(--bright)} :root.light {--purple:var(--deep)}
 #trainer {font-family:inherit} #trainerBody .trainHead {min-height:56px}
@@ -153,6 +153,6 @@ if __name__=='__main__':
     arg.add_argument('--only-html',action='store_true')
     args = arg.parse_args()
     args.destination.mkdir(exist_ok=True,parents=True)
-    (args.destination/'Ege.calc-Informatics-3.9.5.html').write_text(mobile(), encoding='utf-8')
+    (args.destination/'Ege.calc-Informatics-3.9.6.html').write_text(mobile(), encoding='utf-8')
     if not args.only_html:
         workbook(args.destination/'Ege.calc-200-variants.zip')

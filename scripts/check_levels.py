@@ -27,6 +27,11 @@ def check(page, url=URL):
 
     def mix():
         tap('#trainer [data-action=mix]')
+        tap('[data-action=startMix]')
+
+    def leave():
+        back()
+        tap('#mixLeave')
 
     level(3)
     page.reload()
@@ -56,15 +61,15 @@ def check(page, url=URL):
     mix()
     saved = task()
     assert ev(f"infoBank.get('{saved}').level===3")
-    back()
+    leave()
     level(2)
     mix()
     assert ev(f"infoBank.get('{task()}').level===2")
-    back()
+    leave()
     level(3)
     mix()
-    assert task()==saved
-    back()
+    assert ev(f"infoBank.get('{task()}').level===3")
+    leave()
     papers()
     for i, first in [(1,61),(2,81),(3,101),(0,1)]:
         level(i)
