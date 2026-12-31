@@ -17,8 +17,10 @@ class Editor(unittest.TestCase):
         cls.pw.stop()
 
     def setUp(self):
-        self.p = p = self.browser.new_page(viewport=dict(width=390,height=844),
+        ctx = self.browser.new_context(viewport=dict(width=390,height=844),
             is_mobile=True,has_touch=True,locale='ru-RU',reduced_motion='reduce')
+        self.addCleanup(ctx.close)
+        self.p = p = ctx.new_page()
         self.errors = []
         p.on('pageerror',lambda e:self.errors.append(str(e)))
         p.set_default_timeout(6000)
@@ -164,6 +166,39 @@ class Editor(unittest.TestCase):
         self.assertEqual(self.code.input_value(),'print(56)')
         p.tap('#pyOriginal')
         self.assertEqual(self.code.input_value(),'')
+
+    def test_concurrent_drafts(self):
+        p = self.p
+        other = p.context.new_page()
+        self.addCleanup(other.close)
+        other.goto(p.url)
+        other.click('#trainerPython')
+        other.fill('#pyCode','print(111)')
+        p.tap('#pyHide')
+        p.tap('#trainerPython')
+        self.assertEqual(self.code.input_value(),'print(111)')
+        other.fill('#pyCode','print(222)')
+        self.code.fill('print(333)')
+        self.assertEqual(p.evaluate("JSON.parse(localStorage['ege.calc.trainer.v1.py.task.5.1']).code"),'print(222)')
+        self.assertIn('другой вкладке',p.inner_text('#pyNotice'))
+        p.tap('#pyHide')
+        p.tap('#trainerPython')
+        self.assertEqual(self.code.input_value(),'print(333)')
+        self.assertIn('другой вкладке',p.inner_text('#pyNotice'))
+        p.tap('#pyShelf')
+        p.tap('#pyStore')
+        self.assertIn('Сохранено',p.inner_text('#pyLibraryStatus'))
+        self.assertEqual(p.evaluate("JSON.parse(localStorage['ege.calc.trainer.v1.solutions.v1'])[0].code"),'print(333)')
+
+    def test_unreadable_draft(self):
+        p = self.p
+        key = 'ege.calc.trainer.v1.py.task.5.1'
+        p.evaluate("key=>localStorage.setItem(key,'{broken')",key)
+        p.reload()
+        p.tap('#trainerPython')
+        self.code.fill('print(123)')
+        self.assertEqual(p.evaluate("key=>localStorage.getItem(key)",key),'{broken')
+        self.assertIn('не сохран',p.inner_text('#pyNotice').lower())
 
     def test_library(self):
         p = self.p

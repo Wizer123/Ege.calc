@@ -4,12 +4,10 @@ const trainerInsights=(()=>{
   const sum=values=>values.reduce((a,b)=>a+b,0);
   function aggregate(bank,records,papers,subject,level){
     const rows=bank.topics.map(t=>({n:t.number,title:t.title,attempts:0,right:0,timed:0,ms:0,open:0}));
-    const matches=new Set();
-    for(const entry of bank.entries){
-      if(level && entry.level!==level)continue;
-      matches.add(entry.id);
-      const r=records[entry.id];
-      if(!r)continue;
+    const matches=entry=>entry && (!level || entry.level===level);
+    for(const [id,r] of Object.entries(records)){
+      const entry=bank.lookup(id);
+      if(!r || !matches(entry))continue;
       const row=rows[entry.number-1];
       row.open+=Number(r.result==='wrong');
       row.attempts+=count(r.tries);
@@ -19,7 +17,7 @@ const trainerInsights=(()=>{
     }
     for(const paper of papers){
       paper.score.forEach((value,i)=>{
-        if(!matches.has((i+1)+'.'+paper.v))return;
+        if(!matches(bank.lookup((i+1)+'.'+paper.v)))return;
         const row=rows[i];
         row.attempts++;
         if(value===subject.tasks[i])row.right++;

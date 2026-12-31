@@ -40,15 +40,26 @@ function createPythonDesk({panel,body,storage,clock}){
     byId('pyTime').textContent=time||'';
   }
   function loadDraft(key,saved){
-    if(drafts.has(key))return drafts.get(key);
+    const cached=drafts.get(key);
+    // Never replace edits that only exist in this tab.
+    if(cached?.warning)return cached;
     const value={code:saved?.code??(mode==='example'?item.code:''),stdin:saved?.stdin??'',key,saved};
     try{
-      const data=storage() && JSON.parse(localStorage.getItem(storage()+'.py.'+key));
-      if(typeof data?.code==='string' && typeof data.stdin==='string'){
-        value.code=data.code.slice(0,32000);
-        value.stdin=data.stdin.slice(0,16000);
+      if(!storage())throw Error();
+      const raw=localStorage.getItem(storage()+'.py.'+key);
+      if(cached && raw===cached.stored && saved?.updated===cached.saved?.updated)return cached;
+      if(raw!==null){
+        const data=JSON.parse(raw);
+        if(typeof data?.code!=='string' || typeof data.stdin!=='string' ||
+           data.code.length>32000 || data.stdin.length>16000)throw Error();
+        value.code=data.code;
+        value.stdin=data.stdin;
       }
-    }catch{}
+      value.stored=raw;
+    }catch{
+      if(cached)return cached;
+      value.warning='Не удалось прочитать черновик. Изменения не сохраняются.';
+    }
     drafts.set(key,value);
     return value;
   }
@@ -58,11 +69,25 @@ function createPythonDesk({panel,body,storage,clock}){
     try{
       if(!storage())throw Error();
       const key=storage()+'.py.'+draft.key;
-      if(!draft.saved && !draft.code && !draft.stdin && mode!=='example')localStorage.removeItem(key);
-      else localStorage.setItem(key,JSON.stringify({code:draft.code,stdin:draft.stdin}));
+      if(draft.stored===undefined)return;
+      const next=!draft.saved && !draft.code && !draft.stdin && mode!=='example'
+        ? null : JSON.stringify({code:draft.code,stdin:draft.stdin});
+      const current=localStorage.getItem(key);
+      if(current!==draft.stored && current!==next){
+        draft.warning='Изменено в другой вкладке. Скопируй свой код до перезагрузки.';
+      }else{
+        if(next===null)localStorage.removeItem(key);
+        else localStorage.setItem(key,next);
+        draft.stored=next;
+        draft.warning='';
+      }
     }catch{
-      byId('pyNotice').textContent='Черновик доступен до перезагрузки.';
+      draft.warning='Черновик доступен до перезагрузки.';
     }
+    showNotice();
+  }
+  function showNotice(){
+    byId('pyNotice').textContent=draft.warning || (item.source?'Файл · '+item.source.name:mode==='example'?'Пример':'№ '+item.number+' · '+item.variant);
   }
   function display(text,error=false){
     output.textContent=text;
@@ -121,7 +146,7 @@ function createPythonDesk({panel,body,storage,clock}){
     code.value=draft.code;
     stdin.value=draft.stdin;
     code.placeholder=item.source?"# Файл уже подключён: "+item.source.name+"\n":'print(2 ** 10)';
-    byId('pyNotice').textContent=item.source?'Файл · '+item.source.name:mode==='example'?'Пример':'№ '+item.number+' · '+item.variant;
+    showNotice();
     byId('pyInput').setAttribute('aria-pressed','false');
     byId('pyInput').textContent='Ввод';
     stdin.hidden=true;

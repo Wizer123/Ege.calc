@@ -5,17 +5,13 @@ const trainer = (() => {
   const star = byId('trainerStar');
   const warning = byId('trainerWarning');
   const {topics} = infoBank;
-  const groups = new Map(topics.map(t=>[t.number,[]]));
-  function prepareCatalog(){
-    if(groups.get(1).length)return;
-    for(const entry of infoBank.entries)groups.get(entry.number).push(entry);
-  }
+  const numbers = new Set(topics.map(t=>t.number));
   let view, history = [];
   let storageKey, records = {};
   let level=0;
   const quickRound=q=>q?.page==='question' && q.mix && !q.kind;
   const matches=row=>!level || row.level===level;
-  const availableFor=n=>groups.get(n).filter(matches);
+  const availableFor=n=>infoBank.forNumber(n).filter(matches);
   function selectLevel(next, persist=true) {
     if(!Number.isInteger(next) || !infoBank.levels[next] || level===next)return;
     level=next;
@@ -200,8 +196,17 @@ const trainer = (() => {
 
   function home() {
     toolbar('Тренажёр');
-    const pool=infoBank.entries.filter(matches);
-    const total=pool.filter(solved).length;
+    // Each question has the same number of tasks at every difficulty.
+    const size=level?infoBank.length/(infoBank.levels.length-1):infoBank.length;
+    const counts=Array(topics.length+1).fill(0);
+    let total=0,starred=0,wrong=0;
+    for(const id of Object.keys(records)){
+      const row=infoBank.lookup(id);
+      if(!row || !matches(row))continue;
+      if(solved(row)){counts[row.number]++;total++}
+      if(saved(row))starred++;
+      if(missed(row))wrong++;
+    }
     return `${levelPicker()}<section class="trainBanner">
       <div class="trainArt" aria-hidden="true">${byId('trainerArt').innerHTML}</div>
       <h3>Информатика</h3>
@@ -214,17 +219,16 @@ const trainer = (() => {
     </div>
     <button class="trainQuick" data-action="mix">${glyph('play')}5 случайных задач${glyph('next')}</button>
     <div class="trainCollections">
-      <button data-list="starred">${glyph('star')}Избранное <b>${filtered('starred').length}</b></button>
-      <button data-list="wrong">${glyph('restore')}Ошибки <b>${filtered('wrong').length}</b></button>
+      <button data-list="starred">${glyph('star')}Избранное <b>${starred}</b></button>
+      <button data-list="wrong">${glyph('restore')}Ошибки <b>${wrong}</b></button>
     </div>
-    <div class="trainByNumber trainIndexTitle"><h3>По номерам</h3><span>Решено ${total} из ${pool.length}</span></div>
+    <div class="trainByNumber trainIndexTitle"><h3>По номерам</h3><span>Решено ${total} из ${size*topics.length}</span></div>
     <div class="trainGrid">${topics.map(topic => {
-      const rows = availableFor(topic.number);
-      const count = rows.filter(solved).length;
-      return `<button data-topic="${topic.number}" aria-label="№ ${topic.number}, ${topic.title}. Решено ${count} из ${rows.length}">
+      const count = counts[topic.number];
+      return `<button data-topic="${topic.number}" aria-label="№ ${topic.number}, ${topic.title}. Решено ${count} из ${size}">
         <span class="trainTop"><b>№ ${topic.number}</b>${glyph('next')}</span>
         <strong>${topic.title}</strong>
-        <span class="trainTrack"><i><i style="width:${100 * count / rows.length}%"></i></i>${count}/${rows.length}</span>
+        <span class="trainTrack"><i><i style="width:${100 * count / size}%"></i></i>${count}/${size}</span>
       </button>`;
     }).join('')}</div>
     <p class="trainFootnote">Авторские задачи в формате ЕГЭ. Уровень показывает сложность внутри каждого номера по оценке Ege.calc.${storageKey ? ' Прогресс и избранное сохраняются на этом устройстве.' : ''}</p>`;
@@ -601,7 +605,7 @@ const trainer = (() => {
     try{
       const data=storageKey && JSON.parse(localStorage.getItem(storageKey+'.mix'));
       if(storageKey && Array.isArray(data?.numbers) && Array.isArray(data.ids)){
-        lastMix={numbers:data.numbers.filter(n=>groups.has(n)),ids:data.ids.filter(id=>infoBank.lookup(id)).slice(0,5)};
+        lastMix={numbers:data.numbers.filter(n=>numbers.has(n)),ids:data.ids.filter(id=>infoBank.lookup(id)).slice(0,5)};
       }
     }catch{}
     push({page:'mixSetup',chosen:new Set(lastMix.numbers)});
@@ -742,13 +746,12 @@ const trainer = (() => {
   }
 
   function open(number, variant) {
-    prepareCatalog();
     load();
     history = [];
     view = {page: 'home'};
     if (!panel.open) panel.showModal();
     draw();
-    if (groups.has(number)) startTopic(number, variant);
+    if (numbers.has(number)) startTopic(number, variant);
   }
 
   function init() {
@@ -842,5 +845,5 @@ const trainer = (() => {
       open(Number(params.get('task')), Number(params.get('variant')));
     }
   }
-  return {init, open, back, supports: number => groups.has(number)};
+  return {init, open, back, supports: number => numbers.has(number)};
 })();

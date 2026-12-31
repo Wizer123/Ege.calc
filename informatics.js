@@ -967,34 +967,36 @@ print(f(${n}) - f(${k}))`};
     14:[1,'Две неизвестные цифры',twoDigits],
     16:[2,'Дерево вызовов',callTree]
   };
-  function entriesFor(topic){
-    const {number,types}=topic;
+  const groups=new Map();
+  // A saved result needs only its own metadata, even after a full exam.
+  function entryAt(number,variant){
+    if(groups.has(number))return groups.get(number)[variant-1];
+    const topic=topics[number-1];
     const rank=order[number] || [0,1,2];
     const extension=topic.extension || extensions[number];
-    return papers.map(variant=>{
-      const block=paperLevel(variant);
-      // Rotate levels in the second mixed set. The three game questions share one seed.
-      // Nine tasks per level in each new mixed paper, including the shared game.
-      const offset=number<=18?number-1:Math.floor((number-19)/3);
-      const type=block?rank[block-1]:variant<=original?(variant-1)%3:rank[(variant-121+offset)%3];
-      const level=rank.indexOf(type)+1;
-      const title=(variant>200 && (topic.fresh || freshTypes[number])?.[type]?.[0]) ||
-        (variant>120 && newTypes[number]?.[type]?.[0]) ||
-        (variant>original && extension?.[0]===type ? extension[1] : types[type]);
-      return {id:number+'.'+variant,number,variant,title,level,type};
-    });
+    const block=paperLevel(variant);
+    // Nine tasks per level in each new mixed paper, including the shared game.
+    const offset=number<=18?number-1:Math.floor((number-19)/3);
+    let type=(variant-1)%3;
+    if(block)type=rank[block-1];
+    else if(variant>original)type=rank[(variant-121+offset)%3];
+    const level=rank.indexOf(type)+1;
+    const title=(variant>200 && (topic.fresh || freshTypes[number])?.[type]?.[0]) ||
+      (variant>120 && newTypes[number]?.[type]?.[0]) ||
+      (variant>original && extension?.[0]===type ? extension[1] : topic.types[type]);
+    return {id:number+'.'+variant,number,variant,title,level,type};
   }
-  let entries,byId;
-  function catalog(){
-    if(!entries){
-      entries=topics.flatMap(entriesFor);
-      byId=new Map(entries.map(e=>[e.id,e]));
-    }
-    return entries;
+  function forNumber(number){
+    if(!groups.has(number))groups.set(number,papers.map(v=>entryAt(number,v)));
+    return groups.get(number);
   }
+  let entries;
   function lookup(id){
-    catalog();
-    return byId.get(id);
+    if(typeof id!=='string')return;
+    const [number,variant]=id.split('.').map(Number);
+    if(!Number.isInteger(number)||number<1||number>topics.length ||
+       !Number.isInteger(variant)||variant<1||variant>length || id!==number+'.'+variant)return;
+    return entryAt(number,variant);
   }
   function get(id) {
     const entry=lookup(id);
@@ -1087,9 +1089,8 @@ print(f(${n}) - f(${k}))`};
 
   function paper(variant) {
     if (!Number.isInteger(variant) || variant<1 || variant>length) throw RangeError('Unknown paper');
-    catalog();
-    return topics.map(t=>byId.get(`${t.number}.${variant}`));
+    return topics.map(t=>entryAt(t.number,variant));
   }
-  return {topics, lookup, get entries(){return catalog()}, get, length, levels, paperLevel, papersFor, fileNumbers, issue, grade, feedback, paper};
+  return {topics, lookup, forNumber, get entries(){return entries??=topics.flatMap(t=>forNumber(t.number))}, get, length, levels, paperLevel, papersFor, fileNumbers, issue, grade, feedback, paper};
 })();
 if (typeof module !== 'undefined') module.exports = infoBank;

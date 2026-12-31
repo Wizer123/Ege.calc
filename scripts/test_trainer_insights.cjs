@@ -2,6 +2,20 @@ const assert=require('node:assert/strict');
 const bank=require('../informatics.js');
 const {aggregate,build,recommend,five}=require('../trainer-insights.js');
 const subject={tasks:Array.from({length:27},(_,i)=>i>=25?2:1),scale:Array.from({length:30},(_,i)=>i*3)};
+// A single complete attempt should not create 300 variants per number.
+const sparse=Object.fromEntries(bank.topics.map(t=>[t.number+'.1',{tries:1,wins:1}]));
+const originals=bank.topics.map(t=>t.types);
+let reads=0;
+for(const t of bank.topics){
+  t.types=new Proxy(t.types,{get(target,key){
+    if(['0','1','2'].includes(key))reads++;
+    return target[key];
+  }});
+}
+const attempt=aggregate(bank,sparse,[],subject,0);
+bank.topics.forEach((t,i)=>{t.types=originals[i]});
+assert.ok(attempt.rows.every(r=>r.attempts===1 && r.right===1));
+assert.equal(reads,bank.topics.length);
 const flags={'8.3':{result:'wrong'},'5.1':{tries:3,wins:2,timed:2,ms:24000}};
 const old=aggregate(bank,flags,[],subject,0);
 assert.equal(old.rows[7].attempts,0);
