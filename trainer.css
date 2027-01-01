@@ -623,3 +623,17 @@ body:has(#trainer[open]) {overflow: hidden}
 #pySaved b {display:block;color:var(--text);overflow-wrap:anywhere}
 #pySaved small {display:block;margin-top:3px;font-weight:450;font-size:.8rem}
 #trainer :is(#pyLibrary,#pyDesk) button:focus-visible {outline:2px solid var(--purple);outline-offset:-2px}
+
+#trainer #pyExplainDialog {margin:auto;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:18px;border-radius:var(--radius);width:min(92%,460px);max-height:86dvh;overflow:auto;overflow-wrap:anywhere}
+#trainer #pyExplainDialog::backdrop {background:color-mix(in srgb,var(--bg) 75%,transparent)}
+#pyExplainDialog h3 {margin:0 0 12px;font-size:1.25rem}
+#pyExplainDialog p {margin:10px 0;line-height:1.5}
+#pyExplainDialog :is(pre,#pyExplainRemote) {white-space:pre-wrap;overflow-wrap:anywhere}
+#pyExplainDialog pre {background:var(--card);border:1px solid var(--border);padding:12px;border-radius:12px;max-height:9rem;overflow:auto}
+#trainer #pyExplainDialog button {width:100%;min-height:44px;color:var(--purple)}
+#trainer #pyExplain {background:var(--tint);color:var(--purple);min-height:44px;padding:0 10px}
+#trainer :is(#pyExplain,#pyExplainDialog button):focus-visible {outline:2px solid var(--purple);outline-offset:1px}
+@media(max-width:370px){
+ #trainer .pyBottom:has(#pyExplain:not([hidden])) #pyRun .glyph {display:none}
+ #trainer .pyBottom:has(#pyExplain:not([hidden])) :is(#pyRun,#pyTransfer,#pyExplain) {font-size:.84rem;padding-inline:6px}
+}

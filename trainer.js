@@ -89,6 +89,20 @@ const trainer = (() => {
   });
 
   const stats=()=>trainerInsights.aggregate(infoBank,records,exam.attempts(),SUBJECTS.inf,level);
+  // Summarize only stored attempts, never build the full catalogue for the dashboard.
+  let weakCache;
+  function routeIssues(){
+    if(!storageKey)return [];
+    if(!weakCache){
+      load();
+      weakCache=trainerInsights.aggregate(infoBank,records,exam.attempts(),SUBJECTS.inf,0).weak;
+    }
+    return weakCache;
+  }
+  function refreshRoute(){
+    weakCache=null;
+    if(state.screen==='Home'&&!panel.open)studentProfile.route();
+  }
   const sessions=new Map();
   const sessionKey=kind=>kind+':'+level;
   const practiceClock=trainerInsights.stopwatch();
@@ -764,6 +778,7 @@ const trainer = (() => {
       try{selectLevel(Number(localStorage.getItem(storageKey+'.level')),false)}catch{}
     }
     exam.attach(storageKey);
+    panel.addEventListener('close',refreshRoute);
     panel.addEventListener('close',()=>{if(!panel.open){practiceClock.stop();exam.stop()}});
     document.addEventListener('visibilitychange',()=>{
       if(document.hidden){practiceClock.stop();exam.pause()}
@@ -833,6 +848,7 @@ const trainer = (() => {
     };
     window.addEventListener('storage', e => {
       if (!storageKey || (e.key && e.key !== storageKey)) return;
+      refreshRoute();
       load();
       if (!panel.open) return;
       if(view.page==='analytics')return draw(true);
@@ -845,5 +861,5 @@ const trainer = (() => {
       open(Number(params.get('task')), Number(params.get('variant')));
     }
   }
-  return {init, open, back, supports: number => numbers.has(number)};
+  return {init, open, back, routeIssues, supports: number => numbers.has(number)};
 })();

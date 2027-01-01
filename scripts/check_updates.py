@@ -11,7 +11,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda error:errors.append(str(error)))
     url=os.getenv('EGE_URL','http://localhost:8766/')
-    response={'version':'3.9.9','changes':[]}
+    response={'version':'4.0','changes':[]}
     p.route('**/release.json*',lambda r:r.fulfill(json=response))
     p.goto(url)
     p.tap('#gear')
@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     p.tap('#checkRelease')
     p.wait_for_function("releaseStatus.innerText.includes('последняя')")
     assert not p.is_visible('#updateNotice')
-    response.update(version='3.10',changes=['<b>Новый выпуск</b>'])
+    response.update(version='4.1',changes=['<b>Новый выпуск</b>'])
     p.tap('#checkRelease')
     p.wait_for_selector('#updateNotice')
     assert not p.is_visible('#prefs') and not p.locator('#newFeatures b').count()
@@ -32,11 +32,11 @@ with sync_playwright() as pw:
     p.tap('#installRelease')
     p.wait_for_function("updateError.innerText.includes('позже')")
     p.evaluate("()=>{state.primary.inf=16;saveState()}")
-    body=(Path(__file__).resolve().parents[1]/'index.html').read_text().replace('Ege.calc <small>3.9.9','Ege.calc <small>3.10')
-    p.route('**/?release=3.10',lambda r:r.fulfill(content_type='text/html',body=body))
+    body=(Path(__file__).resolve().parents[1]/'index.html').read_text().replace('Ege.calc <small>4.0','Ege.calc <small>4.1')
+    p.route('**/?release=4.1',lambda r:r.fulfill(content_type='text/html',body=body))
     with p.expect_navigation():
         p.tap('#installRelease')
-    assert p.locator('.brand small').inner_text()=='3.10' and p.evaluate('state.primary.inf===16')
+    assert p.locator('.brand small').inner_text()=='4.1' and p.evaluate('state.primary.inf===16')
     assert not p.is_visible('#updateNotice')
     p.context.set_offline(True)
     p.unroute('**/release.json*')

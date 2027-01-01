@@ -1,4 +1,110 @@
-/* Browser-only workspace, independent from answers and from the synced profile. */
+/* Local Python execution; remote explanation is optional for each completed run. */
+// Set the full HTTPS URL ending in /explain after configuring the project's Worker.
+const EXPLAIN_ENDPOINT='';
+
+function createPythonExplanation(desk,allowed){
+  const button=document.createElement('button');
+  button.id='pyExplain';
+  button.type='button';
+  button.hidden=true;
+  button.textContent='Разбор';
+  button.setAttribute('aria-haspopup','dialog');
+  desk.querySelector('.pyBottom').append(button);
+  const dialog=document.createElement('dialog');
+  dialog.id='pyExplainDialog';
+  dialog.setAttribute('aria-labelledby','pyExplainTitle');
+  dialog.innerHTML='<h3 id="pyExplainTitle">Разбор запуска</h3>'+
+    '<p id="pyExplainLocal"></p><pre id="pyExplainSample" aria-label="Фрагмент вывода"></pre><p id="pyExplainConsent" class="trainFootnote"></p>'+
+    '<button id="pyExplainSend" type="button" class="trainText" aria-describedby="pyExplainConsent">Отправить на ИИ-разбор</button>'+
+    '<p id="pyExplainRemote" role="status"></p>'+
+    '<button id="pyExplainClose" type="button" class="trainText">Закрыть</button>';
+  desk.after(dialog);
+  const local=byId('pyExplainLocal'),consent=byId('pyExplainConsent');
+  const send=byId('pyExplainSend'),remote=byId('pyExplainRemote');
+  let endpoint,latest,request;
+  if(EXPLAIN_ENDPOINT){
+    try{
+      const url=new URL(EXPLAIN_ENDPOINT);
+      if(url.protocol==='https:'&&!url.username&&!url.password)endpoint=url.href;
+    }catch{}
+  }
+  function cancel(){
+    request?.abort();
+    request=null;
+  }
+  function clear(){
+    latest=null;
+    cancel();
+    if(dialog.open)dialog.close();
+    button.hidden=true;
+    remote.textContent='';
+    local.textContent='';
+    byId('pyExplainSample').textContent='';
+  }
+  function completed(source,{type,output='',error='',clipped=false},problem){
+    if(!allowed())return;
+    let summary;
+    if(type!=='result'){
+      summary=error||'Среда Python не вернула результат. Попробуй запустить программу ещё раз.';
+    }else if(error){
+      summary=(problem.line?'Строка '+problem.line+'. ':'')+problem.text;
+    }else if(clipped){
+      summary='Программа завершилась. В окне вывода видны первые 32 КБ. Уменьши объём печати, чтобы увидеть результат целиком.';
+    }else if(!output.trim()){
+      summary='Программа завершилась без ошибки. Видимого вывода нет. Добавь print() для значения, которое хочешь проверить.';
+    }else{
+      const lines=output.replace(/\n$/,'').split('\n').length;
+      summary='Программа завершилась без ошибки. Строк в выводе: '+lines+'. Сверь порядок значений и формат с условием задачи.';
+    }
+    latest={summary,sample:type==='result'&&output.trim()?output.slice(0,240):'',payload:type==='result'?{
+      code:source.slice(0,6000),output:output.slice(0,2000),error:error.slice(0,1500)
+    }:null};
+    button.hidden=false;
+  }
+  button.onclick=()=>{
+    if(!latest||!allowed()||dialog.open)return;
+    local.textContent=latest.summary;
+    byId('pyExplainSample').textContent=latest.sample;
+    byId('pyExplainSample').hidden=!latest.sample;
+    send.hidden=!endpoint||!latest.payload;
+    send.disabled=false;
+    consent.hidden=send.hidden;
+    consent.textContent='Cloudflare получит начало кода (до 6000 символов), вывода (до 2000) и ошибки (до 1500). Проверь, что в них нет личных данных.';
+    remote.textContent='';
+    dialog.showModal();
+  };
+  send.onclick=async()=>{
+    const run=latest;
+    if(!endpoint||!run?.payload||!allowed()||!dialog.open||request||send.hidden)return;
+    const controller=new AbortController();
+    request=controller;
+    const current=()=>request===controller&&latest===run&&allowed()&&dialog.open;
+    const timeout=setTimeout(()=>controller.abort(),20000);
+    send.disabled=true;
+    remote.textContent='Идёт ИИ-разбор…';
+    try{
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+        credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',
+        body:JSON.stringify(run.payload),signal:controller.signal});
+      if(!response.ok)throw Error();
+      const data=await response.json();
+      if(typeof data?.explanation!=='string'||!data.explanation.trim())throw Error();
+      if(current())remote.textContent='ИИ-разбор\n'+data.explanation.trim().slice(0,3000);
+    }catch{
+      if(current())remote.textContent='ИИ-разбор сейчас недоступен. Используй разбор запуска выше.';
+    }finally{
+      clearTimeout(timeout);
+      if(request===controller){
+        request=null;
+        send.disabled=false;
+      }
+    }
+  };
+  byId('pyExplainClose').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{if(!dialog.open)cancel()});
+  return {clear,completed};
+}
+
 function createPythonDesk({panel,body,storage,clock}){
   const opener=byId('trainerPython');
   const desk=byId('pyDesk');
@@ -12,6 +118,7 @@ function createPythonDesk({panel,body,storage,clock}){
   let timer;
   const inputs=()=>[...body.querySelectorAll('input[name=answer]')];
   const visible=()=>!desk.hidden;
+  const explanation=createPythonExplanation(desk,()=>panel.open && visible() && (mode==='task'||mode==='example'));
   function toggleLayout(name,on){
     if(panel.classList.contains(name)===on)return;
     if(body.clientHeight)lastTop=body.scrollTop;
@@ -138,6 +245,7 @@ function createPythonDesk({panel,body,storage,clock}){
     body.scrollTop=lastTop;
   }
   function switchDraft(saved){
+    explanation.clear();
     draft=loadDraft(saved?'edit.'+saved.id:mode+'.'+item.id,saved);
     // A saved program can run against different files in different tasks.
     if(saved)Object.assign(draft,{text:'',raw:'',line:null,error:false});
@@ -158,6 +266,7 @@ function createPythonDesk({panel,body,storage,clock}){
   function hide(focus=true){
     if(shelf.close() && focus)return true;
     if(!visible())return false;
+    explanation.clear();
     stop();
     clearInterval(timer);
     const top=body.clientHeight?body.scrollTop:lastTop;
@@ -181,6 +290,7 @@ function createPythonDesk({panel,body,storage,clock}){
       display('Напиши код перед запуском.',true);
       return code.focus();
     }
+    explanation.clear();
     const attachment=item.source?infoFiles.build(item.source):null;
     const payload={attachment,source:code.value,stdin:stdin.value};
     draft.raw='';
@@ -192,17 +302,20 @@ function createPythonDesk({panel,body,storage,clock}){
     run.classList.add('stopping');
     code.readOnly=stdin.readOnly=true;
     display('Подготовка Python…');
-    cancel=trainerRuntime.launch(payload,display,({output='',error='',clipped=false})=>{
+    cancel=trainerRuntime.launch(payload,display,execution=>{
+      const {output='',error='',clipped=false}=execution;
       allowRun();
       draft.raw=error||clipped?'':output;
       draft.error=!!error;
       const problem=pythonProblem(error);
+      explanation.completed(payload.source,execution,problem);
       draft.line=problem.line;
       draft.text=[problem.text,output.trimEnd(),clipped?'Вывод ограничен 32 КБ.':''].filter(Boolean).join('\n')||'Готово. Для вывода используй print().';
       result();
     });
   }
   function change(){
+    explanation.clear();
     save();
     if(stdin.hidden)surface.draw();
     if(draft.text){

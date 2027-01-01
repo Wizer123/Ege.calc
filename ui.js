@@ -16,6 +16,7 @@ function applyUI(){
 }
 function settingsPage(page){
   if(page==='style')previewScore();
+  if(page==='profile')studentProfile.show();
   const menu=byId('settingsMenu');
   const current=[...menu.children].find(button=>button.dataset.page===page);
   menu.hidden=!!current;

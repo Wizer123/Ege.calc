@@ -39,7 +39,9 @@ function activityStreaks(subject,today){
 function renderRewards(){
   const today=studyToday();
   const {best,current}=streaks(studyActivity(),today);
-  const {jobs,done,why,total:planned}=planUI.summary(today);
+  const summary=planUI.summary(today);
+  const {jobs,done,why,total:planned}=summary;
+  if(state.screen==='Home')studentProfile.route(summary);
   byId('todayCount').textContent=jobs?done+' из '+jobs:why||'Нет занятий';
   byId('runCount').textContent=(planned?diary.duration(planned)+' · ':'')+current+' '+words(current,['день','дня','дней'])+' подряд';
   const total=state.singleMocks.length+state.fullMocks.length;

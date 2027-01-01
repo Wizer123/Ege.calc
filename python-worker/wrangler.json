@@ -1,0 +1,15 @@
+{
+  "name": "ege-calc-python-explain",
+  "main": "index.mjs",
+  "compatibility_date": "2025-10-01",
+  "ai": { "binding": "AI" },
+  "vars": { "WORKERS_FREE_CONFIRMED": "no" },
+  "observability": { "enabled": false },
+  "ratelimits": [
+    {
+      "name": "EXPLAIN_LIMIT",
+      "namespace_id": "40001",
+      "simple": { "limit": 6, "period": 60 }
+    }
+  ]
+}

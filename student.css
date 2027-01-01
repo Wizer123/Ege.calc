@@ -1,0 +1,54 @@
+/* Hallmark — Ege.calc, existing mobile study screens and theme tokens. */
+/* Keep the goal in view. Show only progress supported by saved work. */
+html,body {overflow-x:clip}
+#prefs:has(#student:not([hidden])) {width:min(100%,560px);max-width:100%;height:100dvh;max-height:100dvh;scroll-padding-block:16px;border-radius:0;padding-block:max(16px,var(--insetTop,env(safe-area-inset-top))) max(20px,var(--insetBottom,env(safe-area-inset-bottom)))}
+#student,#student :is(h2,h3,span,div),#dailyRoute {min-width:0;overflow-wrap:anywhere}
+#student .studentHead,#student .studentLine,#studentAwards>div {display:flex;align-items:center;gap:12px}
+#student .studentHead {margin:12px 0 20px}
+#studentAvatar {display:grid;place-items:center;width:54px;height:54px;flex:none;background:var(--purple-soft);color:var(--purple);border-radius:50%;font-size:1.4rem;font-weight:750}
+#student h2 {font-size:1.38rem;margin:0 0 4px;line-height:1.2}
+#student h3 {margin:22px 0 10px 2px;font-size:1.13rem}
+#studentEdit {margin-inline-start:auto;flex:none;width:44px;height:44px}
+#student :is(button,summary,select,input) {min-height:44px}
+#student :is(button,summary,select,input):focus-visible,#dailyRoute button:focus-visible {outline:2px solid var(--purple);outline-offset:2px}
+#studentForm :is(input,select) {background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:8px;width:70%;min-width:0;font:inherit}
+#studentForm select {margin-inline-start:auto}
+#studentForm {margin-bottom:16px}
+#studentForm button {flex:1;min-width:0;padding:9px 4px;font-size:.92rem}
+#student .studentLine {justify-content:space-between;flex-wrap:wrap}
+#student .studentLine b,#student summary,#studentAwards svg {color:var(--purple)}
+#student .studentLine strong {font-size:1.06rem}
+#student :is(p,small) {font-size:.9rem;color:var(--muted);line-height:1.42}
+#student p {margin:6px 0}
+#studentNotice:empty {display:none}
+#studentMeter {width:100%;height:8px;display:block;margin:16px 0 10px;accent-color:var(--purple)}
+#student summary {display:flex;align-items:center;font-size:.9rem;cursor:pointer}
+#student summary::after {content:'+';margin-left:auto;font-size:1.2rem}
+#student details[open] summary::after {content:'−'}
+#student details {margin-bottom:-9px}
+#studentAwards {padding:3px 15px}
+#studentAwards>div {padding:12px 0}
+#studentAwards>div+div {border-top:1px solid var(--border)}
+#studentAwards small {display:block;margin-top:4px;font-size:.84rem}
+#studentAwards svg {flex:none}
+
+#studentStats label {margin:4px 0 6px;font-weight:650}
+#studentSubject {font:inherit;color:var(--text);background:var(--card);border-radius:12px;border:1px solid var(--border);min-width:0;max-width:70%;padding:0 10px;margin-left:auto}
+#student .studentBars {display:flex;gap:8px;align-items:end;margin:12px 0 14px}
+#student .studentBars span {flex:1;max-width:66px;text-align:center;font-variant-numeric:tabular-nums;font-size:.84rem}
+#student .studentBars i {display:block;block-size:calc(var(--score) * .84);min-block-size:2px;border-radius:6px 6px 0 0;background:var(--purple);margin-top:5px}
+#student .studentBars span {block-size:110px;display:flex;flex-direction:column;justify-content:flex-end}
+#student .studentBars span:nth-last-child(n+4) i {opacity:.42}
+
+#studyPanel #todayButton {flex-wrap:wrap}
+#studyPanel #todayButton>.glyph {height:17px}
+#studyPanel #todayButton>span:first-child {min-width:0;overflow-wrap:anywhere}
+#studyPanel #dailyRoute:not([hidden]) {flex:1 0 100%;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 0 2px;border-top:1px solid var(--border);margin-top:4px}
+#routeTitle {font-size:1.1rem;line-height:1.25}
+#routeWhy {font-size:.9rem;line-height:1.42;color:var(--muted);font-weight:400}
+#studyPanel #routeGo {min-height:44px;margin:4px 0 0;padding:10px;width:100%;font-size:.96rem;line-height:1.3;white-space:normal}
+#studentMeter {appearance:none;border:0;border-radius:8px;overflow:hidden;background:var(--border)}
+#studentMeter::-webkit-progress-bar {background:var(--border)}
+#studentMeter::-webkit-progress-value {background:var(--purple);border-radius:8px}
+#studentMeter::-moz-progress-bar {background:var(--purple);border-radius:8px}
+#studyPanel:has(#dailyRoute:not([hidden])) #todayButton {row-gap:6px}
